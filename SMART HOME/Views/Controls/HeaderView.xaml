@@ -1,0 +1,181 @@
+﻿<UserControl x:Class="SMART_HOME.Views.Controls.HeaderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================================================================= -->
+        <!-- BARIS 0: BRAND DINAMIS, TANGGAL & JAM, ONLINE & MENU PENGATURAN   -->
+        <!-- ================================================================= -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Brand: Rumah 4 Jendela + WiFi + Judul & Tagline Dinamis -->
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Grid Width="64" Height="60" Margin="0,0,14,0">
+                    <!-- Siluet Rumah Biru Neon -->
+                    <Path Data="M12 3L2 12h3v8h14v-8h3L12 3z" Fill="#0055FF" Stroke="#52EFFF" StrokeThickness="2" 
+                          Stretch="Uniform" Width="52" Height="46" HorizontalAlignment="Left" VerticalAlignment="Bottom" Effect="{StaticResource CyanFlare}"/>
+                    <!-- 4 Kaca Jendela Terang -->
+                    <UniformGrid Columns="2" Rows="2" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="18,0,0,10">
+                        <Rectangle Fill="#C4F5FF" Margin="1.5" RadiusX="1" RadiusY="1"/>
+                        <Rectangle Fill="#C4F5FF" Margin="1.5" RadiusX="1" RadiusY="1"/>
+                        <Rectangle Fill="#C4F5FF" Margin="1.5" RadiusX="1" RadiusY="1"/>
+                        <Rectangle Fill="#C4F5FF" Margin="1.5" RadiusX="1" RadiusY="1"/>
+                    </UniformGrid>
+                    <!-- Sinyal WiFi di Atap Kanan -->
+                    <Path Data="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4z" 
+                          Fill="#00F0FF" Stretch="Uniform" Width="22" Height="18" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0" Effect="{StaticResource CyanFlare}"/>
+                </Grid>
+
+                <StackPanel VerticalAlignment="Center">
+                    <!-- JUDUL RUMAH DINAMIS (BEBAS DARI ERROR PETIK XAML) -->
+                    <TextBlock Text="{Binding HouseTitle}" FontSize="38" FontWeight="Black" FontStyle="Italic">
+                        <TextBlock.Foreground>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#FFFFFF" Offset="0.1"/>
+                                <GradientStop Color="#90E0FF" Offset="0.55"/>
+                                <GradientStop Color="#1EA8FF" Offset="1.0"/>
+                            </LinearGradientBrush>
+                        </TextBlock.Foreground>
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="#00A2FF" BlurRadius="16" ShadowDepth="0" Opacity="0.9"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
+
+                    <!-- TAGLINE DINAMIS -->
+                    <Grid Margin="6,-4,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding HouseTagline}" 
+                                       FontFamily="Segoe Script, Brush Script MT, cursive" 
+                                       FontSize="20" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text=" ♡" FontSize="20" FontWeight="Bold" Foreground="#FFDE43" Margin="4,-2,0,0"/>
+                        </StackPanel>
+                        <Path Data="M0,24 Q 100,30 185,22" Stroke="#FFDE43" StrokeThickness="2.4" VerticalAlignment="Bottom"/>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Tanggal & Jam Digital -->
+            <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Rectangle Width="2" Height="46" Fill="#4D7EB8" Margin="0,0,26,0"/>
+                    <Path Data="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z" Fill="White" Stretch="Uniform" Width="32" Height="32" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,26,0">
+                        <TextBlock Text="{Binding CurrentDayName}" Foreground="White" FontSize="17" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding CurrentDate}" Foreground="#E2EFFF" FontSize="15" FontWeight="SemiBold"/>
+                    </StackPanel>
+
+                    <Rectangle Width="2" Height="46" Fill="#4D7EB8" Margin="0,0,26,0"/>
+                    <Path Data="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" Fill="White" Stretch="Uniform" Width="36" Height="36" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding CurrentTime}" Foreground="White" FontSize="48" FontWeight="Black" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Border Background="#D0B80000" CornerRadius="10" Padding="14,4" Margin="0,6,0,0"
+                        Visibility="{Binding IsOverloaded, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="⚠️ BEBAN LISTRIK MELEBIHI KAPASITAS RUMAH!" Foreground="White" FontWeight="Black" FontSize="12"/>
+                </Border>
+            </StackPanel>
+
+            <!-- WiFi Online & Tombol Menu Alat & Daya -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Orientation="Vertical" Margin="0,0,20,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Path Data="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4z" Fill="#00E5FF" Stretch="Uniform" Width="28" Height="22" Effect="{StaticResource CyanFlare}"/>
+                        <Ellipse Width="10" Height="10" Fill="#00FF66" Margin="-4,0,0,8" Effect="{StaticResource GreenFlare}"/>
+                    </StackPanel>
+                    <TextBlock Text="Online" Foreground="#00FF66" FontWeight="ExtraBold" FontSize="14" HorizontalAlignment="Center" Margin="0,-2,0,0"/>
+                </StackPanel>
+
+                <Button Command="{Binding OpenMainSettingsCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Buka Pusat Pengaturan">
+                    <Button.Template>
+                        <ControlTemplate>
+                            <Border CornerRadius="16" Background="#0F2957" BorderBrush="#38C8FF" BorderThickness="2" Padding="14,10" Effect="{StaticResource OuterNeonGlow}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" Fill="White" Stretch="Uniform" Width="20" Height="20" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Menu Pengaturan" Foreground="White" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- ================================================================= -->
+        <!-- BARIS 1: NEON RUNNING TEXT (MARQUEE BAR)                          -->
+        <!-- ================================================================= -->
+        <Border Grid.Row="1" Height="30" CornerRadius="11" Margin="0,8,0,0"
+                BorderThickness="1.2" Effect="{StaticResource OuterNeonGlow}"
+                MouseEnter="MarqueeBorder_MouseEnter" MouseLeave="MarqueeBorder_MouseLeave"
+                ToolTip="Arahkan kursor untuk menjeda teks">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#90051430" Offset="0.0"/>
+                    <GradientStop Color="#B00A2454" Offset="0.5"/>
+                    <GradientStop Color="#90051430" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#4500F0FF" Offset="0.0"/>
+                    <GradientStop Color="#CC00E5FF" Offset="0.5"/>
+                    <GradientStop Color="#4500F0FF" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+
+            <Grid Margin="6,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Badge INFO LIVE di Kiri -->
+                <Border Grid.Column="0" CornerRadius="7" Padding="8,2" VerticalAlignment="Center" Margin="0,0,8,0"
+                        Background="#2800E5FF" BorderBrush="#00F0FF" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="#00FF66" Margin="0,0,6,0" VerticalAlignment="Center" Effect="{StaticResource GreenFlare}">
+                            <Ellipse.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.3" To="1.0" Duration="0:0:0.8"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Ellipse.Triggers>
+                        </Ellipse>
+                        <TextBlock Text="INFO LIVE" Foreground="#70EFFF" FontSize="10.5" FontWeight="Black" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Area Marquee -->
+                <Canvas x:Name="MarqueeCanvas" Grid.Column="1" ClipToBounds="True" Height="26" VerticalAlignment="Center">
+                    <TextBlock x:Name="MarqueeTextBlock" Canvas.Top="3" FontSize="12.5" FontWeight="SemiBold" Foreground="#E6F4FF">
+                        <TextBlock.RenderTransform>
+                            <TranslateTransform x:Name="MarqueeTransform"/>
+                        </TextBlock.RenderTransform>
+                        <Run Text="🏡 Selamat Datang di " Foreground="#FFFFFF"/>
+                        <!-- RUN BINDING BERSIH TANPA FALLBACK PETIK -->
+                        <Run Text="{Binding HouseTitle}" Foreground="#00E5FF" FontWeight="Bold"/>
+                        <Run Text=" — " Foreground="#FFFFFF"/>
+                        <Run Text="{Binding HouseTagline}" Foreground="#FFDE43" FontWeight="Bold"/>
+                        <Run Text="   ✦   " Foreground="#00F0FF"/>
+                        <Run Text="⚡ Pantau &amp; kendalikan perangkat daya besar, menengah, kecil, serta sistem air dalam satu layar" Foreground="#BFE8FF"/>
+                        <Run Text="   ✦   " Foreground="#00F0FF"/>
+                        <Run Text="💡 Tips Hemat Energi: Matikan lampu &amp; AC saat ruangan kosong" Foreground="#90F5B5"/>
+                        <Run Text="   ✦   " Foreground="#00F0FF"/>
+                        <Run Text="🛡️ Keamanan rumah &amp; notifikasi WhatsApp aktif terpantau secara real-time" Foreground="#FFFFFF"/>
+                    </TextBlock>
+                </Canvas>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

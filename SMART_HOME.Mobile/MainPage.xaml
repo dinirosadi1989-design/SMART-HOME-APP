@@ -1,0 +1,144 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:android="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific;assembly=Microsoft.Maui.Controls"
+             x:Class="SMART_HOME.Mobile.MainPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#051330">
+
+    <Grid>
+        <!-- 1. WEBVIEW FULL SCREEN (TAMPILAN 100% SAMA DENGAN WEB) -->
+        <WebView x:Name="SmartHomeWebView"
+                 android:WebView.MixedContentMode="AlwaysAllow"
+                 Navigating="OnWebNavigating"
+                 Navigated="OnWebNavigated" />
+
+        <!-- 2. TOMBOL KECIL MENGAMBANG UNTUK GANTI IP SERVER / RELOAD -->
+        <Border x:Name="FloatingMenuBtn"
+                HorizontalOptions="End"
+                VerticalOptions="End"
+                Margin="14"
+                Stroke="#38C8FF"
+                StrokeThickness="1.2"
+                BackgroundColor="#CC0B1E3D"
+                Padding="10,6"
+                Opacity="0.75">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="14" />
+            </Border.StrokeShape>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnOpenServerSettingsTapped" />
+            </Border.GestureRecognizers>
+            <Label Text="⚙ Server"
+                   TextColor="#00F0FF"
+                   FontSize="11"
+                   FontAttributes="Bold" />
+        </Border>
+
+        <!-- 3. LOADING OVERLAY SAAT MEMBUKA APLIKASI -->
+        <Grid x:Name="LoadingOverlay"
+              BackgroundColor="#051330"
+              IsVisible="True">
+            <VerticalStackLayout VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="14"
+                                 Padding="24">
+                <ActivityIndicator IsRunning="True"
+                                   Color="#00F0FF"
+                                   WidthRequest="46"
+                                   HeightRequest="46" />
+                <Label Text="Menghubungkan ke Smart Home..."
+                       TextColor="#E2EFFF"
+                       FontSize="15"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center" />
+                <Label x:Name="LblConnectingUrl"
+                       Text="http://192.168.43.156:5000"
+                       TextColor="#70EFFF"
+                       FontSize="12"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- 4. PANEL PENGATURAN ALAMAT SERVER / JIKA KONEKSI GAGAL -->
+        <Grid x:Name="ServerSettingsOverlay"
+              BackgroundColor="#E6030B1C"
+              IsVisible="False"
+              Padding="22">
+            <Border VerticalOptions="Center"
+                    BackgroundColor="#0D2042"
+                    Stroke="#00F0FF"
+                    StrokeThickness="2"
+                    Padding="22">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="24" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="📡 Pengaturan Server Smart Home"
+                           TextColor="#FFFFFF"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+
+                    <Label x:Name="LblErrorNote"
+                           Text="Masukkan alamat Server IP Wi-Fi Lokal atau Tailscale Anda:"
+                           TextColor="#9ADFFF"
+                           FontSize="12" />
+
+                    <Border BackgroundColor="#061224"
+                            Stroke="#2E5B96"
+                            StrokeThickness="1.4"
+                            Padding="10,4">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Entry x:Name="EntryServerUrl"
+                               Text="http://192.168.43.156:5000"
+                               TextColor="#00FF66"
+                               FontSize="14"
+                               Keyboard="Url"
+                               Placeholder="http://192.168.x.x:5000"
+                               PlaceholderColor="#5678A3" />
+                    </Border>
+
+                    <!-- Tombol Preset Cepat IP Anda -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Grid.Column="0"
+                                Text="📶 Wi-Fi Lokal"
+                                BackgroundColor="#16376B"
+                                TextColor="#FFFFFF"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                CornerRadius="10"
+                                Clicked="OnPresetLocalClicked" />
+                        <Button Grid.Column="1"
+                                Text="🌐 Tailscale VPN"
+                                BackgroundColor="#16376B"
+                                TextColor="#FFFFFF"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                CornerRadius="10"
+                                Clicked="OnPresetTailscaleClicked" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0">
+                        <Button Grid.Column="0"
+                                Text="Tutup"
+                                BackgroundColor="#1F2E4D"
+                                TextColor="#CCCCCC"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                Clicked="OnCloseSettingsClicked" />
+                        <Button Grid.Column="1"
+                                Text="🔌 Hubungkan"
+                                BackgroundColor="#0088FF"
+                                TextColor="#FFFFFF"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                Clicked="OnConnectServerClicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

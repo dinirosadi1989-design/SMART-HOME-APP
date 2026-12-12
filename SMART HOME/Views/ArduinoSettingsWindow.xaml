@@ -1,0 +1,85 @@
+﻿<Window x:Class="SMART_HOME.Views.ArduinoSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Konfigurasi Controller Arduino &amp; Hardware" 
+        Height="540" Width="820"
+        WindowStartupLocation="CenterOwner" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        FontFamily="Segoe UI, Poppins, Arial">
+
+    <Border CornerRadius="28" BorderThickness="2.5" BorderBrush="{StaticResource NeonBorder3D}" 
+            Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="15">
+        <Grid Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header Window -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,16">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="🔌" FontSize="26" Margin="0,0,12,0"/>
+                    <StackPanel>
+                        <TextBlock Text="Konfigurasi Hardware Controller Arduino" Foreground="White" FontSize="22" FontWeight="Black"/>
+                        <TextBlock Text="Pilih port serial USB COM, baud rate komunikasi, dan status relay" Foreground="#8EB1DC" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+                <Button Click="CloseButton_Click" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate>
+                            <Border Width="38" Height="38" CornerRadius="19" Background="#162744" BorderBrush="#00D2FF" BorderThickness="1.5">
+                                <TextBlock Text="✕" Foreground="White" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </DockPanel>
+
+            <!-- Setting Port COM & Baudrate -->
+            <Border Grid.Row="1" Background="#0C1D38" CornerRadius="16" BorderBrush="#0088FF" BorderThickness="1.5" Padding="16" Margin="0,0,0,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <TextBlock Text="Pilih Port Serial USB COM:" Foreground="#8EB1DC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
+                        <ComboBox ItemsSource="{Binding AvailablePorts}" SelectedItem="{Binding SelectedPort, Mode=TwoWay}" Height="30" Background="#12243D" Foreground="#00FF66" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="4,0,10,0">
+                        <TextBlock Text="Baud Rate:" Foreground="#8EB1DC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
+                        <TextBox Text="9600" IsReadOnly="True" Height="30" Background="#12243D" Foreground="White" FontWeight="Bold" Padding="6,4" BorderBrush="#0088FF"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="2" Command="{Binding RefreshPortsCommand}" Content="🔄 Cari Port" Background="#1E375A" Foreground="White" FontWeight="Bold" Padding="14,0" Height="30" VerticalAlignment="Bottom" BorderThickness="0" Cursor="Hand" Margin="0,0,8,0"/>
+                    <Button Grid.Column="3" Command="{Binding ConnectArduinoPortCommand}" Content="Hubungkan Arduino" Background="#0072FF" Foreground="White" FontWeight="Bold" Padding="16,0" Height="30" VerticalAlignment="Bottom" BorderThickness="0" Cursor="Hand"/>
+                </Grid>
+            </Border>
+
+            <!-- Status & Diagnostik Perintah -->
+            <Border Grid.Row="2" CornerRadius="16" Background="#061224" BorderBrush="#1C3C66" BorderThickness="1.5" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="STATUS KONEKSI HARDWARE:" Foreground="#6B8CB8" FontSize="12" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding ArduinoStatusText}" Foreground="#00FF66" FontSize="18" FontWeight="Black" Margin="0,0,0,14"/>
+
+                    <TextBlock Text="DAFTAR PERINTAH SERIAL TERHUBUNG:" Foreground="#6B8CB8" FontSize="11" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <TextBlock Text="• Pin D2-D7 : Relay Lampu (LAMP_ON / LAMP_OFF)" Foreground="#8EB1DC" FontSize="12" Margin="0,2"/>
+                    <TextBlock Text="• Pin D8    : Relay Pompa Air (PUMP:ON / PUMP:OFF)" Foreground="#8EB1DC" FontSize="12" Margin="0,2"/>
+                    <TextBlock Text="• Pin D9    : Solenoid Door Lock (LOCK:1 / LOCK:0)" Foreground="#8EB1DC" FontSize="12" Margin="0,2"/>
+                    <TextBlock Text="• Pin D10   : Relay Kipas Angin (FAN:ON / FAN:OFF)" Foreground="#8EB1DC" FontSize="12" Margin="0,2"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Footer Action -->
+            <DockPanel Grid.Row="3" Margin="0,14,0,0">
+                <Button Click="CloseButton_Click" Content="Tutup" Background="#0C203F" BorderBrush="#0088FF" BorderThickness="1.5" Foreground="White" FontWeight="Bold" Padding="20,8" HorizontalAlignment="Right" Cursor="Hand"/>
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>

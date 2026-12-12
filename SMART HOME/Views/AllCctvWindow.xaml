@@ -1,0 +1,204 @@
+﻿<Window x:Class="SMART_HOME.Views.AllCctvWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Dini's Home - View All CCTV"
+        Height="820" Width="1360"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI, Poppins, Arial">
+
+    <Window.Background>
+        <RadialGradientBrush Center="0.5,0.25" RadiusX="0.75" RadiusY="0.75">
+            <GradientStop Color="#0B2454" Offset="0.0"/>
+            <GradientStop Color="#051330" Offset="0.55"/>
+            <GradientStop Color="#02081A" Offset="1.0"/>
+        </RadialGradientBrush>
+    </Window.Background>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- =============================================================== -->
+        <!-- HEADER WINDOW VIEW ALL CCTV                                     -->
+        <!-- =============================================================== -->
+        <Border Grid.Row="0" CornerRadius="18" Background="#80081B3E" BorderBrush="#4000F0FF" 
+                BorderThickness="1.5" Padding="18,12" Margin="0,0,0,16" Effect="{StaticResource OuterNeonGlow}">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path Data="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" 
+                          Fill="#00E5FF" Stretch="Uniform" Width="26" Height="26" Margin="0,0,12,0" Effect="{StaticResource CyanFlare}"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="VIEW ALL CCTV — MONITORING KAMERA RUMAH" Foreground="White" FontSize="19" FontWeight="Black"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock Text="Status: " Foreground="#8EB1DC" FontSize="12"/>
+                            <TextBlock Text="{Binding CctvNotificationText}" Foreground="#00FF66" FontWeight="Bold" FontSize="12"/>
+                            <TextBlock Text="  •  Total Terdaftar: " Foreground="#8EB1DC" FontSize="12"/>
+                            <TextBlock Text="{Binding RegisteredCameras.Count}" Foreground="#70EFFF" FontWeight="Bold" FontSize="12"/>
+                            <TextBlock Text=" Kamera" Foreground="#8EB1DC" FontSize="12"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Tombol Aksi di Kanan -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Command="{Binding StartAllCamerasCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,8,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="10" Background="#007A33" BorderBrush="#00FF66" BorderThickness="1.2" Padding="12,7">
+                                    <TextBlock Text="▶ Nyalakan Semua" Foreground="White" FontWeight="Bold" FontSize="12.5"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button Command="{Binding StopAllCamerasCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,8,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="10" Background="#6E1414" BorderBrush="#FF5252" BorderThickness="1.2" Padding="12,7">
+                                    <TextBlock Text="⏹ Matikan Semua" Foreground="White" FontWeight="Bold" FontSize="12.5"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button Command="{Binding OpenCctvDetailCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,8,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="10" Background="#142B4E" BorderBrush="#00D2FF" BorderThickness="1.2" Padding="12,7">
+                                    <TextBlock Text="⚙ Config &amp; Daftar CCTV" Foreground="#52E5FF" FontWeight="Bold" FontSize="12.5"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button Click="CloseButton_Click" Background="Transparent" BorderThickness="0" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="10" Background="#1A2D4A" BorderBrush="#4D7EB8" BorderThickness="1.2" Padding="14,7">
+                                    <TextBlock Text="✖ Tutup" Foreground="White" FontWeight="Bold" FontSize="12.5"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- =============================================================== -->
+        <!-- GRID SEMUA KAMERA CCTV (AUTO-GRID SESUAI JUMLAH KAMERA)        -->
+        <!-- =============================================================== -->
+        <Grid Grid.Row="1">
+            <!-- Tampilan jika belum ada kamera terdaftar -->
+            <Border CornerRadius="22" BorderBrush="#23487A" BorderThickness="1.5" Background="#07132B">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding RegisteredCameras.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="📹 Belum Ada Kamera Terdaftar" Foreground="#8EB1DC" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Klik tombol '⚙ Config &amp; Daftar CCTV' di kanan atas untuk menambahkan kamera." Foreground="#5276A6" FontSize="13" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Grid Otomatis Menampilkan Seluruh Kamera -->
+            <ItemsControl ItemsSource="{Binding RegisteredCameras}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <!-- UniformGrid tanpa Rows/Columns otomatis membagi layar secara proporsional (1x1, 2x1, 2x2, 3x2, dst.) -->
+                        <UniformGrid/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border CornerRadius="20" Margin="6" BorderBrush="#38C8FF" BorderThickness="1.8" 
+                                Background="#07132B" ClipToBounds="True" Effect="{StaticResource OuterNeonGlow}">
+                            <Grid>
+                                <!-- Video Stream Live -->
+                                <Image Source="{Binding CurrentFrame}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                                <!-- Overlay Saat Kamera OFF -->
+                                <Grid Background="#061228">
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsStreaming}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <Path Data="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" 
+                                              Fill="#23487A" Stretch="Uniform" Width="52" Height="52" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                        <Border Background="#20FF3B30" BorderBrush="#FF5252" BorderThickness="1" CornerRadius="8" Padding="14,5" HorizontalAlignment="Center">
+                                            <TextBlock Text="● KAMERA OFF" Foreground="#FF7066" FontWeight="Black" FontSize="13"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Reticle Sudut Bidik -->
+                                <Border BorderBrush="#99FFFFFF" BorderThickness="2,2,0,0" Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10"/>
+                                <Border BorderBrush="#99FFFFFF" BorderThickness="0,2,2,0" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10"/>
+                                <Border BorderBrush="#99FFFFFF" BorderThickness="2,0,0,2" Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10"/>
+                                <Border BorderBrush="#99FFFFFF" BorderThickness="0,0,2,2" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10"/>
+
+                                <!-- Bar Info Kamera di Atas -->
+                                <DockPanel VerticalAlignment="Top" Margin="14" LastChildFill="False">
+                                    <Border DockPanel.Dock="Left" Background="#B8000000" CornerRadius="8" Padding="10,5">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="Fill" Value="#FF3B30"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsStreaming}" Value="True">
+                                                                <Setter Property="Fill" Value="#00FF66"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                            <TextBlock Text="{Binding Name}" Foreground="White" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding SourceType, StringFormat='  ({0})'}" Foreground="#8EB1DC" FontSize="11" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Tombol Nyalakan / Matikan Per Kamera -->
+                                    <Button DockPanel.Dock="Right"
+                                            Command="{Binding DataContext.ToggleCameraItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent" BorderThickness="0" Cursor="Hand">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="toggleBd" CornerRadius="8" Padding="10,5" Background="#007A33" BorderBrush="#00FF66" BorderThickness="1">
+                                                    <TextBlock x:Name="toggleTxt" Text="▶ Hidupkan" Foreground="White" FontSize="11.5" FontWeight="Bold"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsStreaming}" Value="True">
+                                                        <Setter TargetName="toggleBd" Property="Background" Value="#8A1818"/>
+                                                        <Setter TargetName="toggleBd" Property="BorderBrush" Value="#FF5252"/>
+                                                        <Setter TargetName="toggleTxt" Property="Text" Value="⏹ Matikan"/>
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </DockPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </Grid>
+</Window>

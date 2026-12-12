@@ -1,0 +1,1042 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Smart Virtual AC Remote - ESP32 IR</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        :root {
+            --cyan: #00F0FF;
+            --cyan-glow: rgba(0, 240, 255, 0.55);
+            --green: #00FF66;
+            --red: #FF4757;
+            --gold: #FFDE43;
+            --shell-bg: linear-gradient(170deg, #1A2F58 0%, #0D1B38 45%, #060D1E 100%);
+            --btn-bg: linear-gradient(160deg, #17315C 0%, #0B1936 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            font-family: 'Segoe UI', Poppins, Arial, sans-serif;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            color: #fff;
+        }
+
+        /* ==================== SHELL REMOTE 3D TITANIUM ==================== */
+        .remote-shell {
+            width: 100%;
+            max-width: 390px;
+            background: var(--shell-bg);
+            border: 2px solid rgba(72, 209, 255, 0.65);
+            border-radius: 38px;
+            padding: 12px 20px 18px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 160, 255, 0.35), inset 0 2px 1px rgba(255, 255, 255, 0.35), inset 0 -4px 10px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+            /* Efek Kilap Kaca di Atas Remote */
+            .remote-shell::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 15%;
+                right: 15%;
+                height: 4px;
+                border-radius: 0 0 10px 10px;
+                background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.8), transparent);
+            }
+
+        /* Kubah IR Blaster di Tengah Atas */
+        .ir-dome-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .ir-dome {
+            width: 46px;
+            height: 8px;
+            border-radius: 99px;
+            background: #0A1120;
+            border: 1px solid #2A4B7C;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.15s;
+        }
+
+            .ir-dome.transmitting {
+                background: #FF2E4C;
+                border-color: #FFD1D8;
+                box-shadow: 0 0 16px #FF2E4C, 0 0 28px #00F0FF;
+            }
+
+        /* TOP BAR */
+        .remote-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .ir-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            color: #82A9D8;
+            background: rgba(9, 20, 44, 0.85);
+            border: 1px solid #244575;
+            padding: 5px 9px;
+            border-radius: 10px;
+        }
+
+        .ir-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #335280;
+            transition: 0.1s;
+        }
+
+            .ir-dot.blink {
+                background: #FF3B30;
+                box-shadow: 0 0 10px #FF3B30;
+            }
+
+        .brand-select {
+            flex: 1;
+            background: #0A1833;
+            border: 1.4px solid #2E5B96;
+            color: #9EE8FF;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 8px;
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+            text-overflow: ellipsis;
+        }
+
+            .brand-select:focus {
+                border-color: var(--cyan);
+            }
+
+        .btn-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #12264B;
+            border: 1.5px solid #38C8FF;
+            color: #fff;
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+            .btn-close:hover {
+                background: #E74A3B;
+                border-color: #fff;
+                transform: rotate(90deg);
+            }
+
+        /* ==================== LAYAR OLED CYBER LCD ==================== */
+        .lcd-bezel {
+            background: #050914;
+            border: 2px solid #284A7D;
+            border-radius: 22px;
+            padding: 7px;
+            margin-bottom: 14px;
+            box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .lcd-screen {
+            border-radius: 15px;
+            padding: 13px 15px;
+            min-height: 162px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.28s ease;
+            /* OFF state */
+            background: linear-gradient(175deg, #0E1729 0%, #09101E 100%);
+            color: #3D5475;
+        }
+
+            /* Tekstur Scanline Halus */
+            .lcd-screen::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+                pointer-events: none;
+            }
+
+            .lcd-screen.is-on {
+                background: linear-gradient(165deg, #0D3559 0%, #072242 55%, #04152E 100%);
+                color: #E8F9FF;
+                box-shadow: inset 0 0 28px rgba(0, 240, 255, 0.22);
+                border: 1px solid rgba(0, 240, 255, 0.45);
+            }
+
+        .lcd-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid rgba(112, 239, 255, 0.15);
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .lcd-screen.is-on .status-chip {
+            background: rgba(0, 255, 102, 0.16);
+            color: #00FF66;
+        }
+
+        .lcd-center {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+
+        .temp-readout {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .temp-num {
+            font-size: 56px;
+            font-weight: 900;
+            line-height: 0.95;
+            letter-spacing: -2px;
+        }
+
+        .lcd-screen.is-on .temp-num {
+            background: linear-gradient(180deg, #FFFFFF 20%, #70EFFF 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.45));
+        }
+
+        .temp-deg {
+            font-size: 20px;
+            font-weight: 800;
+            margin-left: 2px;
+            margin-top: 4px;
+            color: #70EFFF;
+        }
+
+        .room-temp-sub {
+            font-size: 10px;
+            font-weight: 700;
+            color: #7AA2D4;
+            margin-top: 3px;
+        }
+
+        .lcd-right-info {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .mode-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 900;
+            color: inherit;
+        }
+
+        .lcd-screen.is-on .mode-pill {
+            color: #00F0FF;
+        }
+
+        .fan-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 15px;
+        }
+
+        .fan-bar {
+            width: 5px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.12);
+            transition: 0.2s;
+        }
+
+        .lcd-screen.is-on .fan-bar.active {
+            background: #00F0FF;
+            box-shadow: 0 0 6px #00F0FF;
+        }
+
+        .lcd-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding-top: 7px;
+            border-top: 1px solid rgba(112, 239, 255, 0.15);
+        }
+
+        .lcd-flag {
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.04);
+            opacity: 0.3;
+            transition: 0.2s;
+        }
+
+        .lcd-screen.is-on .lcd-flag.active {
+            opacity: 1;
+            background: rgba(0, 240, 255, 0.2);
+            color: #70EFFF;
+            border: 1px solid rgba(0, 240, 255, 0.5);
+        }
+
+        /* ==================== TOMBOL POWER & TEMP ROCKER ==================== */
+        .main-deck {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .btn-power {
+            height: 94px;
+            border-radius: 24px;
+            border: 2px solid #FF4757;
+            background: linear-gradient(150deg, #6B1420, #380910);
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 900;
+            font-size: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: 0.2s;
+        }
+
+            .btn-power.is-on {
+                border-color: var(--green);
+                background: linear-gradient(150deg, #009944, #004D22);
+                box-shadow: 0 0 24px rgba(0, 255, 102, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            }
+
+            .btn-power:active {
+                transform: scale(0.95);
+            }
+
+        .temp-rocker {
+            background: #081226;
+            border: 1.6px solid #2A5088;
+            border-radius: 24px;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .btn-temp {
+            flex: 1;
+            border-radius: 17px;
+            border: 1px solid rgba(56, 200, 255, 0.5);
+            background: linear-gradient(180deg, #173B75 0%, #0D234A 100%);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.15s;
+        }
+
+            .btn-temp:hover {
+                background: linear-gradient(180deg, #1F51A1 0%, #13346E 100%);
+                border-color: var(--cyan);
+            }
+
+            .btn-temp:active {
+                transform: scale(0.96);
+            }
+
+        /* ==================== QUICK PRESETS BAR ==================== */
+        .preset-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .btn-preset {
+            background: rgba(13, 30, 62, 0.9);
+            border: 1px solid #2A528A;
+            border-radius: 12px;
+            padding: 7px 4px;
+            color: #9ADFFF;
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+            .btn-preset:hover {
+                border-color: var(--cyan);
+                color: #fff;
+                background: #14366E;
+            }
+
+        /* ==================== 9 TOMBOL FITUR SVG ==================== */
+        .feat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            margin-bottom: 12px;
+        }
+
+        .btn-feat {
+            background: var(--btn-bg);
+            border: 1.3px solid #284C82;
+            border-radius: 16px;
+            padding: 10px 6px;
+            color: #CFE4FF;
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: 0.15s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+            .btn-feat svg {
+                width: 19px;
+                height: 19px;
+                fill: #70EFFF;
+                transition: 0.15s;
+            }
+
+            .btn-feat:hover {
+                border-color: var(--cyan);
+                transform: translateY(-1px);
+            }
+
+            .btn-feat:active {
+                transform: scale(0.95);
+            }
+
+            .btn-feat.active {
+                border-color: var(--cyan);
+                background: linear-gradient(160deg, #0066CC, #00397A);
+                color: #fff;
+                box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+            }
+
+                .btn-feat.active svg {
+                    fill: #FFFFFF;
+                    filter: drop-shadow(0 0 6px #00F0FF);
+                }
+
+        /* ==================== FOOTER & OVERLAY ESP32 ==================== */
+        .remote-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(56, 200, 255, 0.2);
+            padding-top: 10px;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #82A9D8;
+        }
+
+        .btn-esp-info {
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            color: #70EFFF;
+            padding: 3px 8px;
+            border-radius: 7px;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+            .btn-esp-info:hover {
+                background: rgba(0, 229, 255, 0.25);
+            }
+
+        /* Modal Mini Info JSON ESP32 */
+        .esp-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 11, 24, 0.96);
+            backdrop-filter: blur(10px);
+            z-index: 20;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+            .esp-overlay.hidden {
+                display: none;
+            }
+
+        .json-box {
+            background: #0B162C;
+            border: 1.5px solid #2A528A;
+            border-radius: 14px;
+            padding: 12px;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            color: #00FF66;
+            white-space: pre-wrap;
+            word-break: break-all;
+            overflow-y: auto;
+            max-height: 290px;
+            line-height: 1.5;
+        }
+    </style>
+    <!-- Tambahkan baris ini tepat sebelum </head> -->
+    <link rel="stylesheet" href="mobile-responsive.css" />
+
+</head>
+<body>
+
+    <div class="remote-shell">
+        <!-- KUBAH IR BLASTER -->
+        <div class="ir-dome-wrap">
+            <div id="irDome" class="ir-dome"></div>
+        </div>
+
+        <!-- TOP BAR: STATUS IR + 25+ MERK AC + CLOSE -->
+        <div class="remote-top">
+            <div class="ir-badge">
+                <div id="irDot" class="ir-dot"></div>
+                <span>ESP32 IR</span>
+            </div>
+
+            <!-- DAFTAR MERK AC LENGKAP (MENDUKUNG IRremoteESP8266) -->
+            <select id="acBrandSelect" class="brand-select" onchange="changeBrand()">
+                <optgroup label="Merk Populer Indonesia">
+                    <option value="DAIKIN|DAIKIN">Daikin (DAIKIN)</option>
+                    <option value="PANASONIC|PANASONIC_AC">Panasonic (PANASONIC_AC)</option>
+                    <option value="SHARP|SHARP_AC">Sharp (SHARP_AC)</option>
+                    <option value="LG|LG">LG (LG)</option>
+                    <option value="SAMSUNG|SAMSUNG_AC">Samsung (SAMSUNG_AC)</option>
+                    <option value="GREE|GREE">Gree (GREE)</option>
+                    <option value="POLYTRON|MIDEA">Polytron (MIDEA)</option>
+                    <option value="MIDEA|MIDEA">Midea (MIDEA)</option>
+                    <option value="AQUA / SANYO|SANYO_AC">Aqua / Sanyo (SANYO_AC)</option>
+                    <option value="CHANGHONG|TCL112AC">Changhong (TCL112AC)</option>
+                    <option value="TCL|TCL112AC">TCL (TCL112AC)</option>
+                </optgroup>
+                <optgroup label="Merk Internasional & Lainnya">
+                    <option value="MITSUBISHI|MITSUBISHI_AC">Mitsubishi (MITSUBISHI_AC)</option>
+                    <option value="TOSHIBA|TOSHIBA_AC">Toshiba (TOSHIBA_AC)</option>
+                    <option value="HAIER|HAIER_AC">Haier (HAIER_AC)</option>
+                    <option value="ELECTROLUX|ELECTROLUX_AC">Electrolux (ELECTROLUX_AC)</option>
+                    <option value="HISENSE|HISENSE_AC">Hisense (HISENSE_AC)</option>
+                    <option value="AUX|KELON">AUX (KELON)</option>
+                    <option value="AKARI|TCL112AC">Akari (TCL112AC)</option>
+                    <option value="HITACHI|HITACHI_AC">Hitachi (HITACHI_AC)</option>
+                    <option value="FUJITSU|FUJITSU_AC">Fujitsu (FUJITSU_AC)</option>
+                    <option value="CARRIER|CARRIER_AC">Carrier (CARRIER_AC)</option>
+                    <option value="YORK|YORK">York (YORK)</option>
+                    <option value="WHIRLPOOL|WHIRLPOOL_AC">Whirlpool (WHIRLPOOL_AC)</option>
+                    <option value="DAEWOO|DAEWOO">Daewoo (DAEWOO)</option>
+                    <option value="UNIVERSAL|COOLIX">Universal (COOLIX)</option>
+                </optgroup>
+            </select>
+
+            <button class="btn-close" onclick="closeRemote()" title="Tutup Remote">✕</button>
+        </div>
+
+        <!-- LAYAR OLED LCD DIGITAL -->
+        <div class="lcd-bezel">
+            <div id="lcdScreen" class="lcd-screen">
+                <div class="lcd-top">
+                    <span id="lcdPowerChip" class="status-chip">● STANDBY</span>
+                    <span id="lcdBrandLabel">DAIKIN (IR: DAIKIN)</span>
+                </div>
+
+                <div class="lcd-center">
+                    <div>
+                        <div class="temp-readout">
+                            <span id="lcdTempVal" class="temp-num">--</span>
+                            <span class="temp-deg">°C</span>
+                        </div>
+                        <div class="room-temp-sub">Suhu Ruang: <b id="lcdRoomTemp">27°C</b></div>
+                    </div>
+
+                    <div class="lcd-right-info">
+                        <div id="lcdModePill" class="mode-pill">STANDBY</div>
+                        <div style="font-size:10.5px; font-weight:800;">FAN: <span id="lcdFanText">-</span></div>
+                        <div class="fan-bars" id="lcdFanBars">
+                            <div class="fan-bar" style="height:5px;"></div>
+                            <div class="fan-bar" style="height:8px;"></div>
+                            <div class="fan-bar" style="height:11px;"></div>
+                            <div class="fan-bar" style="height:15px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lcd-bottom">
+                    <span id="tagSwing" class="lcd-flag">SWING</span>
+                    <span id="tagTurbo" class="lcd-flag">TURBO</span>
+                    <span id="tagEco" class="lcd-flag">ECO</span>
+                    <span id="tagSleep" class="lcd-flag">SLEEP</span>
+                    <span id="tagQuiet" class="lcd-flag">QUIET</span>
+                    <span id="tagTimer" class="lcd-flag">TIMER OFF</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KONTROL UTAMA: POWER & SUHU -->
+        <div class="main-deck">
+            <button id="btnPower" class="btn-power" onclick="toggleAcPower()">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+                    <path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z" />
+                </svg>
+                <span id="btnPowerLabel">NYALAKAN AC</span>
+            </button>
+
+            <div class="temp-rocker">
+                <button class="btn-temp" onclick="adjustTemp(1)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="#00F0FF"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" /></svg>
+                    <span>NAIK (+1°C)</span>
+                </button>
+                <button class="btn-temp" onclick="adjustTemp(-1)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="#00F0FF"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" /></svg>
+                    <span>TURUN (-1°C)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- QUICK PRESETS -->
+        <div class="preset-strip">
+            <button class="btn-preset" onclick="applyPreset(18, 'COOL', 'HIGH')">❄️ 18°C Dingin</button>
+            <button class="btn-preset" onclick="applyPreset(24, 'COOL', 'AUTO')">✨ 24°C Ideal</button>
+            <button class="btn-preset" onclick="applyPreset(26, 'COOL', 'LOW')">🌿 26°C Hemat</button>
+        </div>
+
+        <!-- 9 TOMBOL FITUR DENGAN VECTOR SVG -->
+        <div class="feat-grid">
+            <button class="btn-feat" onclick="cycleMode()">
+                <svg viewBox="0 0 24 24"><path d="M22 11h-4.17l3.24-3.24-1.41-1.42L15 11h-2V9l4.66-4.66-1.42-1.41L13 6.17V2h-2v4.17L7.76 2.93 6.34 4.34 11 9v2H9L4.34 6.34 2.93 7.76 6.17 11H2v2h4.17l-3.24 3.24 1.41 1.42L9 13h2v2l-4.66 4.66 1.42 1.41L11 17.83V22h2v-4.17l3.24 3.24 1.42-1.41L13 15v-2h2l4.66 4.66 1.41-1.42L17.83 13H22z" /></svg>
+                <span>MODE</span>
+            </button>
+
+            <button class="btn-feat" onclick="cycleFan()">
+                <svg viewBox="0 0 24 24"><path d="M12 11a1 1 0 1 0 1 1 1 1 0 0 0-1-1m.5-9C17 2 17.1 5.57 14.73 6.75a3.36 3.36 0 0 0-1.62 2.47 3.17 3.17 0 0 1 1.23.91C18 8.13 22 8.92 22 12.5c0 4.5-3.58 4.6-4.75 2.23a3.44 3.44 0 0 0-2.5-1.62 3.24 3.24 0 0 1-.91 1.23c2 3.69 1.2 7.66-2.34 7.66-4.5 0-4.6-3.58-2.23-4.75a3.36 3.36 0 0 0 1.62-2.47 3.17 3.17 0 0 1-1.23-.91C6 15.87 2 15.08 2 11.5c0-4.5 3.58-4.6 4.75-2.23a3.44 3.44 0 0 0 2.5 1.62 3.24 3.24 0 0 1 .91-1.23C8.13 6 8.92 2 12.5 2Z" /></svg>
+                <span>FAN SPEED</span>
+            </button>
+
+            <button id="btnSwing" class="btn-feat" onclick="toggleFlag('acSwing', 'ac_swing')">
+                <svg viewBox="0 0 24 24"><path d="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z" /></svg>
+                <span>SWING</span>
+            </button>
+
+            <button id="btnTurbo" class="btn-feat" onclick="toggleTurbo()">
+                <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z" /></svg>
+                <span>TURBO</span>
+            </button>
+
+            <button id="btnEco" class="btn-feat" onclick="toggleEco()">
+                <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z" /></svg>
+                <span>ECO</span>
+            </button>
+
+            <button id="btnSleep" class="btn-feat" onclick="toggleFlag('acSleep', 'ac_sleep')">
+                <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" /></svg>
+                <span>SLEEP</span>
+            </button>
+
+            <button id="btnQuiet" class="btn-feat" onclick="toggleFlag('acQuiet', 'ac_quiet')">
+                <svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" /></svg>
+                <span>QUIET</span>
+            </button>
+
+            <button id="btnTimer" class="btn-feat" onclick="cycleTimer()">
+                <svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" /></svg>
+                <span>TIMER</span>
+            </button>
+
+            <button class="btn-feat" onclick="openEspOverlay()">
+                <svg viewBox="0 0 24 24"><path d="M9 2v2h6V2h2v2h2a2 2 0 0 1 2 2v2h2v2h-2v4h2v2h-2v2a2 2 0 0 1-2 2h-2v2h-2v-2H9v2H7v-2H5a2 2 0 0 1-2-2v-2H1v-2h2v-4H1V8h2V6a2 2 0 0 1 2-2h2V2h2M6 6v12h12V6H6m2 2h8v8H8V8Z" /></svg>
+                <span>ESP32 JSON</span>
+            </button>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="remote-footer">
+            <span id="mqttStatus" style="color:#00FF66;">● Menghubungkan MQTT...</span>
+            <button class="btn-esp-info" onclick="openEspOverlay()">📡 Cek Topic ESP32</button>
+            <span>Beban: <b id="acWattTxt" style="color:#FFDE43;">350 W</b></span>
+        </div>
+
+        <!-- OVERLAY INFO PAYLOAD JSON UNTUK ESP32 -->
+        <div id="espOverlay" class="esp-overlay hidden">
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <span style="font-weight:900; color:#00F0FF; font-size:14px;">📡 Payload MQTT ESP32 IR Blaster</span>
+                    <button class="btn-close" onclick="closeEspOverlay()">✕</button>
+                </div>
+                <p style="font-size:11px; color:#8EB1DC; margin-bottom:8px;">
+                    ESP32 cukup subscribe topik:<br />
+                    <b style="color:#FFDE43;">dinishome/dini_rahasia_99/cmd/ac_ir_json</b>
+                </p>
+                <div id="jsonPreviewBox" class="json-box"></div>
+            </div>
+            <button class="btn-temp" style="height:40px; flex:none;" onclick="closeEspOverlay()">Kembali ke Remote</button>
+        </div>
+    </div>
+
+    <script>
+        const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
+        const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
+        let mqttClient = null;
+
+        const modes = [
+            { id: "COOL", label: "COOL (DINGIN)" },
+            { id: "DRY", label: "DRY (KERING)" },
+            { id: "FAN", label: "FAN (ANGIN)" },
+            { id: "AUTO", label: "AUTO" }
+        ];
+
+        const fans = ["AUTO", "LOW", "MED", "HIGH"];
+
+        let remoteState = {
+            isAcOn: false,
+            acTemp: 24,
+            roomTemp: 27,
+            acMode: "COOL",
+            acFan: "AUTO",
+            acSwing: true,
+            acTurbo: false,
+            acEco: false,
+            acSleep: false,
+            acQuiet: false,
+            acTimer: 0,
+            acBrand: "DAIKIN",
+            acProtocol: "DAIKIN",
+            acWatt: 350
+        };
+
+        function loadStateFromDashboard() {
+            try {
+                const raw = localStorage.getItem("dinis_home_app_data");
+                if (raw) {
+                    const d = JSON.parse(raw);
+                    remoteState.isAcOn = !!d.isAcOn;
+                    remoteState.acTemp = Number(d.acTemp) || 24;
+                    remoteState.roomTemp = Number(d.suhu) || 27;
+                    if (d.acMode) remoteState.acMode = d.acMode;
+                    if (d.acFan) remoteState.acFan = d.acFan;
+                    if (d.acSwing !== undefined) remoteState.acSwing = d.acSwing;
+                    if (d.acTurbo !== undefined) remoteState.acTurbo = d.acTurbo;
+                    if (d.acEco !== undefined) remoteState.acEco = d.acEco;
+                    if (d.acSleep !== undefined) remoteState.acSleep = d.acSleep;
+                    if (d.acQuiet !== undefined) remoteState.acQuiet = d.acQuiet;
+                    if (d.acTimer !== undefined) remoteState.acTimer = d.acTimer;
+                    if (d.acBrand) remoteState.acBrand = d.acBrand;
+                    if (d.acProtocol) remoteState.acProtocol = d.acProtocol;
+
+                    if (Array.isArray(d.devices)) {
+                        const acDev = d.devices.find(x => (x.Category || x.category || "").toUpperCase() === "AC");
+                        if (acDev) remoteState.acWatt = Number(acDev.Watt || acDev.watt || 350);
+                    }
+                }
+            } catch { }
+        }
+
+        function buildEsp32IrPayload() {
+            return {
+                brand: remoteState.acBrand,
+                protocol: remoteState.acProtocol,
+                power: remoteState.isAcOn,
+                temp: remoteState.acTemp,
+                mode: remoteState.acMode,
+                fan: remoteState.acFan,
+                swing: remoteState.acSwing,
+                turbo: remoteState.acTurbo,
+                eco: remoteState.acEco,
+                sleep: remoteState.acSleep,
+                quiet: remoteState.acQuiet,
+                timer_hours: remoteState.acTimer
+            };
+        }
+
+        function syncToDashboard(cmdTopic, cmdPayload) {
+            try {
+                const raw = localStorage.getItem("dinis_home_app_data");
+                let d = raw ? JSON.parse(raw) : {};
+
+                d.isAcOn = remoteState.isAcOn;
+                d.acTemp = remoteState.acTemp;
+                d.acMode = remoteState.acMode;
+                d.acFan = remoteState.acFan;
+                d.acSwing = remoteState.acSwing;
+                d.acTurbo = remoteState.acTurbo;
+                d.acEco = remoteState.acEco;
+                d.acSleep = remoteState.acSleep;
+                d.acQuiet = remoteState.acQuiet;
+                d.acTimer = remoteState.acTimer;
+                d.acBrand = remoteState.acBrand;
+                d.acProtocol = remoteState.acProtocol;
+
+                if (Array.isArray(d.devices)) {
+                    d.devices.forEach(x => {
+                        const cat = (x.Category || x.category || "").toLowerCase();
+                        if (cat.includes("ac")) {
+                            if (x.IsActive !== undefined) x.IsActive = remoteState.isAcOn;
+                            x.active = remoteState.isAcOn;
+                        }
+                    });
+                }
+
+                localStorage.setItem("dinis_home_app_data", JSON.stringify(d));
+                window.parent.postMessage({ type: "DATA_UPDATED" }, "*");
+
+                if (mqttClient && mqttClient.connected) {
+                    // 1. Kirim paket JSON lengkap khusus untuk ESP32 IR Blaster
+                    mqttClient.publish(`${TOPIC_PREFIX}/cmd/ac_ir_json`, JSON.stringify(buildEsp32IrPayload()));
+
+                    // 2. Kirim juga ke topic spesifik agar WPF Desktop ikut sinkron
+                    if (cmdTopic) {
+                        mqttClient.publish(`${TOPIC_PREFIX}/cmd/${cmdTopic}`, String(cmdPayload));
+                    }
+                    mqttClient.publish(`${TOPIC_PREFIX}/cmd/ac`, remoteState.isAcOn ? "ON" : "OFF");
+                    mqttClient.publish(`${TOPIC_PREFIX}/cmd/ac_temp`, String(remoteState.acTemp));
+                }
+            } catch { }
+
+            blinkIr();
+            renderRemoteUI();
+        }
+
+        function blinkIr() {
+            const dot = document.getElementById("irDot");
+            const dome = document.getElementById("irDome");
+            dot.classList.add("blink");
+            dome.classList.add("transmitting");
+            setTimeout(() => {
+                dot.classList.remove("blink");
+                dome.classList.remove("transmitting");
+            }, 220);
+        }
+
+        // ==================== AKSI TOMBOL REMOTE ====================
+        function toggleAcPower() {
+            remoteState.isAcOn = !remoteState.isAcOn;
+            syncToDashboard("ac", remoteState.isAcOn ? "ON" : "OFF");
+        }
+
+        function adjustTemp(delta) {
+            if (!remoteState.isAcOn) remoteState.isAcOn = true;
+            remoteState.acTemp = Math.max(16, Math.min(30, remoteState.acTemp + delta));
+            remoteState.acTurbo = false;
+            syncToDashboard("ac_temp", remoteState.acTemp);
+        }
+
+        function applyPreset(temp, mode, fan) {
+            remoteState.isAcOn = true;
+            remoteState.acTemp = temp;
+            remoteState.acMode = mode;
+            remoteState.acFan = fan;
+            remoteState.acTurbo = (temp <= 18);
+            remoteState.acEco = (temp >= 26);
+            syncToDashboard("ac_temp", temp);
+        }
+
+        function cycleMode() {
+            if (!remoteState.isAcOn) remoteState.isAcOn = true;
+            const idx = modes.findIndex(m => m.id === remoteState.acMode);
+            remoteState.acMode = modes[(idx + 1) % modes.length].id;
+            syncToDashboard("ac_mode", remoteState.acMode);
+        }
+
+        function cycleFan() {
+            if (!remoteState.isAcOn) remoteState.isAcOn = true;
+            const idx = fans.indexOf(remoteState.acFan);
+            remoteState.acFan = fans[(idx + 1) % fans.length];
+            syncToDashboard("ac_fan", remoteState.acFan);
+        }
+
+        function toggleFlag(prop, topic) {
+            if (!remoteState.isAcOn) remoteState.isAcOn = true;
+            remoteState[prop] = !remoteState[prop];
+            syncToDashboard(topic, remoteState[prop] ? "ON" : "OFF");
+        }
+
+        function toggleTurbo() {
+            if (!remoteState.isAcOn) remoteState.isAcOn = true;
+            remoteState.acTurbo = !remoteState.acTurbo;
+            if (remoteState.acTurbo) {
+                remoteState.acEco = false;
+                remoteState.acQuiet = false;
+                remoteState.acTemp = 16;
+                remoteState.acFan = "HIGH";
+            }
+            syncToDashboard("ac_temp", remoteState.acTemp);
+        }
+
+        function toggleEco() {
+            if (!remoteState.isAcOn) remoteState.isAcOn = true;
+            remoteState.acEco = !remoteState.acEco;
+            if (remoteState.acEco) {
+                remoteState.acTurbo = false;
+                remoteState.acTemp = 26;
+                remoteState.acFan = "LOW";
+            }
+            syncToDashboard("ac_temp", remoteState.acTemp);
+        }
+
+        function cycleTimer() {
+            if (!remoteState.isAcOn) return;
+            const steps = [0, 1, 2, 4, 8];
+            const idx = steps.indexOf(remoteState.acTimer);
+            remoteState.acTimer = steps[(idx + 1) % steps.length];
+            syncToDashboard("ac_timer", remoteState.acTimer);
+        }
+
+        function changeBrand() {
+            const val = document.getElementById("acBrandSelect").value.split("|");
+            remoteState.acBrand = val[0];
+            remoteState.acProtocol = val[1];
+            syncToDashboard("ac_brand", remoteState.acProtocol);
+        }
+
+        function openEspOverlay() {
+            document.getElementById("jsonPreviewBox").textContent = JSON.stringify(buildEsp32IrPayload(), null, 2);
+            document.getElementById("espOverlay").classList.remove("hidden");
+        }
+
+        function closeEspOverlay() {
+            document.getElementById("espOverlay").classList.add("hidden");
+        }
+
+        function closeRemote() {
+            window.parent.postMessage({ type: "CLOSE_MODAL" }, "*");
+        }
+
+        // ==================== RENDER UI ====================
+        function renderRemoteUI() {
+            const lcd = document.getElementById("lcdScreen");
+            const btnPwr = document.getElementById("btnPower");
+            const pwrLbl = document.getElementById("btnPowerLabel");
+
+            lcd.classList.toggle("is-on", remoteState.isAcOn);
+            btnPwr.classList.toggle("is-on", remoteState.isAcOn);
+            pwrLbl.textContent = remoteState.isAcOn ? "MATIKAN AC" : "NYALAKAN AC";
+
+            document.getElementById("lcdPowerChip").textContent = remoteState.isAcOn ? "● AC RUNNING" : "○ STANDBY";
+            document.getElementById("lcdBrandLabel").textContent = `${remoteState.acBrand} (${remoteState.acProtocol})`;
+
+            // Sinkronkan dropdown brand
+            const sel = document.getElementById("acBrandSelect");
+            const expectedVal = `${remoteState.acBrand}|${remoteState.acProtocol}`;
+            if ([...sel.options].some(o => o.value === expectedVal)) {
+                sel.value = expectedVal;
+            }
+
+            document.getElementById("lcdTempVal").textContent = remoteState.isAcOn ? remoteState.acTemp : "--";
+            document.getElementById("lcdRoomTemp").textContent = `${remoteState.roomTemp}°C`;
+
+            const modeObj = modes.find(m => m.id === remoteState.acMode) || modes[0];
+            document.getElementById("lcdModePill").textContent = remoteState.isAcOn ? modeObj.label : "STANDBY";
+            document.getElementById("lcdFanText").textContent = remoteState.isAcOn ? remoteState.acFan : "-";
+
+            const bars = document.querySelectorAll("#lcdFanBars .fan-bar");
+            const count = !remoteState.isAcOn ? 0 :
+                (remoteState.acFan === "LOW" ? 1 : (remoteState.acFan === "MED" ? 2 : (remoteState.acFan === "HIGH" ? 4 : 3)));
+            bars.forEach((b, i) => b.classList.toggle("active", i < count));
+
+            document.getElementById("tagSwing").classList.toggle("active", remoteState.isAcOn && remoteState.acSwing);
+            document.getElementById("tagTurbo").classList.toggle("active", remoteState.isAcOn && remoteState.acTurbo);
+            document.getElementById("tagEco").classList.toggle("active", remoteState.isAcOn && remoteState.acEco);
+            document.getElementById("tagSleep").classList.toggle("active", remoteState.isAcOn && remoteState.acSleep);
+            document.getElementById("tagQuiet").classList.toggle("active", remoteState.isAcOn && remoteState.acQuiet);
+
+            const tTag = document.getElementById("tagTimer");
+            tTag.textContent = remoteState.acTimer > 0 ? `TIMER ${remoteState.acTimer}H` : "TIMER OFF";
+            tTag.classList.toggle("active", remoteState.isAcOn && remoteState.acTimer > 0);
+
+            document.getElementById("btnSwing").classList.toggle("active", remoteState.isAcOn && remoteState.acSwing);
+            document.getElementById("btnTurbo").classList.toggle("active", remoteState.isAcOn && remoteState.acTurbo);
+            document.getElementById("btnEco").classList.toggle("active", remoteState.isAcOn && remoteState.acEco);
+            document.getElementById("btnSleep").classList.toggle("active", remoteState.isAcOn && remoteState.acSleep);
+            document.getElementById("btnQuiet").classList.toggle("active", remoteState.isAcOn && remoteState.acQuiet);
+            document.getElementById("btnTimer").classList.toggle("active", remoteState.isAcOn && remoteState.acTimer > 0);
+
+            document.getElementById("acWattTxt").textContent = `${remoteState.acWatt} W`;
+        }
+
+        function initMqtt() {
+            try {
+                mqttClient = mqtt.connect(MQTT_BROKER, {
+                    clientId: "ac_remote_" + Math.random().toString(16).slice(2, 7),
+                    clean: true
+                });
+                mqttClient.on("connect", () => {
+                    document.getElementById("mqttStatus").textContent = "● ESP32 Cloud Siap";
+                });
+            } catch { }
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadStateFromDashboard();
+            renderRemoteUI();
+            initMqtt();
+        });
+    </script>
+</body>
+</html>

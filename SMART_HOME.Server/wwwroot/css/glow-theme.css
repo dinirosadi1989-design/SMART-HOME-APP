@@ -1,0 +1,117 @@
+﻿:root {
+    --bg-top: #0B2454;
+    --bg-mid: #051330;
+    --bg-bot: #02081A;
+    --cyan: #00F0FF;
+    --cyan-soft: #70EFFF;
+    --green: #00FF66;
+    --gold: #FFDE43;
+    --red: #FF4D4D;
+    --card-bg: linear-gradient(165deg, rgba(29, 56, 102, 0.94) 0%, rgba(15, 34, 66, 0.96) 35%, rgba(6, 18, 36, 0.98) 100%);
+    --border-3d: rgba(56, 200, 255, 0.65);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    font-family: 'Segoe UI', Poppins, Arial, sans-serif;
+    color: #ffffff;
+    background: radial-gradient(ellipse at 50% 18%, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+}
+
+/* Container Window Persis Window WPF */
+.wpf-window-container {
+    max-width: 980px;
+    margin: 24px auto;
+    padding: 26px;
+    background: var(--card-bg);
+    border: 2.5px solid var(--border-3d);
+    border-radius: 28px;
+    box-shadow: 0 0 48px rgba(0, 140, 255, 0.45);
+}
+
+.wpf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.btn-back {
+    padding: 8px 18px;
+    border-radius: 13px;
+    border: 1.5px solid #0088FF;
+    background: #0C203F;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.2s;
+}
+
+    .btn-back:hover {
+        background: #163668;
+        border-color: var(--cyan);
+    }
+
+.input-field {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #12243D;
+    border: 1.4px solid #0088FF;
+    color: #fff;
+    font-size: 13.5px;
+    outline: none;
+}
+
+    .input-field:focus {
+        border-color: var(--cyan);
+    }
+
+.btn-primary {
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1.5px solid var(--cyan);
+    background: linear-gradient(135deg, #0066D6, #0099FF);
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+    .btn-primary:hover {
+        filter: brightness(1.15);
+    }
+
+.item-row {
+    background: #0D1E36;
+    border: 1px solid #1F3C64;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.item-badge {
+    background: #162744;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #00FF66;
+}

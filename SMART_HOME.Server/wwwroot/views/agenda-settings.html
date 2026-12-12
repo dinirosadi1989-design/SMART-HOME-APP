@@ -1,0 +1,649 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manajemen Agenda & Jadwal Harian</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Poppins, Arial, sans-serif;
+            color: #ffffff;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+            /* Jika dibuka langsung (bukan di dalam modal dashboard), beri background gelap */
+            body.standalone {
+                background: radial-gradient(ellipse at 50% 25%, #0B2454 0%, #051330 55%, #02081A 100%);
+            }
+
+        /* Outer Border NeonBorder3D + OuterNeonGlow persis WPF */
+        .wpf-window-border {
+            width: 100%;
+            max-width: 880px;
+            height: 100%;
+            max-height: 700px;
+            border-radius: 28px;
+            padding: 2.5px; /* BorderThickness="2.5" */
+            background: linear-gradient(135deg, #70EFFF 0%, #0088FF 45%, #0040B8 100%);
+            box-shadow: 0 0 30px rgba(0, 166, 255, 0.9);
+            display: flex;
+        }
+
+        /* Deep3DCardFill persis WPF */
+        .wpf-window-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 25.5px;
+            background: linear-gradient(180deg, #1D3866 0%, #0F2242 20%, #061224 60%, #020814 100%);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header Window */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-icon {
+            font-size: 26px;
+            margin-right: 12px;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: #FFFFFF;
+            line-height: 1.2;
+        }
+
+        .header-sub {
+            font-size: 12px;
+            color: #8EB1DC;
+            margin-top: 2px;
+        }
+
+        .btn-close-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            background: #162744;
+            border: 1.5px solid #00D2FF;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+            .btn-close-circle:hover {
+                background: #1F3C66;
+                transform: scale(1.05);
+            }
+
+        /* Form Tambah Jadwal Baru */
+        .form-card {
+            background: #0C1D38;
+            border-radius: 16px;
+            border: 1.5px solid #0088FF;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            flex-shrink: 0;
+        }
+
+        .form-header {
+            color: #00E5FF;
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 2.5fr 1.5fr auto;
+            gap: 8px;
+            align-items: end;
+        }
+
+        .field-label {
+            font-size: 11px;
+            color: #8EB1DC;
+            margin-bottom: 3px;
+            display: block;
+        }
+
+        .wpf-textbox {
+            width: 100%;
+            height: 28px;
+            background: #12243D;
+            border: 1px solid #0088FF;
+            padding: 3px 6px;
+            font-size: 13px;
+            outline: none;
+            color: #FFFFFF;
+            font-family: inherit;
+        }
+
+            .wpf-textbox:focus {
+                border-color: #70EFFF;
+                box-shadow: 0 0 8px rgba(0, 210, 255, 0.4);
+            }
+
+            .wpf-textbox.time-input {
+                color: #00FF66;
+                font-weight: bold;
+            }
+
+        .btn-add {
+            background: #0077FE;
+            color: #FFFFFF;
+            font-weight: bold;
+            padding: 0 18px;
+            height: 28px;
+            border: none;
+            cursor: pointer;
+            font-size: 12.5px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+            .btn-add:hover {
+                background: #1A88FF;
+            }
+
+        /* Tabel Daftar Agenda */
+        .list-container {
+            flex: 1;
+            min-height: 0;
+            border-radius: 16px;
+            background: #061224;
+            border: 1.5px solid #1C3C66;
+            padding: 12px;
+            overflow-y: auto;
+        }
+
+            .list-container::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .list-container::-webkit-scrollbar-track {
+                background: rgba(5, 19, 48, 0.5);
+                border-radius: 99px;
+            }
+
+            .list-container::-webkit-scrollbar-thumb {
+                background: rgba(0, 229, 255, 0.45);
+                border-radius: 99px;
+            }
+
+        .agenda-item {
+            background: #0D1E36;
+            border-radius: 12px;
+            border: 1px solid #0080FF;
+            margin-bottom: 8px;
+            padding: 10px 14px;
+            display: grid;
+            grid-template-columns: auto 1fr auto auto auto;
+            align-items: center;
+        }
+
+        .time-badge {
+            background: #162E52;
+            border-radius: 8px;
+            padding: 4px 10px;
+            margin-right: 14px;
+            color: #FFD000;
+            font-weight: 900;
+            font-size: 16px;
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        .item-title {
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-cat {
+            color: #38C8FF;
+            font-size: 11px;
+            margin-top: 1px;
+        }
+
+        .wa-badge {
+            background: #1F3C66;
+            border-radius: 6px;
+            padding: 3px 8px;
+            margin: 0 10px;
+            color: #00FF66;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+            .wa-badge:hover {
+                border-color: #00FF66;
+                background: #264A7D;
+            }
+
+        .item-check {
+            width: 16px;
+            height: 16px;
+            margin: 0 10px;
+            cursor: pointer;
+            accent-color: #0088FF;
+        }
+
+        .btn-del {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #FF5252;
+            padding: 2px 4px;
+            transition: 0.2s;
+        }
+
+            .btn-del:hover {
+                transform: scale(1.15);
+            }
+
+        /* Footer */
+        .footer-row {
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .sync-info {
+            font-size: 11.5px;
+            color: #8EB1DC;
+        }
+
+        .btn-footer-close {
+            background: #0C203F;
+            border: 1.5px solid #0088FF;
+            color: #FFFFFF;
+            font-weight: bold;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+            .btn-footer-close:hover {
+                background: #143260;
+                border-color: #70EFFF;
+            }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0D1E36;
+            border: 1.5px solid #00FF66;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: bold;
+            box-shadow: 0 0 16px rgba(0, 255, 102, 0.35);
+            display: none;
+            z-index: 99;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 4px !important;
+            }
+
+            .wpf-window-border {
+                border-radius: 18px !important;
+                max-height: 100% !important;
+            }
+
+            .wpf-window-bg {
+                padding: 12px !important;
+                border-radius: 16px !important;
+            }
+
+            .header-title {
+                font-size: 16px !important;
+            }
+
+            .header-sub {
+                font-size: 11px !important;
+            }
+        }
+
+            .header-title {
+                font-size: 17px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+                .form-grid > div:nth-child(2) {
+                    grid-column: span 2;
+                }
+
+            .btn-add {
+                width: 100%;
+            }
+
+            .agenda-item {
+                grid-template-columns: auto 1fr auto auto;
+                gap: 6px;
+            }
+
+            .wa-badge {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="toast"></div>
+
+    <div class="wpf-window-border">
+        <div class="wpf-window-bg">
+            <!-- Header Window -->
+            <div class="header-row">
+                <div class="header-left">
+                    <div class="header-icon">📅</div>
+                    <div>
+                        <div class="header-title">Manajemen Agenda &amp; Jadwal Harian</div>
+                        <div class="header-sub">Atur jam anak sekolah, les, mengaji, dan jadwal otomatisasi rumah</div>
+                    </div>
+                </div>
+                <button class="btn-close-circle" onclick="closeWindow()" title="Tutup">✕</button>
+            </div>
+
+            <!-- Form Tambah Jadwal Baru -->
+            <div class="form-card">
+                <div class="form-header">➕ TAMBAH JADWAL / AGENDA KELUARGA</div>
+                <div class="form-grid">
+                    <div>
+                        <label class="field-label">Jam (Format HH:mm):</label>
+                        <input id="inputTime" type="text" class="wpf-textbox time-input" value="07:00" />
+                    </div>
+                    <div>
+                        <label class="field-label">Nama Agenda / Kegiatan:</label>
+                        <input id="inputTitle" type="text" class="wpf-textbox" placeholder="Contoh: Belajar & Mengaji" />
+                    </div>
+                    <div>
+                        <label class="field-label">Kategori:</label>
+                        <input id="inputCategory" type="text" class="wpf-textbox" value="Sekolah" />
+                    </div>
+                    <button class="btn-add" onclick="addNewSchedule()">Tambah Jadwal</button>
+                </div>
+            </div>
+
+            <!-- Tabel Daftar Agenda -->
+            <div class="list-container" id="scheduleListContainer"></div>
+
+            <!-- Footer Action -->
+            <div class="footer-row">
+                <div class="sync-info" id="syncStatus">🔄 Menghubungkan ke Desktop...</div>
+                <button class="btn-footer-close" onclick="closeWindow()">Tutup &amp; Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
+        const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
+        let client = null;
+
+        // Jika dibuka langsung di tab browser, aktifkan latar belakang gelap
+        if (window.self === window.top) {
+            document.body.classList.add("standalone");
+        }
+
+        // Muat data bersama dari localStorage
+        let appData = {
+            houseTitle: "Dini's Home",
+            waTargetPhone: "083816514500, 087726211813",
+            waToken: "wtBZywgFq6zV2C5JbNCc",
+            isWaEnabled: true,
+            houseCapacityWatt: 900,
+            devices: [],
+            schedules: [
+                { Time: "06:30", Title: "Anak Berangkat Sekolah", Category: "Sekolah", IsActive: true },
+                { Time: "12:30", Title: "Jemput Sekolah & Istirahat", Category: "Sekolah", IsActive: true },
+                { Time: "19:00", Title: "Jam Belajar & Mengaji", Category: "Edukasi", IsActive: true },
+                { Time: "22:00", Title: "Kunci Pintu & Mode Malam", Category: "Keamanan", IsActive: true }
+            ]
+        };
+
+        function loadLocal() {
+            try {
+                const saved = localStorage.getItem("dinis_home_app_data");
+                if (saved) appData = { ...appData, ...JSON.parse(saved) };
+            } catch { }
+        }
+
+        function saveAndSyncToDesktop() {
+            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+            if (client && client.connected) {
+                client.publish(`${TOPIC_PREFIX}/cmd/schedules_json`, JSON.stringify(appData.schedules));
+            }
+            // Beritahu dashboard induk agar langsung refresh kartu agenda
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'DATA_UPDATED' }, '*');
+            }
+        }
+
+        // Persis NormalizeTimeFormat di MainViewModel.cs
+        function normalizeTimeFormat(raw) {
+            if (!raw || !raw.trim()) return "00:00";
+            let cleaned = raw.trim().replace(/[. \-]/g, ':');
+            if (!cleaned.includes(':') && cleaned.length === 4 && /^\d{4}$/.test(cleaned)) {
+                cleaned = cleaned.slice(0, 2) + ':' + cleaned.slice(2);
+            }
+            const parts = cleaned.split(':');
+            if (parts.length >= 2) {
+                let h = Math.min(23, Math.max(0, parseInt(parts[0], 10) || 0));
+                let m = Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0));
+                return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+            }
+            return raw.trim();
+        }
+
+        function renderSchedules() {
+            const box = document.getElementById("scheduleListContainer");
+            if (!appData.schedules || appData.schedules.length === 0) {
+                box.innerHTML = `<div style="text-align:center; color:#5276A6; padding:40px; font-size:13px;">Belum ada jadwal agenda terdaftar.</div>`;
+                return;
+            }
+
+            box.innerHTML = appData.schedules.map((s, idx) => {
+                const time = s.Time || s.time || "00:00";
+                const title = s.Title || s.title || "Agenda";
+                const cat = s.Category || s.category || "Keluarga";
+                const active = s.IsActive !== undefined ? s.IsActive : (s.active !== undefined ? s.active : true);
+
+                return `
+                <div class="agenda-item">
+                    <div class="time-badge">${escapeHtml(time)}</div>
+                    <div class="item-info">
+                        <div class="item-title">${escapeHtml(title)}</div>
+                        <div class="item-cat">Kategori: ${escapeHtml(cat)}</div>
+                    </div>
+                    <div class="wa-badge" onclick="sendScheduleWa(${idx})" title="Klik untuk kirim pengingat WA sekarang">🔔 Pengingat WA</div>
+                    <input type="checkbox" class="item-check" ${active ? 'checked' : ''} onchange="toggleActive(${idx}, this.checked)" />
+                    <button class="btn-del" onclick="deleteSchedule(${idx})" title="Hapus Jadwal">🗑</button>
+                </div>`;
+            }).join("");
+        }
+
+        function addNewSchedule() {
+            const rawTime = document.getElementById("inputTime").value;
+            const title = document.getElementById("inputTitle").value.trim();
+            const category = document.getElementById("inputCategory").value.trim() || "Sekolah";
+
+            if (!title) {
+                alert("Mohon masukkan judul kegiatan agenda!");
+                return;
+            }
+
+            const cleanTime = normalizeTimeFormat(rawTime);
+            const newItem = { Time: cleanTime, Title: title, Category: category, IsActive: true };
+            appData.schedules.push(newItem);
+
+            document.getElementById("inputTitle").value = "";
+            saveAndSyncToDesktop();
+            renderSchedules();
+
+            // Kirim notif WA seperti AddNewScheduleCommand di MainViewModel.cs
+            sendWaText(`🔔 *AGENDA BARU (${cleanTime} WIB)*\n📅 Kegiatan: *${title}*\n🏷 Kategori: ${category}\n🏠 *${appData.houseTitle}*`);
+            showToast(`✓ Jadwal '${title}' jam ${cleanTime} WIB disimpan & disinkronkan!`);
+        }
+
+        function toggleActive(idx, checked) {
+            if (appData.schedules[idx]) {
+                appData.schedules[idx].IsActive = checked;
+                saveAndSyncToDesktop();
+            }
+        }
+
+        function deleteSchedule(idx) {
+            appData.schedules.splice(idx, 1);
+            saveAndSyncToDesktop();
+            renderSchedules();
+            showToast("🗑 Jadwal berhasil dihapus & disinkronkan.");
+        }
+
+        function sendScheduleWa(idx) {
+            const s = appData.schedules[idx];
+            if (!s) return;
+            const time = s.Time || s.time;
+            const title = s.Title || s.title;
+            const cat = s.Category || s.category;
+            sendWaText(`🔔 *PENGINGAT AGENDA ${appData.houseTitle.toUpperCase()}*\n🕒 Jam: *${time} WIB*\n📅 Kegiatan: *${title}*\n🏷 Kategori: ${cat}`);
+            showToast(`💬 Pengingat '${title}' dikirim ke WhatsApp!`);
+        }
+
+        async function sendWaText(pesan) {
+            if (!appData.isWaEnabled || !appData.waToken || !appData.waTargetPhone) return;
+            const nums = appData.waTargetPhone
+                .split(/[,;\n\r]+/)
+                .map(n => n.trim().replace(/[^0-9]/g, ''))
+                .filter(n => n.length > 5)
+                .map(n => n.startsWith('0') ? '62' + n.slice(1) : (n.startsWith('62') ? n : '62' + n));
+
+            for (let i = 0; i < nums.length; i++) {
+                const fd = new FormData();
+                fd.append("target", nums[i]);
+                fd.append("message", pesan);
+                fd.append("countryCode", "62");
+                try {
+                    await fetch("https://api.fonnte.com/send", {
+                        method: "POST",
+                        headers: { "Authorization": appData.waToken.trim() },
+                        body: fd
+                    });
+                } catch { }
+                if (i < nums.length - 1) await new Promise(r => setTimeout(r, 1500));
+            }
+        }
+
+        function closeWindow() {
+            saveAndSyncToDesktop();
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'CLOSE_MODAL' }, '*');
+            } else {
+                window.location.href = '../index.html';
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.style.display = "block";
+            setTimeout(() => t.style.display = "none", 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        }
+
+        // MQTT Real-Time Sync dengan Desktop WPF
+        function initMqtt() {
+            client = mqtt.connect(MQTT_BROKER, {
+                clientId: "dini_agenda_" + Math.random().toString(16).slice(2, 8),
+                clean: true
+            });
+            client.on("connect", () => {
+                document.getElementById("syncStatus").innerHTML = `<span style="color:#00FF66;">● Sinkron Real-Time dengan Desktop</span>`;
+                client.subscribe(`${TOPIC_PREFIX}/state/schedules_json`);
+                client.subscribe(`${TOPIC_PREFIX}/state/wa_target`);
+                client.publish(`${TOPIC_PREFIX}/cmd/request_sync`, "SYNC");
+            });
+            client.on("message", (topic, payload) => {
+                const val = payload.toString();
+                if (topic === `${TOPIC_PREFIX}/state/schedules_json`) {
+                    try {
+                        const list = JSON.parse(val);
+                        if (Array.isArray(list)) {
+                            appData.schedules = list;
+                            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+                            renderSchedules();
+                        }
+                    } catch { }
+                } else if (topic === `${TOPIC_PREFIX}/state/wa_target` && val) {
+                    appData.waTargetPhone = val;
+                }
+            });
+        }
+
+        loadLocal();
+        renderSchedules();
+        initMqtt();
+    </script>
+</body>
+</html>

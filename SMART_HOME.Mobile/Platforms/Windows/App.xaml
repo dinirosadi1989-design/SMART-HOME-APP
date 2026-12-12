@@ -1,0 +1,8 @@
+﻿<maui:MauiWinUIApplication
+    x:Class="SMART_HOME.Mobile.WinUI.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:maui="using:Microsoft.Maui"
+    xmlns:local="using:SMART_HOME.Mobile.WinUI">
+
+</maui:MauiWinUIApplication>

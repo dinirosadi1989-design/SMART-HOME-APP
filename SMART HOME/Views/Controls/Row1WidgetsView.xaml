@@ -1,0 +1,421 @@
+﻿<UserControl x:Class="SMART_HOME.Views.Controls.Row1WidgetsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.0*"/>
+            <ColumnDefinition Width="1.38*"/>
+            <ColumnDefinition Width="0.86*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ========================================================================= -->
+        <!-- CARD 1: SUHU & KELEMBAPAN (3D TERMOMETER + IKON CUACA CERAH)              -->
+        <!-- ========================================================================= -->
+        <Border Grid.Column="0" CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" 
+                Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="0,0,12,0">
+            <Grid>
+                <!-- Pantulan Kaca 3D Atas -->
+                <Border CornerRadius="24" Height="75" VerticalAlignment="Top" Background="{StaticResource GlassTopReflection}"/>
+                <Border CornerRadius="24" BorderThickness="1.5,1.5,0,0" BorderBrush="#90FFFFFF"/>
+
+                <Grid Margin="18,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Header Card 1 -->
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M15 13V5c0-1.66-1.34-3-3-3S9 3.34 9 5v8c-1.21.91-2 2.37-2 4 0 2.76 2.24 5 5 5s5-2.24 5-5c0-1.63-.79-3.09-2-4z" 
+                              Fill="#52E5FF" Stretch="Uniform" Width="20" Height="20" Margin="0,0,10,0" Effect="{StaticResource CyanFlare}"/>
+                        <TextBlock Text="Suhu &amp; Kelembapan" Foreground="White" FontWeight="Bold" FontSize="18"/>
+                    </StackPanel>
+
+                    <!-- Nilai Besar Suhu & Kelembapan -->
+                    <Grid Grid.Row="1" VerticalAlignment="Center" Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Suhu dengan Termometer 3D Putih-Biru -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Grid Width="34" Height="64" Margin="0,0,10,0" VerticalAlignment="Center">
+                                <!-- Bingkai Putih Termometer -->
+                                <Path Data="M12 2C9.79 2 8 3.79 8 6v8.54C6.77 15.65 6 17.24 6 19c0 3.31 2.69 6 6 6s6-2.69 6-6c0-1.76-.77-3.35-2-4.46V6c0-2.21-1.79-4-4-4z" 
+                                      Stroke="White" StrokeThickness="2.2" Fill="#123060" Stretch="Uniform" Effect="{StaticResource CyanFlare}"/>
+                                <!-- Cairan Biru Neon di Dalam -->
+                                <Ellipse Width="14" Height="14" Fill="#00E5FF" VerticalAlignment="Bottom" Margin="0,0,0,7" Effect="{StaticResource CyanFlare}"/>
+                                <Rectangle Width="5" Height="24" Fill="#00E5FF" RadiusX="2.5" RadiusY="2.5" VerticalAlignment="Bottom" Margin="0,0,0,16"/>
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Suhu, StringFormat='{}{0:0}°C'}" FontSize="52" FontWeight="Black" Foreground="White"/>
+                                <TextBlock Text="Suhu Ruangan" Foreground="#A3C2E8" FontSize="13" FontWeight="SemiBold" Margin="2,-4,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Garis Pemisah Vertikal -->
+                        <Rectangle Grid.Column="1" Width="1.5" Height="75" Fill="#35629E" VerticalAlignment="Center"/>
+
+                        <!-- Kelembapan dengan Tetesan Air 3D Berkilau -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Grid Width="34" Height="56" Margin="0,0,10,0" VerticalAlignment="Center">
+                                <Path Data="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" 
+                                      Fill="#00A2FF" Stroke="#75EEFF" StrokeThickness="1.5" Stretch="Uniform" Effect="{StaticResource CyanFlare}"/>
+                                <!-- Kilau Pantulan Putih -->
+                                <Ellipse Width="6" Height="11" Fill="#B0FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,11">
+                                    <Ellipse.RenderTransform>
+                                        <RotateTransform Angle="20"/>
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Kelembapan, StringFormat='{}{0}%'}" FontSize="50" FontWeight="Black" Foreground="White"/>
+                                <TextBlock Text="Kelembapan" Foreground="#A3C2E8" FontSize="13" FontWeight="SemiBold" Margin="2,-4,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Garis Pemisah Horizontal Halus -->
+                    <Rectangle Grid.Row="2" Height="1.2" Fill="#2D558C" Margin="4,0,4,10"/>
+
+                    <!-- Bar Cuaca & Rentang Suhu -->
+                    <Grid Grid.Row="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Cuaca Berawan: Matahari Kuning + Awan Putih -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Grid Width="36" Height="28" Margin="0,0,8,0">
+                                <Ellipse Width="18" Height="18" Fill="#FFD000" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1,0,0,0" Effect="{StaticResource BulbAura}"/>
+                                <Path Data="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"
+                                      Fill="White" Stretch="Uniform" Width="28" Height="19" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                            </Grid>
+                            <TextBlock Text="Berawan" Foreground="White" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <Rectangle Grid.Column="1" Width="1.5" Height="22" Fill="#35629E" VerticalAlignment="Center"/>
+
+                        <!-- Rentang Suhu -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="M15 13V5c0-1.66-1.34-3-3-3S9 3.34 9 5v8c-1.21.91-2 2.37-2 4 0 2.76 2.24 5 5 5s5-2.24 5-5c0-1.63-.79-3.09-2-4z" 
+                                  Fill="#75EEFF" Stretch="Uniform" Width="16" Height="20" Margin="0,0,6,0"/>
+                            <TextBlock Text="25°C - 32°C" Foreground="White" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+        <!-- ========================================================================= -->
+        <!-- CARD 2: CCTV (MENAMPILKAN DAFTAR KAMERA TERDAFTAR SECARA DINAMIS)         -->
+        <!-- ========================================================================= -->
+        <Border Grid.Column="1" CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" 
+                Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="6,0,6,0">
+            <Grid>
+                <Border CornerRadius="24" Height="75" VerticalAlignment="Top" Background="{StaticResource GlassTopReflection}"/>
+                <Border CornerRadius="24" BorderThickness="1.5,1.5,0,0" BorderBrush="#90FFFFFF"/>
+
+                <Grid Margin="18,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Header CCTV + Tombol View All CCTV -->
+                    <DockPanel LastChildFill="False">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <Path Data="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" 
+              Fill="White" Stretch="Uniform" Width="22" Height="22" Margin="0,0,10,0" Effect="{StaticResource CyanFlare}"/>
+                            <TextBlock Text="CCTV" Foreground="White" FontWeight="Bold" FontSize="18"/>
+                        </StackPanel>
+
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <!-- Tombol Khusus Menampilkan Seluruh CCTV -->
+                            <Button Command="{Binding OpenAllCctvCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,6,0" ToolTip="Tampilkan Seluruh Kamera CCTV">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="viewAllBorder" CornerRadius="10" Background="#0055CC" BorderBrush="#00F0FF" BorderThickness="1.3" Padding="12,5" Effect="{StaticResource CyanFlare}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="M4 4h7v7H4V4zm9 0h7v7h-7V4zm-9 9h7v7H4v-7zm9 0h7v7h-7v-7z" 
+                                  Fill="White" Stretch="Uniform" Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="View All CCTV" Foreground="White" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="viewAllBorder" Property="Background" Value="#0077FF"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <!-- Tombol Config CCTV (opsional, hapus bagian Button ini jika hanya ingin View All CCTV saja) -->
+                            <Button Command="{Binding OpenCctvDetailCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Config &amp; Daftar CCTV">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="10" Background="#142B4E" BorderBrush="#00D2FF" BorderThickness="1.2" Padding="8,5">
+                                            <TextBlock Text="⚙" Foreground="#52E5FF" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Area Kamera Dinamis -->
+                    <Grid Grid.Row="1" Margin="0,12,0,0">
+                        <!-- Banner jika belum ada kamera terdaftar -->
+                        <Border CornerRadius="18" BorderBrush="#23487A" BorderThickness="1.5" Background="#07132B">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RegisteredCameras.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="📹 Belum Ada Kamera Terdaftar" Foreground="#8EB1DC" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Buka 'Menu Pengaturan -> Manajemen CCTV' untuk mendaftarkan kamera" Foreground="#5276A6" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Grid Otomatis Menampilkan Kamera-Kamera yang Sudah Didaftarkan -->
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding RegisteredCameras}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="18" Margin="4,0" MinWidth="240" BorderBrush="#38C8FF" BorderThickness="1.6" Background="#07132B" ClipToBounds="True">
+                                            <Grid>
+                                                <!-- Video Stream Live -->
+                                                <Image Source="{Binding CurrentFrame}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                                                <!-- Banner Saat Kamera OFF -->
+                                                <Grid Background="#061228">
+                                                    <Grid.Style>
+                                                        <Style TargetType="Grid">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsStreaming}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Grid.Style>
+                                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,12,0,0">
+                                                        <Path Data="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" 
+                                                              Fill="#23487A" Stretch="Uniform" Width="34" Height="34" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                                        <Border Background="#20FF3B30" BorderBrush="#FF5252" BorderThickness="1" CornerRadius="8" Padding="10,3" HorizontalAlignment="Center">
+                                                            <TextBlock Text="● KAMERA OFF" Foreground="#FF7066" FontWeight="Black" FontSize="11"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <!-- Reticle Sudut Bidik -->
+                                                <Border BorderBrush="#AAFFFFFF" BorderThickness="2,2,0,0" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"/>
+                                                <Border BorderBrush="#AAFFFFFF" BorderThickness="0,2,2,0" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"/>
+                                                <Border BorderBrush="#AAFFFFFF" BorderThickness="2,0,0,2" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8"/>
+                                                <Border BorderBrush="#AAFFFFFF" BorderThickness="0,0,2,2" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8"/>
+
+                                                <!-- Tag Nama & Status Live/Off -->
+                                                <Border Background="#B0000000" CornerRadius="8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" Padding="8,4">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="8" Height="8" Margin="0,0,6,0">
+                                                            <Ellipse.Style>
+                                                                <Style TargetType="Ellipse">
+                                                                    <Setter Property="Fill" Value="#FF3B30"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsStreaming}" Value="True">
+                                                                            <Setter Property="Fill" Value="#00FF66"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Ellipse.Style>
+                                                        </Ellipse>
+                                                        <TextBlock Text="{Binding Name}" Foreground="White" FontSize="11" FontWeight="Bold"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ========================================================================= -->
+        <!-- CARD 3: STATUS RUMAH (LENGKAP 7 FASILITAS & IKON WARNA TERANG)            -->
+        <!-- ========================================================================= -->
+        <Border Grid.Column="2" CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" 
+                Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="12,0,0,0">
+            <Grid>
+                <Border CornerRadius="24" Height="75" VerticalAlignment="Top" Background="{StaticResource GlassTopReflection}"/>
+                <Border CornerRadius="24" BorderThickness="1.5,1.5,0,0" BorderBrush="#90FFFFFF"/>
+
+                <Grid Margin="18,15">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Path Data="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" Fill="#75EEFF" Stretch="Uniform" Width="20" Height="20" Margin="0,0,10,0"/>
+                        <TextBlock Text="Status Rumah" Foreground="White" FontWeight="Bold" FontSize="18"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                        <!-- 1. Lampu -->
+                        <DockPanel Margin="0,3.5">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z" 
+                                      Fill="#FFD000" Stretch="Uniform" Width="17" Height="17" Margin="0,0,10,0" Effect="{StaticResource BulbAura}"/>
+                                <TextBlock Text="Lampu" Foreground="White" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding LampNotificationText}" FontWeight="Black" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#A3C2E8"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLampOn}" Value="True">
+                                                <Setter Property="Foreground" Value="#00FF66"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DockPanel>
+
+                        <!-- 2. CCTV -->
+                        <DockPanel Margin="0,3.5">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" 
+                                      Fill="#00E5FF" Stretch="Uniform" Width="17" Height="17" Margin="0,0,10,0"/>
+                                <TextBlock Text="CCTV HP" Foreground="White" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding CctvNotificationText}" FontWeight="Black" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#A3C2E8"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCamStreaming}" Value="True">
+                                                <Setter Property="Foreground" Value="#00FF66"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DockPanel>
+
+                        <!-- 3. Door Lock -->
+                        <DockPanel Margin="0,3.5">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" 
+                                      Fill="#FFD000" Stretch="Uniform" Width="16" Height="16" Margin="0,0,10,0"/>
+                                <TextBlock Text="Door Lock" Foreground="White" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding DoorLockBadgeText}" FontWeight="Black" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#FF5252"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDoorLocked}" Value="True">
+                                                <Setter Property="Foreground" Value="#00FF66"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DockPanel>
+
+                        <!-- 4. Pompa Air -->
+                        <DockPanel Margin="0,3.5">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" Fill="#00B4FF" Stretch="Uniform" Width="16" Height="16" Margin="0,0,10,0"/>
+                                <TextBlock Text="Pompa Air" Foreground="White" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding PumpBadgeText}" FontWeight="Black" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#A3C2E8"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPumpOn}" Value="True">
+                                                <Setter Property="Foreground" Value="#00FF66"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DockPanel>
+
+                        <!-- 5. AC -->
+                        <DockPanel Margin="0,3.5">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M19 3H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" Fill="#38C8FF" Stretch="Uniform" Width="17" Height="17" Margin="0,0,10,0"/>
+                                <TextBlock Text="AC Ruang" Foreground="White" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding AcBadgeText}" FontWeight="Black" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#A3C2E8"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsAcOn}" Value="True">
+                                                <Setter Property="Foreground" Value="#00FF66"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DockPanel>
+
+                        <!-- 6. Kipas -->
+                        <DockPanel Margin="0,3.5">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2zm1 3.07C15.61 5.64 17.6 7.6 18.23 10.15L15.3 11c-.48-1.55-1.74-2.81-3.3-3.3l1-2.63z" 
+                                      Fill="#E2EFFF" Stretch="Uniform" Width="17" Height="17" Margin="0,0,10,0"/>
+                                <TextBlock Text="Kipas" Foreground="White" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding FanBadgeText}" FontWeight="Black" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#A3C2E8"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFanOn}" Value="True">
+                                                <Setter Property="Foreground" Value="#00FF66"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DockPanel>
+
+                        <!-- 7. WiFi Rumah -->
+                        <DockPanel Margin="0,3.5">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4z" Fill="#00E5FF" Stretch="Uniform" Width="17" Height="15" Margin="0,0,10,0"/>
+                                <TextBlock Text="WiFi Rumah" Foreground="White" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="Online" Foreground="#00FF66" FontWeight="Black" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

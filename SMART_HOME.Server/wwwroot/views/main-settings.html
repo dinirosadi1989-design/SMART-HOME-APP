@@ -1,0 +1,115 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <title>Pusat Pengaturan Smart Home</title>
+    <link rel="stylesheet" href="../css/glow-theme.css" />
+    <style>
+        .launchpad-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .launch-card {
+            background: #0C1D38;
+            border: 2px solid #0088FF;
+            border-radius: 20px;
+            padding: 18px;
+            text-decoration: none;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+            .launch-card:hover {
+                transform: translateY(-2px);
+                border-color: var(--cyan);
+                box-shadow: 0 0 20px rgba(0,140,255,0.45);
+            }
+
+        .launch-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: #142B4E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+    </style>
+</head>
+<body>
+    <div class="wpf-window-container">
+        <div class="wpf-header">
+            <div>
+                <h2 style="font-size: 22px; font-weight: 900;">⚙ Pusat Pengaturan Smart Home</h2>
+                <p style="font-size: 12px; color: #8EB1DC;">Pilih modul pengaturan untuk mengonfigurasi sistem rumah Anda</p>
+            </div>
+            <a href="../index.html" class="btn-back">✕ Tutup</a>
+        </div>
+
+        <div class="launchpad-grid">
+            <a href="device-settings.html" class="launch-card">
+                <div class="launch-icon" style="color: #00D2FF; border: 1.5px solid #00D2FF;">⚡</div>
+                <div style="flex:1;">
+                    <div style="font-weight: 900;">Peralatan &amp; Daya Listrik</div>
+                    <div style="font-size: 11.5px; color: #8EB1DC;">Merk alat, daya watt beban, dan batas PLN</div>
+                </div>
+                <div style="color: var(--cyan);">❯</div>
+            </a>
+
+            <a href="all-cctv.html" class="launch-card">
+                <div class="launch-icon" style="color: #00E5FF; border: 1.5px solid #00E5FF;">📹</div>
+                <div style="flex:1;">
+                    <div style="font-weight: 900;">Manajemen &amp; Config CCTV</div>
+                    <div style="font-size: 11.5px; color: #8EB1DC;">Daftar kamera IP &amp; webcam Auto-Connect</div>
+                </div>
+                <div style="color: var(--cyan);">❯</div>
+            </a>
+
+            <a href="lamp-settings.html" class="launch-card">
+                <div class="launch-icon" style="color: #FFD000; border: 1.5px solid #FFD000;">💡</div>
+                <div style="flex:1;">
+                    <div style="font-weight: 900;">Manajemen Lampu Ruangan</div>
+                    <div style="font-size: 11.5px; color: #8EB1DC;">Kontrol lampu per kamar &amp; beban watt lampu</div>
+                </div>
+                <div style="color: #FFD000;">❯</div>
+            </a>
+
+            <a href="agenda-settings.html" class="launch-card">
+                <div class="launch-icon" style="color: #D47BFF; border: 1.5px solid #9A2CE0;">📅</div>
+                <div style="flex:1;">
+                    <div style="font-weight: 900;">Agenda &amp; Jadwal Harian</div>
+                    <div style="font-size: 11.5px; color: #8EB1DC;">Jadwal anak sekolah, mengaji, dan kerja</div>
+                </div>
+                <div style="color: #D47BFF;">❯</div>
+            </a>
+
+            <a href="notif-settings.html" class="launch-card">
+                <div class="launch-icon" style="color: #00FF66; border: 1.5px solid #00FF66;">💬</div>
+                <div style="flex:1;">
+                    <div style="font-weight: 900;">WhatsApp &amp; Email Alert</div>
+                    <div style="font-size: 11.5px; color: #8EB1DC;">Pengaturan 2 nomor penerima &amp; Token Fonnte</div>
+                </div>
+                <div style="color: #00FF66;">❯</div>
+            </a>
+
+            <div class="launch-card" style="opacity: 0.85;">
+                <div class="launch-icon" style="color: #FF8800; border: 1.5px solid #FF8800;">🔌</div>
+                <div style="flex:1;">
+                    <div style="font-weight: 900;">Controller Hardware</div>
+                    <div style="font-size: 11.5px; color: #8EB1DC;">Port COM3 (9600 Baud) - Terhubung Laptop</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: right; margin-top: 10px;">
+            <a href="../index.html" class="btn-back">❮ Kembali ke Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

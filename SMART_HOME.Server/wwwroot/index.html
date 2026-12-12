@@ -1,0 +1,2733 @@
+﻿<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title id="pageTitle">Dini's Home - Smart Home Automation</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <link rel="icon" href="data:," />
+    <style>
+        :root {
+            --bg-top: #0B2454;
+            --bg-mid: #051330;
+            --bg-bot: #02081A;
+            --cyan: #00F0FF;
+            --cyan-soft: #70EFFF;
+            --green: #00FF66;
+            --gold: #FFDE43;
+            --red: #FF4D4D;
+            --card-bg: linear-gradient(165deg, rgba(29, 56, 102, 0.94) 0%, rgba(15, 34, 66, 0.96) 35%, rgba(6, 18, 36, 0.98) 100%);
+            --border-3d: rgba(56, 200, 255, 0.65);
+            --glass-reflect: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.03) 60%, transparent 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            font-family: 'Segoe UI', Poppins, Arial, sans-serif;
+            color: #ffffff;
+            background: radial-gradient(ellipse at 50% 18%, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+            overflow-x: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(5, 19, 48, 0.5);
+            border-radius: 99px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 229, 255, 0.45);
+            border-radius: 99px;
+        }
+
+        .aura-tl, .aura-br {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        .aura-tl {
+            width: 560px;
+            height: 380px;
+            top: -130px;
+            left: -130px;
+            background: rgba(0, 140, 255, 0.32);
+        }
+
+        .aura-br {
+            width: 680px;
+            height: 460px;
+            bottom: -150px;
+            right: -150px;
+            background: rgba(0, 102, 255, 0.25);
+        }
+
+        .neon-waves {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 160px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.95;
+        }
+
+        #toastBox {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 360px;
+        }
+
+        .toast-item {
+            background: linear-gradient(135deg, rgba(16, 48, 102, 0.98), rgba(6, 18, 36, 0.98));
+            border: 1.5px solid var(--cyan);
+            border-radius: 14px;
+            padding: 12px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 8px 26px rgba(0,0,0,0.5), 0 0 18px rgba(0, 240, 255, 0.35);
+            animation: slideUp 0.25s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(14px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* LOGIN */
+        #authScreen {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 460px;
+            background: var(--card-bg);
+            border: 2.5px solid var(--border-3d);
+            border-radius: 28px;
+            padding: 34px 28px;
+            box-shadow: 0 0 48px rgba(0, 140, 255, 0.42), inset 0 1.5px 0 rgba(255,255,255,0.4);
+            backdrop-filter: blur(20px);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .auth-card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 80px;
+                background: var(--glass-reflect);
+                pointer-events: none;
+            }
+
+        .brand-title {
+            font-size: clamp(28px, 3.2vw, 38px);
+            font-weight: 900;
+            font-style: italic;
+            background: linear-gradient(180deg, #ffffff 10%, #90E0FF 58%, #1EA8FF 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 14px rgba(0, 162, 255, 0.95));
+            line-height: 1.1;
+        }
+
+        .brand-sub {
+            font-family: 'Segoe Script', 'Brush Script MT', cursive, 'Segoe UI';
+            font-size: 15px;
+            color: #ffffff;
+            font-weight: 700;
+            margin-top: 2px;
+            margin-bottom: 20px;
+        }
+
+        .form-group-login {
+            text-align: left;
+            margin-bottom: 12px;
+        }
+
+            .form-group-login label {
+                font-size: 11.5px;
+                color: #8EB1DC;
+                font-weight: 700;
+                display: block;
+                margin-bottom: 4px;
+            }
+
+        .input-field {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: #12243D;
+            border: 1.4px solid #0088FF;
+            color: #fff;
+            font-size: 13.5px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+            .input-field:focus {
+                border-color: var(--cyan);
+                box-shadow: 0 0 12px rgba(0,240,255,0.4);
+            }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1.5px solid var(--cyan);
+            background: linear-gradient(135deg, #0066D6, #0099FF);
+            color: #fff;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 0 18px rgba(0, 170, 255, 0.45);
+            margin-top: 10px;
+        }
+
+            .btn-primary:hover {
+                filter: brightness(1.12);
+                transform: translateY(-1px);
+            }
+
+        /* DASHBOARD */
+        #dashboardScreen {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            min-height: 100vh;
+            padding: 12px 22px 18px;
+            display: grid;
+            grid-template-rows: auto auto 1.35fr 1.30fr 0.95fr;
+            gap: 12px;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 2.2px solid var(--border-3d);
+            border-radius: 26px;
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42), 0 0 26px rgba(0, 130, 255, 0.28), inset 0 1.5px 0 rgba(255,255,255,0.35);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+            .glass-card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 72px;
+                background: var(--glass-reflect);
+                pointer-events: none;
+            }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 2px 4px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+        }
+
+        .house-logo {
+            width: 54px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.8));
+            flex-shrink: 0;
+        }
+
+        .clock-box {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .clock-sep {
+            width: 2px;
+            height: 42px;
+            background: #4D7EB8;
+            border-radius: 2px;
+        }
+
+        .clock-time {
+            font-size: clamp(30px, 3.2vw, 44px);
+            font-weight: 900;
+            letter-spacing: 1px;
+            line-height: 1;
+        }
+
+        .clock-date {
+            font-size: 13.5px;
+            color: #E2EFFF;
+            line-height: 1.3;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pill-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 41, 87, 0.88);
+            border: 1.4px solid #38C8FF;
+            padding: 8px 14px;
+            border-radius: 13px;
+            font-size: 12.5px;
+            font-weight: 800;
+            box-shadow: 0 0 14px rgba(0, 140, 255, 0.28);
+        }
+
+        .dot-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            flex-shrink: 0;
+            box-shadow: 0 0 8px var(--green);
+            animation: pulseWarn 0.9s infinite alternate;
+        }
+
+        .dot-off {
+            background: #FF5252;
+            box-shadow: 0 0 8px #FF5252;
+        }
+
+        @keyframes pulseWarn {
+            from {
+                opacity: 0.65;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .btn-main-settings {
+            padding: 8px 18px;
+            border-radius: 14px;
+            border: 1.8px solid #00F0FF;
+            background: linear-gradient(135deg, #0C2C64, #12408C);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.45), inset 0 1px 0 rgba(255,255,255,0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+            .btn-main-settings:hover {
+                background: linear-gradient(135deg, #10429C, #0077FF);
+                transform: translateY(-2px);
+                box-shadow: 0 0 24px rgba(0, 240, 255, 0.7);
+                border-color: #fff;
+            }
+
+        .btn-header {
+            padding: 8px 14px;
+            border-radius: 13px;
+            border: 1.5px solid #38C8FF;
+            background: #0F2957;
+            color: #fff;
+            font-weight: 700;
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .btn-header:hover {
+                background: #184085;
+            }
+
+        .btn-logout {
+            border-color: #FF5252;
+            background: rgba(138, 24, 24, 0.85);
+        }
+
+            .btn-logout:hover {
+                background: #AA1D1D;
+            }
+
+        .marquee-bar {
+            height: 34px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, rgba(5,20,48,0.92), rgba(12,42,96,0.95), rgba(5,20,48,0.92));
+            border: 1.2px solid rgba(0, 240, 255, 0.55);
+            box-shadow: 0 0 16px rgba(0, 140, 255, 0.25);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .marquee-badge {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 229, 255, 0.16);
+            border: 1px solid var(--cyan);
+            padding: 2px 9px;
+            border-radius: 8px;
+            font-size: 10.5px;
+            font-weight: 900;
+            color: var(--cyan-soft);
+        }
+
+        .marquee-track-wrap {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .marquee-track {
+            display: inline-block;
+            white-space: nowrap;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding-left: 100%;
+            animation: scrollMarquee 26s linear infinite;
+        }
+
+        .marquee-bar:hover .marquee-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes scrollMarquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        /* ROW 1 */
+        .row-1 {
+            display: grid;
+            grid-template-columns: 1fr 1.38fr 0.86fr;
+            gap: 14px;
+            min-height: 0;
+        }
+
+        .widget-pad {
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .widget-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: 800;
+            gap: 8px;
+        }
+
+        .widget-title-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .climate-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5px 1fr;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .climate-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .divider-v {
+            width: 1.5px;
+            height: 70px;
+            background: #35629E;
+            margin: 0 auto;
+        }
+
+        .climate-val {
+            font-size: clamp(32px, 3.2vw, 46px);
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .climate-lbl {
+            font-size: 12.5px;
+            color: #A3C2E8;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        .climate-footer {
+            border-top: 1.2px solid #2D558C;
+            padding-top: 8px;
+            display: flex;
+            justify-content: space-around;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .cctv-preview {
+            flex: 1;
+            min-height: 145px;
+            max-height: 195px;
+            margin-top: 10px;
+            border-radius: 18px;
+            background: #061228;
+            border: 1.6px solid #38C8FF;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .reticle {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: rgba(255,255,255,0.65);
+            border-style: solid;
+            pointer-events: none;
+        }
+
+        .ret-tl {
+            top: 8px;
+            left: 8px;
+            border-width: 2px 0 0 2px;
+        }
+
+        .ret-tr {
+            top: 8px;
+            right: 8px;
+            border-width: 2px 2px 0 0;
+        }
+
+        .ret-bl {
+            bottom: 8px;
+            left: 8px;
+            border-width: 0 0 2px 2px;
+        }
+
+        .ret-br {
+            bottom: 8px;
+            right: 8px;
+            border-width: 0 2px 2px 0;
+        }
+
+        .cctv-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.8);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .btn-view-all {
+            background: linear-gradient(135deg, #0055CC, #0085FF);
+            border: 1.4px solid var(--cyan);
+            color: #fff;
+            padding: 6px 13px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+            transition: 0.2s;
+        }
+
+            .btn-view-all:hover {
+                filter: brightness(1.15);
+                transform: translateY(-1px);
+            }
+
+        .status-list {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            flex: 1;
+            margin-top: 4px;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2.5px 0;
+            border-bottom: 1px solid rgba(45, 85, 140, 0.25);
+        }
+
+            .status-row:last-child {
+                border-bottom: none;
+            }
+
+        /* ROW 2 */
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 2fr;
+            gap: 10px;
+            min-height: 0;
+        }
+
+        .cat-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: 100%;
+        }
+
+        .cat-header {
+            background: linear-gradient(180deg, rgba(24, 58, 118, 0.9), rgba(14, 34, 74, 0.92));
+            border: 1.2px solid rgba(0, 220, 255, 0.55);
+            border-bottom-width: 2px;
+            border-radius: 10px;
+            padding: 5px 8px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--cyan-soft);
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 10px rgba(0, 140, 255, 0.2);
+        }
+
+        .cat-cards {
+            display: grid;
+            gap: 10px;
+            flex: 1;
+        }
+
+            .cat-cards.cols-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+
+        .device-card {
+            padding: 12px 12px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            text-align: center;
+        }
+
+            .device-card.is-active {
+                border-color: rgba(0, 240, 255, 0.95);
+                box-shadow: 0 0 32px rgba(0, 180, 255, 0.45), inset 0 1.5px 0 rgba(255,255,255,0.42);
+            }
+
+        .card-top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dev-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 8px;
+            background: #1A2D4A;
+            color: #8EB1DC;
+            border: 1px solid #2A4D7A;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+            .dev-badge::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #708DAE;
+            }
+
+            .dev-badge.on {
+                background: rgba(0, 229, 255, 0.18);
+                border-color: var(--cyan);
+                color: var(--cyan);
+            }
+
+                .dev-badge.on::before {
+                    background: var(--cyan);
+                    box-shadow: 0 0 6px var(--cyan);
+                }
+
+            .dev-badge.gold {
+                background: rgba(255, 196, 0, 0.2);
+                border-color: #FFD700;
+                color: #FFE066;
+            }
+
+                .dev-badge.gold::before {
+                    background: #FFD700;
+                    box-shadow: 0 0 6px #FFD700;
+                }
+
+            .dev-badge.safe {
+                background: rgba(0, 255, 102, 0.18);
+                border-color: var(--green);
+                color: var(--green);
+            }
+
+                .dev-badge.safe::before {
+                    background: var(--green);
+                    box-shadow: 0 0 6px var(--green);
+                }
+
+            .dev-badge.warn {
+                background: rgba(255, 59, 48, 0.2);
+                border-color: #FF3B30;
+                color: #FF7066;
+            }
+
+                .dev-badge.warn::before {
+                    background: #FF3B30;
+                }
+
+        .gear-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: #142B4E;
+            border: 1.2px solid #00D2FF;
+            color: #00E5FF;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .gear-btn:hover {
+                background: #1A3E75;
+            }
+
+        .dev-icon-wrap {
+            width: 90px;
+            height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: 0.3s;
+            margin: 2px 0;
+        }
+
+        .dev-aura {
+            position: absolute;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            filter: blur(16px);
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+        }
+
+        .dev-icon-wrap svg {
+            width: 74px;
+            height: 74px;
+            opacity: 0.45;
+            transition: 0.3s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .dev-icon-wrap.active svg {
+            opacity: 1;
+            filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.88));
+        }
+
+        .dev-icon-wrap.active .dev-aura {
+            opacity: 0.75;
+            background: #00E5FF;
+            animation: auraPulse 1.4s infinite alternate;
+        }
+
+        .dev-icon-wrap.lamp-active svg {
+            opacity: 1;
+            filter: drop-shadow(0 0 16px rgba(255, 200, 0, 0.95));
+        }
+
+        .dev-icon-wrap.lamp-active .dev-aura {
+            opacity: 0.85;
+            background: #FFC800;
+            animation: auraPulse 1.3s infinite alternate;
+        }
+
+        .dev-icon-wrap.lock-safe svg {
+            opacity: 1;
+            filter: drop-shadow(0 0 12px rgba(0, 255, 102, 0.6));
+        }
+
+        .dev-icon-wrap.lock-safe .dev-aura {
+            opacity: 0.4;
+            background: #00FF66;
+        }
+
+        @keyframes auraPulse {
+            from {
+                transform: scale(0.88);
+                opacity: 0.35;
+            }
+
+            to {
+                transform: scale(1.12);
+                opacity: 0.85;
+            }
+        }
+
+        @keyframes spinFan {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .fan-spinning .fan-blades {
+            transform-origin: 50px 44px;
+            animation: spinFan 0.85s linear infinite;
+        }
+
+        .dev-name {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .dev-sublink {
+            font-size: 11px;
+            color: #38C8FF;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-bottom: 6px;
+        }
+
+        .toggle-pill {
+            width: 104px;
+            height: 36px;
+            border-radius: 18px;
+            border: 1.5px solid #354B6B;
+            background: #182538;
+            color: #8EB1DC;
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+            transition: 0.22s;
+            white-space: nowrap;
+        }
+
+            .toggle-pill:active {
+                transform: scale(0.96);
+            }
+
+            .toggle-pill .knob {
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                background: radial-gradient(circle at 35% 30%, #ffffff, #E8F1FC 55%, #9AB3D6 100%);
+                box-shadow: 0 2px 7px rgba(0,0,0,0.6);
+            }
+
+            .toggle-pill.on {
+                background: #0072FF;
+                border-color: #70EFFF;
+                color: #fff;
+                flex-direction: row-reverse;
+                box-shadow: 0 0 18px rgba(0, 229, 255, 0.6);
+            }
+
+        .lock-pill {
+            min-width: 118px;
+            padding: 0 14px;
+            height: 36px;
+            border-radius: 18px;
+            font-weight: 900;
+            font-size: 12.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+            .lock-pill.safe {
+                background: linear-gradient(135deg, #008A33, #00B347);
+                border: 1.5px solid var(--green);
+                color: #fff;
+                box-shadow: 0 0 14px rgba(0, 255, 102, 0.45);
+            }
+
+            .lock-pill.open {
+                background: linear-gradient(135deg, #8A1818, #B82525);
+                border: 1.5px solid #FF5252;
+                color: #fff;
+                box-shadow: 0 0 14px rgba(255, 70, 70, 0.4);
+            }
+
+        .ac-ctrl {
+            width: 116px;
+            height: 36px;
+            border-radius: 18px;
+            border: 1.5px solid #354B6B;
+            background: #182538;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6px;
+            transition: 0.22s;
+        }
+
+            .ac-ctrl.on {
+                background: linear-gradient(135deg, #0058CC, #0088FF);
+                border-color: var(--cyan-soft);
+                box-shadow: 0 0 16px rgba(0,229,255,0.5);
+            }
+
+            .ac-ctrl button {
+                background: transparent;
+                border: none;
+                color: #fff;
+                font-weight: 900;
+                font-size: 14px;
+                cursor: pointer;
+                padding: 4px 7px;
+            }
+
+        /* ROW 3 */
+        .row-3 {
+            display: grid;
+            grid-template-columns: 1.32fr 1fr 0.92fr;
+            gap: 14px;
+            min-height: 0;
+        }
+
+        .agenda-scroll {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 6px 2px 4px;
+            flex: 1;
+        }
+
+        .agenda-card {
+            min-width: 120px;
+            max-width: 134px;
+            height: 112px;
+            flex-shrink: 0;
+            background: linear-gradient(160deg, #1060C7, #08327A);
+            border: 1.5px solid #52D4FF;
+            border-radius: 18px;
+            padding: 10px 8px;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            box-shadow: 0 4px 16px rgba(0, 120, 255, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+            position: relative;
+            transition: 0.2s;
+        }
+
+            .agenda-card:hover {
+                transform: translateY(-3px);
+                border-color: #fff;
+                box-shadow: 0 0 18px rgba(0,240,255,0.55);
+            }
+
+        .agenda-time {
+            font-size: 11px;
+            color: #FFDE43;
+            font-weight: 900;
+        }
+
+        .agenda-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 110px;
+        }
+
+        .agenda-cat {
+            font-size: 10px;
+            color: #BFE8FF;
+        }
+
+        .btn-wa-green {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #007A33, #00B347);
+            border: 1.5px solid #00FF66;
+            color: #fff;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(0, 255, 102, 0.35);
+            transition: 0.2s;
+        }
+
+            .btn-wa-green:hover {
+                filter: brightness(1.12);
+                transform: translateY(-1px);
+            }
+
+        .power-bar-bg {
+            height: 12px;
+            border-radius: 99px;
+            background: #0D2040;
+            border: 1px solid #2A4D7A;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .power-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00FF66, #00E5FF);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+            transition: width 0.35s ease;
+        }
+
+        /* MODAL DIALOGS */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 8, 26, 0.88);
+            backdrop-filter: blur(14px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .wpf-window-box {
+            width: 100%;
+            max-width: 960px;
+            max-height: 90vh;
+            background: var(--card-bg);
+            border: 2.5px solid var(--border-3d);
+            border-radius: 28px;
+            box-shadow: 0 0 48px rgba(0, 140, 255, 0.45);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 24px;
+        }
+
+        .wpf-win-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .wpf-icon-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            background: #162E52;
+            border: 1.8px solid #00D2FF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #00E5FF;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.4);
+            margin-right: 14px;
+            flex-shrink: 0;
+        }
+
+        .btn-win-close {
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            background: #162744;
+            border: 1.5px solid #00D2FF;
+            color: #fff;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .btn-win-close:hover {
+                background: #264273;
+                border-color: #fff;
+            }
+
+        .launchpad-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .launch-card {
+            background: #0C1D38;
+            border: 2px solid #0088FF;
+            border-radius: 20px;
+            padding: 18px;
+            cursor: pointer;
+            transition: 0.22s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
+        }
+
+            .launch-card:hover {
+                background: #10264A;
+                transform: translateY(-2px);
+                box-shadow: 0 0 20px rgba(0, 140, 255, 0.45);
+            }
+
+        .launch-icon-box {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: #142B4E;
+            border: 1.5px solid var(--cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .wpf-sub-box {
+            background: #061224;
+            border: 1.5px solid #1C3C66;
+            border-radius: 20px;
+            padding: 16px;
+            overflow-y: auto;
+            max-height: 56vh;
+            margin-top: 10px;
+        }
+
+        /* RESPONSIVE KHUSUS MOBILE */
+        @media (max-width: 1200px) {
+            #dashboardScreen {
+                grid-template-rows: auto;
+                min-height: auto;
+            }
+
+            .row-1, .row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .row-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cat-group.span-2-mobile {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 680px) {
+            #dashboardScreen, #dashboardScreen > *, .row-1, .row-2, .row-3, .cat-group, .glass-card, .widget-pad, .marquee-bar, .agenda-scroll {
+                min-width: 0;
+            }
+
+
+            /* Agar Form Popup / Iframe Penuh & Dinamis di Layar HP */
+            #wpfFrameBackdrop {
+                padding: 4px !important;
+            }
+
+            #wpfFrame {
+                width: 100% !important;
+                max-width: 100% !important;
+                height: 96dvh !important;
+                border-radius: 18px !important;
+            }
+
+            .wpf-window-box {
+                max-height: 92dvh !important;
+                overflow-y: auto !important;
+            }
+
+            #dashboardScreen {
+                padding: 8px 10px 24px !important;
+                gap: 10px !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+
+            .header-top {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 10px !important;
+            }
+
+            .header-brand {
+                justify-content: center !important;
+            }
+
+            .clock-box {
+                width: 100% !important;
+                justify-content: space-between !important;
+                padding: 8px 12px !important;
+                background: rgba(8,25,60,0.55);
+                border-radius: 14px;
+                border: 1px solid rgba(77,126,184,0.4);
+            }
+
+            .clock-sep {
+                display: none !important;
+            }
+
+            .clock-time {
+                font-size: 26px !important;
+            }
+
+            .clock-date {
+                font-size: 12px !important;
+            }
+
+            .header-actions {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 8px !important;
+                width: 100% !important;
+            }
+
+                .header-actions .pill-status {
+                    justify-content: center !important;
+                    padding: 7px 10px !important;
+                    font-size: 11.5px !important;
+                }
+
+                    .header-actions .pill-status:nth-child(2) {
+                        grid-column: span 2 !important;
+                        white-space: normal !important;
+                        text-align: center !important;
+                        word-break: break-word !important;
+                    }
+
+            .btn-main-settings {
+                grid-column: span 2 !important;
+                justify-content: center !important;
+                padding: 10px !important;
+                font-size: 13.5px !important;
+            }
+
+            .btn-header {
+                justify-content: center !important;
+                padding: 8px !important;
+            }
+
+            .widget-pad {
+                padding: 14px 14px !important;
+            }
+
+            .widget-title {
+                font-size: 14.5px !important;
+            }
+
+            .climate-item {
+                gap: 8px !important;
+            }
+
+                .climate-item svg {
+                    width: 28px !important;
+                    height: 42px !important;
+                }
+
+            .climate-val {
+                font-size: 28px !important;
+            }
+
+            .climate-lbl {
+                font-size: 11px !important;
+            }
+
+            .divider-v {
+                height: 50px !important;
+            }
+
+            .cctv-preview {
+                min-height: 175px !important;
+                max-height: 210px !important;
+            }
+
+            .row-2 {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 8px !important;
+            }
+
+            .cat-group.span-2-mobile {
+                grid-column: span 2 !important;
+            }
+
+            .cat-header {
+                font-size: 10px !important;
+                padding: 4px !important;
+            }
+
+            .device-card {
+                min-height: 182px !important;
+                padding: 10px 8px 12px !important;
+                border-radius: 18px !important;
+            }
+
+            .dev-badge {
+                font-size: 9.5px !important;
+                padding: 2px 7px !important;
+            }
+
+            .gear-btn {
+                width: 24px !important;
+                height: 24px !important;
+                font-size: 12px !important;
+            }
+
+            .dev-icon-wrap {
+                width: 64px !important;
+                height: 60px !important;
+            }
+
+                .dev-icon-wrap svg {
+                    width: 54px !important;
+                    height: 54px !important;
+                }
+
+            .dev-name {
+                font-size: 13px !important;
+            }
+
+            .dev-sublink {
+                font-size: 10.5px !important;
+                margin-bottom: 6px !important;
+            }
+
+            .toggle-pill {
+                width: 88px !important;
+                height: 32px !important;
+                font-size: 11.5px !important;
+            }
+
+                .toggle-pill .knob {
+                    width: 20px !important;
+                    height: 20px !important;
+                }
+
+            .ac-ctrl {
+                width: 98px !important;
+                height: 32px !important;
+                font-size: 12px !important;
+            }
+
+            .lock-pill {
+                min-width: 98px !important;
+                height: 32px !important;
+                font-size: 11.5px !important;
+                padding: 0 10px !important;
+            }
+
+            .launchpad-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .wpf-window-box {
+                padding: 14px !important;
+                border-radius: 20px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="aura-tl"></div>
+    <div class="aura-br"></div>
+    <div id="toastBox"></div>
+
+    <svg class="neon-waves" viewBox="0 0 1600 130" preserveAspectRatio="none">
+        <path d="M-40,86 C 280,-20 580,120 980,55 C 1240,12 1420,76 1640,42" fill="none" stroke="#00F0FF" stroke-width="4.5" opacity="0.8" style="filter: drop-shadow(0 0 12px #00F0FF);" />
+        <path d="M-40,100 C 300,0 600,132 1000,66 C 1260,22 1440,86 1640,54" fill="none" stroke="#0077FF" stroke-width="8" opacity="0.45" style="filter: drop-shadow(0 0 16px #0077FF);" />
+    </svg>
+
+    <!-- 1. LOGIN / SETUP -->
+    <section id="authScreen">
+        <div class="auth-card">
+            <div id="setupTitlePreview" class="brand-title">Dini's Home</div>
+            <div id="setupSubPreview" class="brand-sub">Rumahku Surgaku <span style="color:#FFDE43;">♡</span></div>
+            <p style="font-size:12px; color:#A3C2E8; margin-bottom:18px;">Silakan konfirmasi Nama Rumah &amp; Nomor WhatsApp untuk sinkronisasi live ke Desktop &amp; Cloud</p>
+
+            <div class="form-group-login">
+                <label>🏠 Judul / Nama Rumah Pintar Anda:</label>
+                <input id="inputHouseTitle" type="text" class="input-field" placeholder="Contoh: Dini's Home" value="Dini's Home" oninput="document.getElementById('setupTitlePreview').textContent = this.value || 'Smart Home'" />
+            </div>
+            <div class="form-group-login">
+                <label>💬 Nomor WhatsApp Utama (Bisa 2 nomor dipisah koma):</label>
+                <input id="inputWaPhone" type="text" class="input-field" placeholder="083816514500, 087726211813" value="083816514500, 087726211813" style="color:#00FF66; font-weight:bold;" />
+            </div>
+            <div class="form-group-login">
+                <label>🔑 PIN Keamanan Masuk:</label>
+                <input id="inputPin" type="password" class="input-field" placeholder="Default: 123456" value="123456" />
+            </div>
+
+            <button class="btn-primary" onclick="loginAndSetup()">🔓 Simpan &amp; Masuk ke Smart Home</button>
+            <div id="loginErr" class="hidden" style="color:#FF7066; font-size:12px; font-weight:700; margin-top:10px;"></div>
+        </div>
+    </section>
+
+    <!-- 2. DASHBOARD -->
+    <main id="dashboardScreen" class="hidden">
+        <header class="header-top">
+            <div class="header-brand" onclick="openWindowModal('mainSettings')">
+                <div class="house-logo">
+                    <svg viewBox="0 0 64 60" width="54" height="50">
+                        <path d="M26 12L4 31h7v21h30V31h7L26 12z" fill="#0055FF" stroke="#52EFFF" stroke-width="2.5" />
+                        <rect x="20" y="34" width="5" height="5" rx="1" fill="#C4F5FF" />
+                        <rect x="27" y="34" width="5" height="5" rx="1" fill="#C4F5FF" />
+                        <rect x="20" y="41" width="5" height="5" rx="1" fill="#C4F5FF" />
+                        <rect x="27" y="41" width="5" height="5" rx="1" fill="#C4F5FF" />
+                        <path d="M48 6C42 6 37 8.5 33 12.5L48 27L63 12.5C59 8.5 54 6 48 6z" fill="#00F0FF" />
+                    </svg>
+                </div>
+                <div>
+                    <div id="dashBrandTitle" class="brand-title">Dini's Home</div>
+                    <div id="dashBrandSub" class="brand-sub" style="margin-bottom:0;">Rumahku Surgaku <span style="color:#FFDE43;">♡</span></div>
+                </div>
+            </div>
+
+            <div class="clock-box">
+                <div class="clock-sep"></div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z" /></svg>
+                    <div class="clock-date">
+                        <div id="dayName" style="font-weight:800; color:#fff;">Jumat,</div>
+                        <div id="fullDate">11 Desember 2026</div>
+                    </div>
+                </div>
+                <div class="clock-sep"></div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" /></svg>
+                    <div id="digitalClock" class="clock-time">20:30</div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="pill-status">
+                    <span id="mqttDot" class="dot-pulse dot-off"></span>
+                    <span id="mqttStatusTxt">Cloud Aktif</span>
+                </div>
+                <div class="pill-status" style="border-color:#00FF66; background:rgba(0,100,50,0.25);">
+                    <span class="dot-pulse"></span>
+                    <span id="headerWaNumberTxt" style="color:#90F5B5; font-size:12px;">WA: +6283816514500</span>
+                </div>
+                <button class="btn-main-settings" onclick="openWindowModal('mainSettings')">
+                    <span style="font-size:17px;">⚙</span>
+                    <span>Menu Pengaturan</span>
+                </button>
+                <button class="btn-header" onclick="toggleFullScreen()"><span>⛶ Fullscreen</span></button>
+                <button class="btn-header btn-logout" onclick="lockScreen()">🔒 Keluar</button>
+            </div>
+        </header>
+
+        <div class="marquee-bar">
+            <div class="marquee-badge"><span class="dot-pulse"></span> INFO LIVE</div>
+            <div class="marquee-track-wrap">
+                <div class="marquee-track">
+                    <span style="color:#fff;">🏡 Selamat Datang di </span>
+                    <span id="marqueeTitle" style="color:#FFDE43; font-weight:800;">Dini's Home — Rumahku Surgaku ♡</span>
+                    <span style="color:#00F0FF;"> &nbsp;✦&nbsp; </span>
+                    <span style="color:#BFE8FF;">⚡ Web sinkron secara Real-Time dengan Aplikasi Desktop WPF</span>
+                    <span style="color:#00F0FF;"> &nbsp;✦&nbsp; </span>
+                    <span style="color:#90F5B5;">💬 WhatsApp Alert Aktif ke: <b id="marqueeWaTxt">083816514500, 087726211813</b></span>
+                    <span style="color:#00F0FF;"> &nbsp;✦&nbsp; </span>
+                    <span style="color:#fff;">🛡️ Seluruh Fasilitas Rumah Terpantau Normal</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROW 1 -->
+        <section class="row-1">
+            <div class="glass-card widget-pad">
+                <div class="widget-title">
+                    <div class="widget-title-left">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="#52E5FF"><path d="M15 13V5c0-1.66-1.34-3-3-3S9 3.34 9 5v8c-1.21.91-2 2.37-2 4 0 2.76 2.24 5 5 5s5-2.24 5-5c0-1.63-.79-3.09-2-4z" /></svg>
+                        <span>Suhu &amp; Kelembapan</span>
+                    </div>
+                </div>
+                <div class="climate-grid">
+                    <div class="climate-item">
+                        <svg viewBox="0 0 24 24" width="36" height="56">
+                            <path d="M12 2C9.79 2 8 3.79 8 6v8.54C6.77 15.65 6 17.24 6 19c0 3.31 2.69 6 6 6s6-2.69 6-6c0-1.76-.77-3.35-2-4.46V6c0-2.21-1.79-4-4-4z" fill="#123060" stroke="#ffffff" stroke-width="1.8" />
+                            <circle cx="12" cy="19" r="3.4" fill="#00E5FF" />
+                            <rect x="10.7" y="8.5" width="2.6" height="9" rx="1.3" fill="#00E5FF" />
+                        </svg>
+                        <div style="text-align:left;">
+                            <div id="suhuVal" class="climate-val">27°C</div>
+                            <div class="climate-lbl">Suhu Ruangan</div>
+                        </div>
+                    </div>
+                    <div class="divider-v"></div>
+                    <div class="climate-item">
+                        <svg viewBox="0 0 24 24" width="36" height="48">
+                            <defs><linearGradient id="dropGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#70EFFF" /><stop offset="100%" stop-color="#0077FF" /></linearGradient></defs>
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="url(#dropGrad)" stroke="#9AF2FF" stroke-width="1.3" />
+                        </svg>
+                        <div style="text-align:left;">
+                            <div id="humVal" class="climate-val">68%</div>
+                            <div class="climate-lbl">Kelembapan</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="climate-footer">
+                    <span>⛅ Berawan</span>
+                    <span>🌡️ Rentang: 24°C - 31°C</span>
+                </div>
+            </div>
+
+            <!-- CCTV LIVE PREVIEW -->
+            <div class="glass-card widget-pad">
+                <div class="widget-title">
+                    <div class="widget-title-left">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" /></svg>
+                        <span>CCTV Live Feed</span>
+                    </div>
+                    <button class="btn-view-all" onclick="openWpfView('views/all-cctv.html')">⊞ View All CCTV</button>
+                </div>
+                <div class="cctv-preview" onclick="openWpfView('views/all-cctv.html')">
+                    <img id="mainCctvStreamImg" class="hidden" style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:1; background:#061228;" />
+                    <div id="mainCctvOffOverlay" style="text-align:center; position:relative; z-index:2;">
+                        <svg viewBox="0 0 24 24" width="42" height="42" fill="#23487A" style="margin-bottom:6px;"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" /></svg><br />
+                        <span style="background:rgba(255,59,48,0.18); border:1px solid #FF5252; color:#FF7066; padding:3px 12px; border-radius:8px; font-size:11px; font-weight:900;">● KAMERA OFF</span>
+                    </div>
+                    <div class="reticle ret-tl" style="z-index:3;"></div><div class="reticle ret-tr" style="z-index:3;"></div>
+                    <div class="reticle ret-bl" style="z-index:3;"></div><div class="reticle ret-br" style="z-index:3;"></div>
+                    <div class="cctv-tag" style="z-index:4;">
+                        <span id="mainCamDot" style="width:8px;height:8px;border-radius:50%;background:#FF3B30;display:inline-block;"></span>
+                        <span id="mainCamName">Depan Rumah</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATUS RUMAH -->
+            <div class="glass-card widget-pad">
+                <div class="widget-title">
+                    <div class="widget-title-left">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="#75EEFF"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" /></svg>
+                        <span>Status Rumah</span>
+                    </div>
+                </div>
+                <div class="status-list" id="statusSummaryList"></div>
+            </div>
+        </section>
+
+        <!-- ROW 2 -->
+        <section class="row-2">
+            <div class="cat-group">
+                <div class="cat-header">⚡ DAYA BESAR</div>
+                <div class="cat-cards">
+                    <div id="cardAc" class="glass-card device-card">
+                        <div class="card-top-bar">
+                            <span id="badgeAc" class="dev-badge">Mati</span>
+                            <!-- Ubah onclick-nya untuk membuka Remote Virtual AC -->
+                            <div class="gear-btn" onclick="openWpfView('views/ac-remote.html')" title="Buka Remote Virtual AC">⚙</div>
+                        </div>
+                        <div id="iconAc" class="dev-icon-wrap">
+                            <div class="dev-aura"></div>
+                            <svg viewBox="0 0 100 90">
+                                <rect x="8" y="16" width="84" height="36" rx="9" fill="#D8E8FA" stroke="#7AD8FF" stroke-width="1.5" />
+                                <rect x="14" y="21" width="72" height="5" rx="2.5" fill="#B5D0ED" />
+                                <circle cx="80" cy="31" r="2.8" fill="#00F0FF" />
+                                <rect x="15" y="40" width="70" height="8" rx="3" fill="#17345E" />
+                                <path d="M24 58 C20 66, 28 72, 22 80 M42 58 C38 66, 46 72, 40 80 M60 58 C56 66, 64 72, 58 80" fill="none" stroke="#00F0FF" stroke-width="3" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-name">AC Ruangan</div>
+                            <div class="dev-sublink" onclick="openWpfView('views/device-settings.html')">Lihat Detail ❯</div>
+                            <div id="acCtrlBox" class="ac-ctrl">
+                                <button onclick="changeAcTemp(-1)">-</button>
+                                <button onclick="toggleDevice('ac')" id="acPowerTxt">OFF</button>
+                                <button onclick="changeAcTemp(1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cat-group">
+                <div class="cat-header">🔌 DAYA MENENGAH</div>
+                <div class="cat-cards">
+                    <div id="cardFan" class="glass-card device-card">
+                        <div class="card-top-bar">
+                            <span id="badgeFan" class="dev-badge">Mati</span>
+                            <div class="gear-btn" onclick="openWpfView('views/device-settings.html')">⚙</div>
+                        </div>
+                        <div id="iconFan" class="dev-icon-wrap">
+                            <div class="dev-aura"></div>
+                            <svg viewBox="0 0 100 95">
+                                <rect x="46" y="64" width="8" height="18" rx="3" fill="#7EA6D4" />
+                                <ellipse cx="50" cy="84" rx="22" ry="6" fill="#7EA6D4" stroke="#70EFFF" stroke-width="1" />
+                                <circle cx="50" cy="44" r="32" fill="rgba(12, 40, 86, 0.55)" stroke="#9ADFFF" stroke-width="3" />
+                                <g class="fan-blades">
+                                    <path d="M50 44 C44 26, 46 15, 55 17 C63 19, 60 34, 50 44 Z" fill="#0088FF" />
+                                    <path d="M50 44 C68 38, 79 40, 77 49 C75 57, 60 54, 50 44 Z" fill="#0088FF" />
+                                    <path d="M50 44 C56 62, 54 73, 45 71 C37 69, 40 54, 50 44 Z" fill="#0088FF" />
+                                    <path d="M50 44 C32 50, 21 48, 23 39 C25 31, 40 34, 50 44 Z" fill="#0088FF" />
+                                </g>
+                                <circle cx="50" cy="44" r="6" fill="#FFFFFF" stroke="#00B4FF" stroke-width="2" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-name">Kipas Angin</div>
+                            <div class="dev-sublink" onclick="openWpfView('views/device-settings.html')">Lihat Detail ❯</div>
+                            <button id="btnFan" class="toggle-pill" onclick="toggleDevice('fan')">
+                                <span class="knob"></span><span id="txtFan">OFF</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cat-group">
+                <div class="cat-header">💡 DAYA KECIL</div>
+                <div class="cat-cards">
+                    <div id="cardLamp" class="glass-card device-card">
+                        <div class="card-top-bar">
+                            <span id="badgeLamp" class="dev-badge">Padam</span>
+                            <div class="gear-btn" onclick="openWpfView('views/lamp-settings.html')">⚙</div>
+                        </div>
+                        <div id="iconLamp" class="dev-icon-wrap">
+                            <div class="dev-aura"></div>
+                            <svg viewBox="0 0 100 95">
+                                <path d="M50 12 C32 12 22 25 22 40 C22 52 30 58 35 66 L65 66 C70 58 78 52 78 40 C78 25 68 12 50 12 Z" fill="#FFD43B" stroke="#FFE885" stroke-width="1.5" />
+                                <ellipse cx="37" cy="29" rx="6" ry="12" fill="rgba(255,255,255,0.65)" transform="rotate(22 37 29)" />
+                                <rect x="36" y="66" width="28" height="6" rx="2" fill="#8FA4BE" />
+                                <rect x="38" y="73" width="24" height="5" rx="2" fill="#8FA4BE" />
+                                <path d="M42 79 L58 79 L54 85 L46 85 Z" fill="#52657D" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-name">Lampu Rumah</div>
+                            <div class="dev-sublink" onclick="openWindowModal('lamps')">Kelola Ruangan ❯</div>
+                            <button id="btnLamp" class="toggle-pill" onclick="toggleDevice('lamp')">
+                                <span class="knob"></span><span id="txtLamp">OFF</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cat-group">
+                <div class="cat-header">💧 SISTEM AIR</div>
+                <div class="cat-cards">
+                    <div id="cardPump" class="glass-card device-card">
+                        <div class="card-top-bar">
+                            <span id="badgePump" class="dev-badge">Mati</span>
+                            <div class="gear-btn" onclick="openWpfView('views/water-monitor.html')" title="Buka Monitor Toren, Keran &amp; Tanaman">⚙</div>
+                        </div>
+
+                        <!-- IKON BARU: SMART WATER MONITOR (TOREN + LEVEL AIR + IOT + TETESAN AIR) -->
+                        <div id="iconPump" class="dev-icon-wrap" onclick="openWpfView('views/water-monitor.html')" style="cursor:pointer;" title="Klik untuk Monitor Air">
+                            <div class="dev-aura"></div>
+                            <svg viewBox="0 0 100 95">
+                                <defs>
+                                    <linearGradient id="tankWaterGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#00F0FF" />
+                                        <stop offset="100%" stop-color="#0055FF" />
+                                    </linearGradient>
+                                    <linearGradient id="dropIconGrad" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#B8F7FF" />
+                                        <stop offset="100%" stop-color="#0088FF" />
+                                    </linearGradient>
+                                </defs>
+                                <!-- Tutup Atas Toren -->
+                                <rect x="40" y="10" width="20" height="7" rx="3" fill="#70EFFF" />
+                                <!-- Sinyal Sensor IoT -->
+                                <path d="M68 15 C73 15 77 19 77 24" fill="none" stroke="#00F0FF" stroke-width="2.5" stroke-linecap="round" />
+                                <path d="M68 10 C76 10 82 16 82 24" fill="none" stroke="#00F0FF" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+                                <!-- Bodi Tangki Toren -->
+                                <rect x="22" y="18" width="56" height="62" rx="13" fill="#0A1F42" stroke="#52EFFF" stroke-width="2.5" />
+                                <!-- Gelombang Air di Dalam Tangki -->
+                                <path d="M24 48 Q 36 42 50 48 T 76 48 L 76 67 Q 76 78 65 78 L 35 78 Q 24 78 24 67 Z" fill="url(#tankWaterGrad)" opacity="0.92" />
+                                <!-- Garis Indikator Level Air -->
+                                <line x1="28" y1="32" x2="35" y2="32" stroke="#9AF2FF" stroke-width="2" stroke-linecap="round" />
+                                <line x1="28" y1="44" x2="38" y2="44" stroke="#9AF2FF" stroke-width="2" stroke-linecap="round" />
+                                <line x1="28" y1="56" x2="35" y2="56" stroke="#9AF2FF" stroke-width="2" stroke-linecap="round" />
+                                <line x1="28" y1="68" x2="38" y2="68" stroke="#9AF2FF" stroke-width="2" stroke-linecap="round" />
+                                <!-- Kaki Tangki -->
+                                <rect x="30" y="80" width="8" height="6" rx="2" fill="#70A8E8" />
+                                <rect x="62" y="80" width="8" height="6" rx="2" fill="#70A8E8" />
+                                <!-- Ikon Tetesan Air Glowing -->
+                                <path d="M66 44 C66 44 78 58 78 65 A12 12 0 1 1 54 65 C54 58 66 44 66 44 Z" fill="url(#dropIconGrad)" stroke="#FFFFFF" stroke-width="1.8" />
+                            </svg>
+                        </div>
+
+                        <div>
+                            <div class="dev-name">Monitor Air</div>
+                            <div class="dev-sublink" onclick="openWpfView('views/water-monitor.html')">Toren, Keran &amp; Taman ❯</div>
+                            <button id="btnPump" class="toggle-pill" onclick="toggleDevice('pump')">
+                                <span class="knob"></span><span id="txtPump">OFF</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cat-group span-2-mobile">
+                <div class="cat-header">🛡️ KEAMANAN &amp; LAINNYA</div>
+                <div class="cat-cards cols-2">
+                    <div class="glass-card device-card">
+                        <div class="card-top-bar">
+                            <span id="badgeCctv" class="dev-badge">Offline</span>
+                            <div class="gear-btn" onclick="openWpfView('views/all-cctv.html')">⚙</div>
+                        </div>
+                        <div class="dev-icon-wrap active">
+                            <div class="dev-aura"></div>
+                            <svg viewBox="0 0 100 90">
+                                <circle cx="50" cy="48" r="30" fill="#091526" stroke="#38C8FF" stroke-width="2.5" />
+                                <circle cx="50" cy="48" r="14" fill="#00D2FF" />
+                                <circle cx="50" cy="48" r="6" fill="#041936" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-name">Monitoring CCTV</div>
+                            <div class="dev-sublink" onclick="openWpfView('views/all-cctv.html')">Buka Fullscreen ❯</div>
+                            <button class="btn-view-all" style="border-radius:18px; height:36px; padding:0 16px;" onclick="openWpfView('views/all-cctv.html')">View All CCTV</button>
+                        </div>
+                    </div>
+
+                    <div id="cardLock" class="glass-card device-card">
+                        <div class="card-top-bar">
+                            <span id="badgeLock" class="dev-badge safe">Terkunci</span>
+                            <!-- Ubah ke security-gate.html -->
+                            <div class="gear-btn" onclick="openWpfView('views/security-gate.html')" title="Keamanan Pintu, Pagar Gate &amp; Alarm">⚙</div>
+                        </div>
+                        <div id="iconLock" class="dev-icon-wrap lock-safe" onclick="openWpfView('views/security-gate.html')" style="cursor:pointer;" title="Klik untuk Keamanan &amp; Gate">
+                            <div class="dev-aura"></div>
+                            <svg viewBox="0 0 100 95">
+                                <path d="M32 44 V30 C32 17 68 17 68 30 V44" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" />
+                                <rect x="22" y="42" width="56" height="42" rx="11" fill="#FFC400" stroke="#FFF0A8" stroke-width="1.5" />
+                                <circle cx="50" cy="59" r="5" fill="#3B2500" />
+                                <path d="M47 62 L53 62 L55 74 L45 74 Z" fill="#3B2500" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-name">Kunci &amp; Gate</div>
+                            <div class="dev-sublink" onclick="openWpfView('views/security-gate.html')">Pintu, Pagar &amp; Alarm ❯</div>
+                            <button id="btnLock" class="lock-pill safe" onclick="toggleLock()">
+                                <span id="txtLock">🔒 Terkunci</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROW 3 -->
+        <section class="row-3">
+            <div class="glass-card widget-pad">
+                <div class="widget-title">
+                    <div class="widget-title-left">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="#52E5FF"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z" /></svg>
+                        <span>Agenda &amp; Jadwal Harian Keluarga</span>
+                    </div>
+                    <button class="btn-header" style="padding:4px 10px; font-size:11.5px; border-color:#00FF66; color:#90F5B5;" onclick="openWpfView('views/agenda-settings.html')">+ Tambah</button>
+                </div>
+                <div class="agenda-scroll" id="agendaScrollList"></div>
+            </div>
+
+            <div class="glass-card widget-pad">
+                <div class="widget-title">
+                    <div class="widget-title-left">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="#52E5FF"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z" /></svg>
+                        <span>Informasi Listrik PLN</span>
+                    </div>
+                    <span id="powerPercentBadge" style="font-size:12px; color:#70EFFF; font-weight:800;">0% Terpakai</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px; justify-content:center; flex:1;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:14px; font-weight:600;">⚡ Beban Listrik Aktif:</span>
+                        <strong id="activeWattTxt" style="color:#00FF66; font-size:20px; font-weight:900;">0 W</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:14px; font-weight:600;">🌱 Batas Daya PLN:</span>
+                        <strong id="capWattTxt" style="color:#00E5FF; font-size:20px; font-weight:900;">900 W</strong>
+                    </div>
+                    <div class="power-bar-bg">
+                        <div id="powerBarFill" class="power-bar-fill" style="width:0%;"></div>
+                    </div>
+                    <div id="powerRemainTxt" style="font-size:11.5px; color:#8EB1DC;">Sisa Daya Aman: 900 W</div>
+                </div>
+            </div>
+
+            <div class="glass-card widget-pad">
+                <div class="widget-title">
+                    <div class="widget-title-left">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="#00FF66"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" /></svg>
+                        <span>Keamanan &amp; WA Gateway</span>
+                    </div>
+                    <button class="btn-header" style="padding:3px 9px; font-size:11px;" onclick="openWpfView('views/notif-settings.html')">⚙ Config</button>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; gap:4px; text-align:center;">
+                    <div style="width:40px; height:40px; border-radius:50%; border:2px solid #00FF66; background:rgba(0,255,102,0.12); display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 0 16px rgba(0,255,102,0.35);">✓</div>
+                    <div id="securityStatusText" style="color:#00FF66; font-weight:800; font-size:13.5px;">Semua Terpantau Aman</div>
+                    <div id="currentWaTargetDisplay" style="font-size:11px; color:#8EB1DC;">Penerima WA Aktif</div>
+                </div>
+                <button class="btn-wa-green" onclick="sendWaReport()">💬 Kirim Laporan ke WhatsApp</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL 1: PUSAT PENGATURAN -->
+    <div id="modalMainSettings" class="modal-backdrop hidden">
+        <div class="wpf-window-box">
+            <div class="wpf-win-header">
+                <div style="display:flex; align-items:center;">
+                    <div class="wpf-icon-badge">⚙</div>
+                    <div>
+                        <h2 style="font-size:22px; font-weight:900; color:#fff;">Pusat Pengaturan Smart Home</h2>
+                        <p style="font-size:12.5px; color:#8EB1DC; margin-top:2px;">Pilih modul pengaturan untuk mengonfigurasi sistem rumah pintar Anda</p>
+                    </div>
+                </div>
+                <button class="btn-win-close" onclick="closeWindowModal('mainSettings')">✕</button>
+            </div>
+
+            <div class="launchpad-grid">
+                <div class="launch-card" onclick="openWpfView('views/device-settings.html')">
+                    <div class="launch-icon-box" style="border-color:#00D2FF; color:#00D2FF;">⚡</div>
+                    <div style="flex:1;"><div style="font-size:16.5px; font-weight:900; color:#fff;">Peralatan &amp; Daya Listrik</div><div style="font-size:11.5px; color:#8EB1DC;">Daftarkan merk alat, watt beban, dan batas meteran PLN</div></div>
+                    <div style="font-size:18px; color:var(--cyan); font-weight:bold;">❯</div>
+                </div>
+                <div class="launch-card" onclick="openWpfView('views/all-cctv.html')">
+                    <div class="launch-icon-box" style="border-color:#00E5FF; color:#00E5FF;">📹</div>
+                    <div style="flex:1;"><div style="font-size:16.5px; font-weight:900; color:#fff;">Manajemen &amp; Config CCTV</div><div style="font-size:11.5px; color:#8EB1DC;">Daftarkan webcam/IP camera, daftar CCTV &amp; fitur Auto-Connect</div></div>
+                    <div style="font-size:18px; color:var(--cyan); font-weight:bold;">❯</div>
+                </div>
+                <div class="launch-card" onclick="openWpfView('views/lamp-settings.html')">
+                    <div class="launch-icon-box" style="border-color:#FFD000; color:#FFD000;">💡</div>
+                    <div style="flex:1;"><div style="font-size:16.5px; font-weight:900; color:#fff;">Manajemen Lampu Ruangan</div><div style="font-size:11.5px; color:#8EB1DC;">Kontrol titik lampu per kamar &amp; pantau total beban watt lampu</div></div>
+                    <div style="font-size:18px; color:#FFD000; font-weight:bold;">❯</div>
+                </div>
+                <div class="launch-card" onclick="openWpfView('views/agenda-settings.html')">
+                    <div class="launch-icon-box" style="border-color:#9A2CE0; color:#D47BFF;">📅</div>
+                    <div style="flex:1;"><div style="font-size:16.5px; font-weight:900; color:#fff;">Agenda &amp; Jadwal Harian</div><div style="font-size:11.5px; color:#8EB1DC;">Jadwal anak sekolah, mengaji, kerja &amp; rutinitas keluarga</div></div>
+                    <div style="font-size:18px; color:#9A2CE0; font-weight:bold;">❯</div>
+                </div>
+                <div class="launch-card" onclick="openWpfView('views/notif-settings.html')">
+                    <div class="launch-icon-box" style="border-color:#00FF66; color:#00FF66;">💬</div>
+                    <div style="flex:1;"><div style="font-size:16.5px; font-weight:900; color:#fff;">WhatsApp &amp; Email Alert</div><div style="font-size:11.5px; color:#8EB1DC;">Atur multi-nomor WA penerima, Token Fonnte &amp; laporan otomatis</div></div>
+                    <div style="font-size:18px; color:#00FF66; font-weight:bold;">❯</div>
+                </div>
+                <div class="launch-card" onclick="openWindowModal('arduino')">
+                    <div class="launch-icon-box" style="border-color:#FF8800; color:#FF8800;">🔌</div>
+                    <div style="flex:1;"><div style="font-size:16.5px; font-weight:900; color:#fff;">Controller &amp; Hardware</div><div style="font-size:11.5px; color:#8EB1DC;">Konfigurasi port USB COM Arduino, baud rate, dan pin relay</div></div>
+                    <div style="font-size:18px; color:#FF8800; font-weight:bold;">❯</div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; border-top:1px solid rgba(45,85,140,0.3); padding-top:12px;">
+                <div style="font-size:12px; color:#8EB1DC;">Koneksi Hardware: <b style="color:#00FF66;">COM3 (9600 Baud) - Terhubung</b></div>
+                <button class="btn-header" style="background:#0C203F; border-color:#0088FF; font-weight:bold; padding:8px 24px;" onclick="closeWindowModal('mainSettings')">Tutup Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: MANAJEMEN LAMPU -->
+    <div id="modalLamps" class="modal-backdrop hidden">
+        <div class="wpf-window-box">
+            <div class="wpf-win-header">
+                <div style="display:flex; align-items:center;">
+                    <div class="wpf-icon-badge" style="border-color:#FFD700; color:#FFD700;">💡</div>
+                    <div><h2 style="font-size:22px; font-weight:900; color:#fff;">Manajemen Lampu Ruangan</h2><p style="font-size:12.5px; color:#8EB1DC;">Daftar lampu yang terdaftar otomatis dari Desktop</p></div>
+                </div>
+                <button class="btn-win-close" onclick="closeWindowModal('lamps')">✕</button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:14px;">
+                <div style="background:#0C1D38; border:1.5px solid #0088FF; border-radius:16px; padding:12px;"><div style="font-size:11px; font-weight:700; color:#8EB1DC;">TOTAL TITIK TERDAFTAR</div><div style="font-size:24px; font-weight:900; color:#fff;"><span id="winTotalLampCount">0</span> Titik</div></div>
+                <div style="background:#0C1D38; border:1.5px solid #00FF66; border-radius:16px; padding:12px;"><div style="font-size:11px; font-weight:700; color:#8EB1DC;">LAMPU AKTIF SAAT INI</div><div style="font-size:24px; font-weight:900; color:#00FF66;"><span id="winActiveLampCount">0</span> Lampu (ON)</div></div>
+                <div style="background:#0C1D38; border:1.5px solid #FFD000; border-radius:16px; padding:12px;"><div style="font-size:11px; font-weight:700; color:#8EB1DC;">TOTAL BEBAN DAYA LAMPU</div><div style="font-size:24px; font-weight:900; color:#FFD700;"><span id="winTotalLampWatt">0</span> Watt</div></div>
+            </div>
+            <div class="wpf-sub-box" id="lampListContainer"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-primary" style="width:auto; padding:8px 16px; background:#0066D6; margin:0;" onclick="setAllLampsFromWeb(true)">Nyalakan Semua</button>
+                    <button class="btn-header" style="background:#1D2A3D;" onclick="setAllLampsFromWeb(false)">Matikan Semua</button>
+                </div>
+                <button class="btn-header" style="background:#0C203F; border-color:#0088FF; padding:8px 22px;" onclick="closeWindowModal('lamps')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 6: ARDUINO -->
+    <div id="modalArduino" class="modal-backdrop hidden">
+        <div class="wpf-window-box">
+            <div class="wpf-win-header">
+                <div style="display:flex; align-items:center;">
+                    <div class="wpf-icon-badge" style="border-color:#FF8800; color:#FF8800;">🔌</div>
+                    <div><h2 style="font-size:22px; font-weight:900; color:#fff;">Konfigurasi Hardware Controller Arduino</h2><p style="font-size:12.5px; color:#8EB1DC;">Pilih port serial USB COM, baud rate komunikasi, dan status relay</p></div>
+                </div>
+                <button class="btn-win-close" onclick="closeWindowModal('arduino')">✕</button>
+            </div>
+            <div class="wpf-sub-box">
+                <div style="color:#6B8CB8; font-size:12px; font-weight:bold; margin-bottom:6px;">STATUS KONEKSI HARDWARE:</div>
+                <div style="color:#00FF66; font-size:18px; font-weight:900; margin-bottom:14px;">COM3 (9600 Baud) - Terhubung</div>
+                <div style="font-size:12.5px; color:#8EB1DC; line-height:1.7;">
+                    • Pin D2-D7 : Relay Lampu (LAMP_ON / LAMP_OFF)<br />
+                    • Pin D8    : Relay Pompa Air (PUMP:ON / PUMP:OFF)<br />
+                    • Pin D9    : Solenoid Door Lock (LOCK:1 / LOCK:0)<br />
+                    • Pin D10   : Relay Kipas Angin (FAN:ON / FAN:OFF)
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+                <button class="btn-header" style="background:#0C203F; border-color:#0088FF; padding:8px 24px;" onclick="closeWindowModal('arduino')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 7: NOTIFIKASI WA -->
+    <div id="modalNotif" class="modal-backdrop hidden">
+        <div class="wpf-window-box">
+            <div class="wpf-win-header">
+                <div style="display:flex; align-items:center;">
+                    <div class="wpf-icon-badge" style="border-color:#00FF66; color:#00FF66;">💬</div>
+                    <div><h2 style="font-size:22px; font-weight:900; color:#fff;">Konfigurasi Notifikasi WhatsApp &amp; Email</h2><p style="font-size:12.5px; color:#8EB1DC;">Kirim pengingat jadwal otomatis, log status rumah, dan proteksi bahaya overload listrik</p></div>
+                </div>
+                <button class="btn-win-close" onclick="closeWindowModal('notif')">✕</button>
+            </div>
+            <div style="background:#0C1D38; border:1.5px solid #0088FF; border-radius:18px; padding:16px; margin-bottom:12px;">
+                <div style="color:#00FF66; font-size:15px; font-weight:900; margin-bottom:8px;">💬 Gateway WhatsApp (Fonnte API)</div>
+                <div style="margin-bottom:8px;">
+                    <label style="font-size:11.5px; color:#8EB1DC; font-weight:bold;">Nomor WA Penerima (Bisa banyak nomor dipisah koma):</label>
+                    <input id="inWinWaTarget" type="text" class="input-field" value="083816514500, 087726211813" style="color:#00FF66; font-weight:bold;" />
+                </div>
+                <div style="margin-bottom:8px;">
+                    <label style="font-size:11.5px; color:#8EB1DC; font-weight:bold;">Token API Fonnte:</label>
+                    <input id="inWinWaToken" type="password" class="input-field" placeholder="Tempel token API Fonnte Anda" />
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px;">
+                    <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:bold; cursor:pointer;"><input id="inWinWaCheck" type="checkbox" checked /><span>Aktifkan Notifikasi Otomatis ke WhatsApp</span></label>
+                    <button class="btn-primary" style="width:auto; margin:0; padding:8px 16px; background:#008844;" onclick="sendWaReport()">Uji Coba Kirim Pesan WA</button>
+                </div>
+            </div>
+            <div style="background:#0C1D38; border:1.5px solid #0088FF; border-radius:18px; padding:16px;">
+                <div style="color:#38C8FF; font-size:15px; font-weight:900; margin-bottom:8px;">✉ Gateway Email Alert (SMTP)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div><label style="font-size:11.5px; color:#8EB1DC; font-weight:bold;">Email Penerima:</label><input id="inWinEmailRecv" type="email" class="input-field" value="keluarga@gmail.com" /></div>
+                    <div><label style="font-size:11.5px; color:#8EB1DC; font-weight:bold;">Email Pengirim (Gmail):</label><input id="inWinEmailSend" type="email" class="input-field" value="smart.dini@gmail.com" /></div>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+                <button class="btn-header" style="background:#0C203F; border-color:#0088FF; padding:8px 24px;" onclick="saveNotifConfig()">Tutup &amp; Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WADAH PEMANGGIL WINDOW TERPISAH (ShowDialog() WPF) -->
+    <div id="wpfFrameBackdrop" class="modal-backdrop hidden" style="padding: 10px;">
+        <iframe id="wpfFrame" src="" style="width: 100%; max-width: 1360px; height: 94vh; border: none; background: transparent;"></iframe>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        const DEFAULT_PIN = "123456";
+        const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
+        const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
+
+        let client = null;
+
+        // Default item perangkat agar jika laptop mati web tetap punya database lengkap
+        const defaultDevices = [
+            { Id: 1, Room: "Ruang Tamu", DeviceName: "Lampu Utama", Category: "Lampu", Watt: 25, PinArduino: "D2", IsActive: false },
+            { Id: 2, Room: "Kamar Depan", DeviceName: "Lampu Tidur", Category: "Lampu", Watt: 15, PinArduino: "D3", IsActive: false },
+            { Id: 3, Room: "Kamar Belakang", DeviceName: "Lampu Kamar", Category: "Lampu", Watt: 15, PinArduino: "D4", IsActive: false },
+            { Id: 4, Room: "Dapur", DeviceName: "Lampu Dapur", Category: "Lampu", Watt: 18, PinArduino: "D5", IsActive: false },
+            { Id: 5, Room: "Teras", DeviceName: "Lampu Teras", Category: "Lampu", Watt: 10, PinArduino: "D6", IsActive: false },
+            { Id: 6, Room: "Kamar Mandi", DeviceName: "Lampu Toilet", Category: "Lampu", Watt: 12, PinArduino: "D7", IsActive: false },
+            { Id: 7, Room: "Ruang Keluarga", DeviceName: "Kipas Angin Stand", Category: "Kipas", Watt: 50, PinArduino: "D10", IsActive: false },
+            { Id: 8, Room: "Ruang Utama", DeviceName: "AC Panasonic Inverter", Category: "AC", Watt: 350, PinArduino: "-", IsActive: false },
+            { Id: 9, Room: "Area Sumur", DeviceName: "Pompa Air Shimizu", Category: "Pompa Air", Watt: 125, PinArduino: "D8", IsActive: false }
+        ];
+
+        let appData = {
+            houseTitle: "Dini's Home",
+            waTargetPhone: "083816514500, 087726211813",
+            waToken: "wtBZywgFq6zV2C5JbNCc",
+            isWaEnabled: true,
+            emailReceiver: "keluarga@gmail.com",
+            emailSender: "smart.dini@gmail.com",
+            houseCapacityWatt: 900,
+            currentTotalWatt: 0,
+            suhu: 27,
+            kelembapan: 68,
+            isLampOn: false,
+            lampBadgeText: "Padam",
+            isFanOn: false,
+            isPumpOn: false,
+            isAcOn: false,
+            acTemp: 24,
+            isDoorLocked: true,
+            cctvStatusText: "Offline",
+            cameras: [],
+            devices: defaultDevices,
+            schedules: [
+                { Time: "06:30", Title: "Anak Berangkat Sekolah", Category: "Sekolah", IsActive: true },
+                { Time: "12:30", Title: "Jemput Sekolah & Istirahat", Category: "Sekolah", IsActive: true },
+                { Time: "19:00", Title: "Jam Belajar & Mengaji", Category: "Edukasi", IsActive: true },
+                { Time: "22:00", Title: "Kunci Pintu & Mode Malam", Category: "Keamanan", IsActive: true }
+            ]
+        };
+
+        // Muat Local Storage dengan aman
+        try {
+            const savedData = localStorage.getItem("dinis_home_app_data");
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                appData = { ...appData, ...parsed };
+                // Pastikan jika devices kosong di localstorage, gunakan defaultDevices
+                if (!appData.devices || appData.devices.length === 0) {
+                    appData.devices = defaultDevices;
+                }
+            }
+        } catch (e) {
+            console.error("Gagal parse localStorage:", e);
+        }
+
+        function openWpfView(url) {
+            closeAllWindows();
+            document.getElementById("wpfFrame").src = url;
+            document.getElementById("wpfFrameBackdrop").classList.remove("hidden");
+        }
+
+        window.addEventListener("message", (event) => {
+            if (event.data?.type === "CLOSE_MODAL") {
+                document.getElementById("wpfFrameBackdrop").classList.add("hidden");
+                document.getElementById("wpfFrame").src = "";
+                const savedData = localStorage.getItem("dinis_home_app_data");
+                if (savedData) appData = { ...appData, ...JSON.parse(savedData) };
+                recalculateLocalWatt();
+                renderUI();
+            } else if (event.data?.type === "DATA_UPDATED") {
+                const savedData = localStorage.getItem("dinis_home_app_data");
+                if (savedData) appData = { ...appData, ...JSON.parse(savedData) };
+                recalculateLocalWatt();
+                renderUI();
+            }
+        });
+
+        function loginAndSetup() {
+            const titleInput = document.getElementById("inputHouseTitle").value.trim();
+            const waInput = document.getElementById("inputWaPhone").value.trim();
+            const pinInput = document.getElementById("inputPin").value;
+
+            if (pinInput !== DEFAULT_PIN) {
+                const err = document.getElementById("loginErr");
+                err.textContent = "PIN Keamanan salah! (Default: 123456)";
+                err.classList.remove("hidden");
+                return;
+            }
+
+            if (titleInput) appData.houseTitle = titleInput;
+            if (waInput) appData.waTargetPhone = waInput;
+
+            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+            applyDynamicTitle();
+
+            document.getElementById("authScreen").classList.add("hidden");
+            document.getElementById("dashboardScreen").classList.remove("hidden");
+
+            recalculateLocalWatt();
+            renderUI();
+            initCloudMqtt();
+            showToast(`✓ Selamat datang di ${appData.houseTitle}!`);
+        }
+
+        function applyDynamicTitle() {
+            document.getElementById("pageTitle").textContent = `${appData.houseTitle} - Smart Home`;
+            document.getElementById("dashBrandTitle").textContent = appData.houseTitle;
+            document.getElementById("marqueeTitle").textContent = `${appData.houseTitle} — Rumahku Surgaku ♡`;
+            document.getElementById("marqueeWaTxt").textContent = appData.waTargetPhone;
+
+            const formattedPill = (appData.waTargetPhone || "")
+                .split(/[,;\n\r]+/)
+                .map(n => n.trim().replace(/[^0-9]/g, ''))
+                .filter(n => n.length > 5)
+                .map(n => '+62' + (n.startsWith('0') ? n.slice(1) : (n.startsWith('62') ? n.slice(2) : n)))
+                .join(', ');
+
+            document.getElementById("headerWaNumberTxt").textContent = `WA: ${formattedPill || '+6283816514500'}`;
+            document.getElementById("currentWaTargetDisplay").textContent = `Penerima: ${appData.waTargetPhone}`;
+            const inWinTarget = document.getElementById("inWinWaTarget");
+            if (inWinTarget) inWinTarget.value = appData.waTargetPhone;
+        }
+
+        function lockScreen() {
+            document.getElementById("dashboardScreen").classList.add("hidden");
+            document.getElementById("authScreen").classList.remove("hidden");
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => { });
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        function initCloudMqtt() {
+            if (client) { try { client.end(true); } catch { } }
+            const opts = { clientId: "dini_web_" + Math.random().toString(16).slice(2, 8), clean: true };
+            client = mqtt.connect(MQTT_BROKER, opts);
+
+            client.on("connect", () => {
+                document.getElementById("mqttDot").classList.remove("dot-off");
+                document.getElementById("mqttStatusTxt").textContent = "Cloud Aktif";
+                showToast("✓ Sinkronisasi ke Desktop WPF Aktif!");
+
+                client.subscribe(`${TOPIC_PREFIX}/state/#`);
+                client.publish(`${TOPIC_PREFIX}/cmd/request_sync`, "SYNC", { retain: false });
+            });
+
+            client.on("reconnect", () => {
+                document.getElementById("mqttDot").classList.add("dot-off");
+                document.getElementById("mqttStatusTxt").textContent = "Menghubungkan...";
+            });
+
+            client.on("message", (topic, payload) => {
+                const val = payload.toString();
+
+                if (topic.startsWith(`${TOPIC_PREFIX}/state/cam_frame/`)) {
+                    const img = document.getElementById("mainCctvStreamImg");
+                    const offBox = document.getElementById("mainCctvOffOverlay");
+                    if (img && offBox) {
+                        img.src = val;
+                        img.classList.remove("hidden");
+                        offBox.classList.add("hidden");
+                    }
+                    return;
+                }
+
+                if (topic === `${TOPIC_PREFIX}/state/devices_json`) {
+                    try {
+                        const list = JSON.parse(val);
+                        if (Array.isArray(list) && list.length > 0) appData.devices = list;
+                    } catch { }
+                } else if (topic === `${TOPIC_PREFIX}/state/schedules_json`) {
+                    try { const list = JSON.parse(val); if (Array.isArray(list)) appData.schedules = list; } catch { }
+                } else if (topic === `${TOPIC_PREFIX}/state/cameras_json`) {
+                    try { const list = JSON.parse(val); if (Array.isArray(list)) appData.cameras = list; } catch { }
+                } else if (topic === `${TOPIC_PREFIX}/state/cctv_status`) {
+                    appData.cctvStatusText = val || "Offline";
+                } else if (topic === `${TOPIC_PREFIX}/state/lamp`) {
+                    appData.isLampOn = (val === "ON");
+                } else if (topic === `${TOPIC_PREFIX}/state/lamp_badge`) {
+                    appData.lampBadgeText = val || (appData.isLampOn ? "Nyala" : "Padam");
+                } else if (topic === `${TOPIC_PREFIX}/state/fan`) {
+                    appData.isFanOn = (val === "ON");
+                } else if (topic === `${TOPIC_PREFIX}/state/pump`) {
+                    appData.isPumpOn = (val === "ON");
+                } else if (topic === `${TOPIC_PREFIX}/state/ac`) {
+                    appData.isAcOn = (val === "ON");
+                } else if (topic === `${TOPIC_PREFIX}/state/ac_temp`) {
+                    appData.acTemp = Number(val) || 24;
+                } else if (topic === `${TOPIC_PREFIX}/state/lock`) {
+                    appData.isDoorLocked = (val === "LOCK");
+                } else if (topic === `${TOPIC_PREFIX}/state/suhu`) {
+                    appData.suhu = Number(val) || 27;
+                } else if (topic === `${TOPIC_PREFIX}/state/kelembapan`) {
+                    appData.kelembapan = Number(val) || 68;
+                } else if (topic === `${TOPIC_PREFIX}/state/total_watt`) {
+                    appData.currentTotalWatt = Number(val) || 0;
+                } else if (topic === `${TOPIC_PREFIX}/state/pln_watt`) {
+                    appData.houseCapacityWatt = Number(val) || 900;
+                } else if (topic === `${TOPIC_PREFIX}/state/wa_target` && val.length > 5) {
+                    appData.waTargetPhone = val;
+                    applyDynamicTitle();
+                }
+
+                saveAndRender();
+                if (!document.getElementById("modalLamps").classList.contains("hidden")) renderLampWindow();
+            });
+        }
+
+        // FUNGSI UTAMA MENGHITUNG BEBAN WATT DI WEB SAAT LAPTOP MATI
+        function recalculateLocalWatt() {
+            let total = 0;
+            if (Array.isArray(appData.devices) && appData.devices.length > 0) {
+                appData.devices.forEach(d => {
+                    const isDevActive = (d.IsActive !== undefined) ? d.IsActive : (d.active || false);
+                    const watt = Number(d.Watt || d.watt || 0);
+                    if (isDevActive) {
+                        total += watt;
+                    }
+                });
+            } else {
+                // Fallback estimasi jika devices belum ada
+                if (appData.isLampOn) total += 50;
+                if (appData.isFanOn) total += 50;
+                if (appData.isPumpOn) total += 125;
+                if (appData.isAcOn) total += 350;
+            }
+            appData.currentTotalWatt = total;
+        }
+
+        function toggleDevice(cat) {
+            if (cat === "lamp") {
+                appData.isLampOn = !appData.isLampOn;
+
+                // Ubah status seluruh lampu di database lokal
+                if (Array.isArray(appData.devices)) {
+                    appData.devices.forEach(d => {
+                        const c = (d.Category || d.category || "");
+                        if (c.toLowerCase() === "lampu") {
+                            if (d.IsActive !== undefined) d.IsActive = appData.isLampOn;
+                            d.active = appData.isLampOn;
+                        }
+                    });
+                }
+                appData.lampBadgeText = appData.isLampOn ? "Semua Nyala" : "Padam";
+
+                if (client?.connected) {
+                    client.publish(`${TOPIC_PREFIX}/cmd/lamp`, appData.isLampOn ? "ON" : "OFF");
+                    client.publish(`${TOPIC_PREFIX}/cmd/all_lamps`, appData.isLampOn ? "ON" : "OFF");
+                }
+            } else if (cat === "fan") {
+                appData.isFanOn = !appData.isFanOn;
+                syncDeviceStateByCategory("Kipas", appData.isFanOn);
+                if (client?.connected) client.publish(`${TOPIC_PREFIX}/cmd/fan`, appData.isFanOn ? "ON" : "OFF");
+            } else if (cat === "pump") {
+                appData.isPumpOn = !appData.isPumpOn;
+                syncDeviceStateByCategory("Pompa Air", appData.isPumpOn);
+                if (client?.connected) client.publish(`${TOPIC_PREFIX}/cmd/pump`, appData.isPumpOn ? "ON" : "OFF");
+            } else if (cat === "ac") {
+                appData.isAcOn = !appData.isAcOn;
+                syncDeviceStateByCategory("AC", appData.isAcOn);
+                if (client?.connected) client.publish(`${TOPIC_PREFIX}/cmd/ac`, appData.isAcOn ? "ON" : "OFF");
+            }
+
+            recalculateLocalWatt();
+            saveAndRender();
+        }
+
+        function syncDeviceStateByCategory(catName, state) {
+            if (Array.isArray(appData.devices)) {
+                appData.devices.forEach(d => {
+                    const c = (d.Category || d.category || "").toLowerCase();
+                    if (c.includes(catName.toLowerCase())) {
+                        if (d.IsActive !== undefined) d.IsActive = state;
+                        d.active = state;
+                    }
+                });
+            }
+        }
+
+        // FUNGSI SAKLAR PER KAMAR DI DALAM MODAL CONFIG
+        function toggleLampItem(id) {
+            const dev = appData.devices.find(d => (d.Id !== undefined ? d.Id : d.id) === id);
+            if (dev) {
+                const nextState = !(dev.IsActive !== undefined ? dev.IsActive : dev.active);
+                if (dev.IsActive !== undefined) dev.IsActive = nextState;
+                dev.active = nextState;
+
+                const lamps = appData.devices.filter(d => (d.Category || d.category || "").toLowerCase() === "lampu");
+                const anyOn = lamps.some(l => (l.IsActive !== undefined ? l.IsActive : l.active));
+                const countOn = lamps.filter(l => (l.IsActive !== undefined ? l.IsActive : l.active)).length;
+
+                appData.isLampOn = anyOn;
+                appData.lampBadgeText = countOn > 0 ? `${countOn} Titik Nyala` : "Padam";
+
+                if (client?.connected) {
+                    client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
+                }
+
+                recalculateLocalWatt();
+                saveAndRender();
+                renderLampWindow();
+            }
+        }
+
+        function setAllLampsFromWeb(state) {
+            appData.isLampOn = state;
+            if (Array.isArray(appData.devices)) {
+                appData.devices.forEach(d => {
+                    const c = (d.Category || d.category || "").toLowerCase();
+                    if (c === "lampu") {
+                        if (d.IsActive !== undefined) d.IsActive = state;
+                        d.active = state;
+                    }
+                });
+            }
+            appData.lampBadgeText = state ? "Semua Nyala" : "Padam";
+
+            if (client?.connected) {
+                client.publish(`${TOPIC_PREFIX}/cmd/lamp`, state ? "ON" : "OFF");
+                client.publish(`${TOPIC_PREFIX}/cmd/all_lamps`, state ? "ON" : "OFF");
+                client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
+            }
+
+            recalculateLocalWatt();
+            saveAndRender();
+            renderLampWindow();
+        }
+
+        function changeAcTemp(delta) {
+            appData.acTemp = Math.max(16, Math.min(30, appData.acTemp + delta));
+            if (client?.connected) client.publish(`${TOPIC_PREFIX}/cmd/ac_temp`, String(appData.acTemp));
+            saveAndRender();
+        }
+
+        function toggleLock() {
+            if (appData.isDoorLocked && !confirm("🛡️ Buka Kunci Pintu Utama?")) return;
+            appData.isDoorLocked = !appData.isDoorLocked;
+            if (client?.connected) client.publish(`${TOPIC_PREFIX}/cmd/lock`, appData.isDoorLocked ? "LOCK" : "UNLOCK");
+            saveAndRender();
+        }
+
+        async function sendWaReport() {
+            const token = appData.waToken || "wtBZywgFq6zV2C5JbNCc";
+            const rawTarget = appData.waTargetPhone || "083816514500";
+            if (!token) return showToast("⚠️ Token Fonnte belum diisi!");
+
+            const cleanNumbers = rawTarget
+                .split(/[,;\n\r]+/)
+                .map(n => n.trim().replace(/[^0-9]/g, ''))
+                .filter(n => n.length > 5)
+                .map(n => n.startsWith('0') ? '62' + n.slice(1) : (n.startsWith('62') ? n : '62' + n));
+
+            if (cleanNumbers.length === 0) return showToast("⚠️ Nomor WhatsApp tidak valid!");
+            showToast(`⏳ Mengirim laporan ke ${cleanNumbers.length} nomor...`);
+
+            const pesan =
+                `🔔 *LAPORAN STATUS ${appData.houseTitle.toUpperCase()}*\n` +
+                `🕒 Waktu: *${new Date().toLocaleTimeString('id-ID')} WIB*\n` +
+                `==============================\n` +
+                `💡 Lampu: *${appData.isLampOn ? "MENYALA (ON)" : "PADAM (OFF)"}*\n` +
+                `❄ AC Ruangan: *${appData.isAcOn ? `${appData.acTemp}°C (ON)` : "MATI"}*\n` +
+                `🌀 Kipas: *${appData.isFanOn ? "ON" : "OFF"}*\n` +
+                `🚰 Pompa: *${appData.isPumpOn ? "ON" : "OFF"}*\n` +
+                `🔒 Kunci Pintu: *${appData.isDoorLocked ? "TERKUNCI 🔒" : "TERBUKA 🔓"}*\n` +
+                `⚡ Total Beban: *${appData.currentTotalWatt} W / ${appData.houseCapacityWatt} W*\n` +
+                `==============================\n` +
+                `📱 *Laporan Terkirim Otomatis*`;
+
+            let successCount = 0;
+            for (let i = 0; i < cleanNumbers.length; i++) {
+                const fd = new FormData();
+                fd.append("target", cleanNumbers[i]);
+                fd.append("message", pesan);
+                fd.append("countryCode", "62");
+                try {
+                    const res = await fetch("https://api.fonnte.com/send", {
+                        method: "POST",
+                        headers: { "Authorization": token.trim() },
+                        body: fd
+                    });
+                    const result = await res.json();
+                    if (result.status) successCount++;
+                } catch { }
+                if (i < cleanNumbers.length - 1) await new Promise(r => setTimeout(r, 1500));
+            }
+            showToast(successCount === cleanNumbers.length ? `✓ Terkirim ke SEMUA (${successCount}) nomor!` : `⚠️ Terkirim ke ${successCount} dari ${cleanNumbers.length} nomor.`);
+        }
+
+        function saveAndRender() {
+            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+            renderUI();
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById("toastBox");
+            if (!box) return;
+            const el = document.createElement("div");
+            el.className = "toast-item"; el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function openWindowModal(name) {
+            closeAllWindows();
+            const map = { mainSettings: 'modalMainSettings', lamps: 'modalLamps', arduino: 'modalArduino', notif: 'modalNotif' };
+            if (map[name]) {
+                document.getElementById(map[name]).classList.remove('hidden');
+                if (name === 'lamps') renderLampWindow();
+            }
+        }
+
+        function closeWindowModal(name) {
+            const map = { mainSettings: 'modalMainSettings', lamps: 'modalLamps', arduino: 'modalArduino', notif: 'modalNotif' };
+            if (map[name]) document.getElementById(map[name]).classList.add('hidden');
+        }
+
+        function closeAllWindows() {
+            ['modalMainSettings', 'modalLamps', 'modalArduino', 'modalNotif']
+                .forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+        }
+
+        function renderLampWindow() {
+            const lamps = (appData.devices || []).filter(d => (d.Category || d.category || "").toLowerCase() === "lampu");
+            document.getElementById("winTotalLampCount").textContent = lamps.length;
+            document.getElementById("winActiveLampCount").textContent = lamps.filter(l => (l.IsActive !== undefined ? l.IsActive : l.active)).length;
+            document.getElementById("winTotalLampWatt").textContent = lamps.filter(l => (l.IsActive !== undefined ? l.IsActive : l.active)).reduce((a, b) => a + (b.Watt !== undefined ? b.Watt : (b.watt || 0)), 0);
+
+            document.getElementById("lampListContainer").innerHTML = lamps.map(l => {
+                const active = l.IsActive !== undefined ? l.IsActive : (l.active || false);
+                const id = l.Id !== undefined ? l.Id : l.id;
+                return `
+                                    <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                                        <div style="font-size:22px;">💡</div>
+                                        <div style="flex:2;">
+                                            <div style="font-weight:bold; font-size:14.5px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
+                                            <div style="font-size:11.5px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin}</div>
+                                        </div>
+                                        <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
+                                        <button class="toggle-pill ${active ? 'on' : ''}" style="width:84px; height:34px;" onclick="toggleLampItem(${id})">
+                                            <span class="knob" style="width:20px; height:20px;"></span><span>${active ? 'ON' : 'OFF'}</span>
+                                        </button>
+                                    </div>`;
+            }).join("");
+        }
+
+        function saveNotifConfig() {
+            appData.waTargetPhone = document.getElementById("inWinWaTarget").value.trim() || appData.waTargetPhone;
+            appData.waToken = document.getElementById("inWinWaToken").value.trim();
+            appData.isWaEnabled = document.getElementById("inWinWaCheck").checked;
+            appData.emailReceiver = document.getElementById("inWinEmailRecv").value.trim();
+            appData.emailSender = document.getElementById("inWinEmailSend").value.trim();
+            applyDynamicTitle();
+            saveAndRender();
+            closeWindowModal('notif');
+            showToast("✓ Pengaturan WhatsApp & Email tersimpan!");
+        }
+
+        function renderUI() {
+            const d = appData;
+            const totalWatt = d.currentTotalWatt || 0;
+            const pct = Math.min(100, Math.round((totalWatt / d.houseCapacityWatt) * 100));
+            const remain = Math.max(0, d.houseCapacityWatt - totalWatt);
+
+            document.getElementById("suhuVal").textContent = `${d.suhu}°C`;
+            document.getElementById("humVal").textContent = `${d.kelembapan}%`;
+            document.getElementById("activeWattTxt").textContent = `${totalWatt} W`;
+            document.getElementById("capWattTxt").textContent = `${d.houseCapacityWatt} W`;
+            document.getElementById("powerBarFill").style.width = `${pct}%`;
+            document.getElementById("powerPercentBadge").textContent = `${pct}% Terpakai`;
+            document.getElementById("powerRemainTxt").textContent = `Sisa Daya Aman: ${remain} W`;
+
+            // AC
+            document.getElementById("cardAc").classList.toggle("is-active", d.isAcOn);
+            document.getElementById("badgeAc").textContent = d.isAcOn ? `${d.acTemp}°C (Nyala)` : "Mati";
+            document.getElementById("badgeAc").className = `dev-badge ${d.isAcOn ? "on" : ""}`;
+            document.getElementById("iconAc").className = `dev-icon-wrap ${d.isAcOn ? "active" : ""}`;
+            document.getElementById("acCtrlBox").className = `ac-ctrl ${d.isAcOn ? "on" : ""}`;
+            document.getElementById("acPowerTxt").textContent = d.isAcOn ? `❄ ${d.acTemp}°C` : "OFF";
+
+            // KIPAS
+            document.getElementById("cardFan").classList.toggle("is-active", d.isFanOn);
+            document.getElementById("badgeFan").textContent = d.isFanOn ? "Aktif" : "Mati";
+            document.getElementById("badgeFan").className = `dev-badge ${d.isFanOn ? "on" : ""}`;
+            document.getElementById("iconFan").className = `dev-icon-wrap ${d.isFanOn ? "active fan-spinning" : ""}`;
+            document.getElementById("btnFan").className = `toggle-pill ${d.isFanOn ? "on" : ""}`;
+            document.getElementById("txtFan").textContent = d.isFanOn ? "ON" : "OFF";
+
+            // LAMPU
+            document.getElementById("cardLamp").classList.toggle("is-active", d.isLampOn);
+            document.getElementById("badgeLamp").textContent = d.isLampOn ? (d.lampBadgeText || "Nyala") : "Padam";
+            document.getElementById("badgeLamp").className = `dev-badge ${d.isLampOn ? "gold" : ""}`;
+            document.getElementById("iconLamp").className = `dev-icon-wrap ${d.isLampOn ? "lamp-active" : ""}`;
+            document.getElementById("btnLamp").className = `toggle-pill ${d.isLampOn ? "on" : ""}`;
+            document.getElementById("txtLamp").textContent = d.isLampOn ? "ON" : "OFF";
+
+            // POMPA
+            document.getElementById("cardPump").classList.toggle("is-active", d.isPumpOn);
+            document.getElementById("badgePump").textContent = d.isPumpOn ? "Aktif" : "Mati";
+            document.getElementById("badgePump").className = `dev-badge ${d.isPumpOn ? "on" : ""}`;
+            document.getElementById("iconPump").className = `dev-icon-wrap ${d.isPumpOn ? "active" : ""}`;
+            document.getElementById("btnPump").className = `toggle-pill ${d.isPumpOn ? "on" : ""}`;
+            document.getElementById("txtPump").textContent = d.isPumpOn ? "ON" : "OFF";
+
+            // KUNCI PINTU
+            document.getElementById("cardLock").classList.toggle("is-active", !d.isDoorLocked);
+            document.getElementById("badgeLock").textContent = d.isDoorLocked ? "Terkunci" : "Terbuka";
+            document.getElementById("badgeLock").className = `dev-badge ${d.isDoorLocked ? "safe" : "warn"}`;
+            document.getElementById("iconLock").className = `dev-icon-wrap ${d.isDoorLocked ? "lock-safe" : "lock-warn"}`;
+            document.getElementById("btnLock").className = `lock-pill ${d.isDoorLocked ? "safe" : "open"}`;
+            document.getElementById("txtLock").textContent = d.isDoorLocked ? "🔒 Terkunci" : "🔓 Terbuka";
+
+            // CCTV DINAMIS
+            const activeCam = (d.cameras || []).find(c => c.IsStreaming) || (d.cameras || [])[0];
+            const isCamLive = (d.cameras || []).some(c => c.IsStreaming);
+
+            if (activeCam) {
+                document.getElementById("mainCamName").textContent = activeCam.Name || "Depan Rumah";
+            }
+            document.getElementById("mainCamDot").style.background = isCamLive ? "#00FF66" : "#FF3B30";
+            document.getElementById("mainCamDot").style.boxShadow = isCamLive ? "0 0 8px #00FF66" : "none";
+
+            if (!isCamLive) {
+                document.getElementById("mainCctvStreamImg").classList.add("hidden");
+                document.getElementById("mainCctvOffOverlay").classList.remove("hidden");
+            }
+
+            const badgeCctv = document.getElementById("badgeCctv");
+            if (badgeCctv) {
+                badgeCctv.textContent = d.cctvStatusText || (isCamLive ? "Live (1)" : "Offline");
+                badgeCctv.className = `dev-badge ${isCamLive ? "safe" : ""}`;
+            }
+
+            // STATUS RUMAH
+            const rows = [
+                ["💡 Lampu Utama", d.isLampOn ? (d.lampBadgeText || "Nyala") : "Padam", d.isLampOn ? "#00FF66" : "#8EB1DC"],
+                ["📹 CCTV", d.cctvStatusText || (isCamLive ? "Live (1)" : "Offline"), isCamLive ? "#00FF66" : "#8EB1DC"],
+                ["🔐 Door Lock", d.isDoorLocked ? "Terkunci" : "Terbuka", d.isDoorLocked ? "#00FF66" : "#FF5252"],
+                ["💧 Pompa Air", d.isPumpOn ? "Aktif" : "Mati", d.isPumpOn ? "#00FF66" : "#8EB1DC"],
+                ["❄️ AC Ruangan", d.isAcOn ? `${d.acTemp}°C` : "Mati", d.isAcOn ? "#00FF66" : "#8EB1DC"],
+                ["🌀 Kipas Angin", d.isFanOn ? "Aktif" : "Mati", d.isFanOn ? "#00FF66" : "#8EB1DC"],
+                ["📶 Cloud Server", "Online", "#00FF66"]
+            ];
+            document.getElementById("statusSummaryList").innerHTML = rows.map(([k, v, c]) =>
+                `<div class="status-row"><span>${k}</span><strong style="color:${c};">${v}</strong></div>`
+            ).join("");
+
+            // AGENDA
+            const catIcon = c => c === "Sekolah" ? "🎓" : c === "Keamanan" ? "🛡️" : c === "Edukasi" ? "📚" : "👨‍👩‍👧";
+            document.getElementById("agendaScrollList").innerHTML = d.schedules.filter(s => (s.IsActive !== undefined ? s.IsActive : s.active)).map(s => {
+                const time = s.Time || s.time || "07:00";
+                const title = s.Title || s.title || "Agenda";
+                const category = s.Category || s.category || "Umum";
+                return `
+                                    <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
+                                        <div style="font-size:19px;">${catIcon(category)}</div>
+                                        <div class="agenda-time">${time} WIB</div>
+                                        <div class="agenda-title">${title}</div>
+                                        <div class="agenda-cat">${category}</div>
+                                    </div>`;
+            }).join("");
+        }
+
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById("digitalClock").textContent = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false });
+            document.getElementById("dayName").textContent = now.toLocaleDateString("id-ID", { weekday: "long" }) + ",";
+            document.getElementById("fullDate").textContent = now.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+        }, 1000);
+
+        window.addEventListener("DOMContentLoaded", () => {
+            applyDynamicTitle();
+            if (appData.houseTitle) {
+                document.getElementById("inputHouseTitle").value = appData.houseTitle;
+                document.getElementById("setupTitlePreview").textContent = appData.houseTitle;
+            }
+            if (appData.waTargetPhone) {
+                document.getElementById("inputWaPhone").value = appData.waTargetPhone;
+            }
+        });
+
+        window.setDynamicBranding = function (title, tagline) {
+            if (!title) return;
+            tagline = tagline || "Rumahku Surgaku";
+
+            appData.houseTitle = title;
+            appData.houseTagline = tagline;
+
+            const titleElem = document.getElementById("dashBrandTitle");
+            if (titleElem) titleElem.textContent = title;
+
+            const subElem = document.getElementById("dashBrandSub");
+            if (subElem) subElem.innerHTML = `${tagline} <span style="color:#FFDE43;">♡</span>`;
+
+            const setupPreview = document.getElementById("setupTitlePreview");
+            if (setupPreview) setupPreview.textContent = title;
+
+            const setupSub = document.getElementById("setupSubPreview");
+            if (setupSub) setupSub.innerHTML = `${tagline} <span style="color:#FFDE43;">♡</span>`;
+
+            const inputHouse = document.getElementById("inputHouseTitle");
+            if (inputHouse && document.activeElement !== inputHouse) {
+                inputHouse.value = title;
+            }
+
+            const marqueeTitle = document.getElementById("marqueeTitle");
+            if (marqueeTitle) marqueeTitle.textContent = `${title} — ${tagline} ♡`;
+
+            const pageTitle = document.getElementById("pageTitle");
+            if (pageTitle) pageTitle.textContent = `${title} - Smart Home`;
+
+            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+        };
+
+        async function loadServerBranding() {
+            try {
+                const res = await fetch('/api/branding');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.houseTitle) {
+                        window.setDynamicBranding(data.houseTitle, data.houseTagline);
+                    }
+                }
+            } catch (err) {
+                console.log("Branding default aktif.");
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            applyDynamicTitle();
+            if (appData.houseTitle) {
+                document.getElementById("inputHouseTitle").value = appData.houseTitle;
+                document.getElementById("setupTitlePreview").textContent = appData.houseTitle;
+            }
+            if (appData.waTargetPhone) {
+                document.getElementById("inputWaPhone").value = appData.waTargetPhone;
+            }
+
+            // Sinkronisasi Judul & Tagline langsung dari SMART_HOME.Server setiap 3 detik
+            // Sinkronisasi Judul & Tagline dari SMART_HOME.Server
+            loadServerBranding();
+            setInterval(loadServerBranding, 3000);
+
+            // SINKRONISASI OTOMATIS STATUS PERANGKAT DARI SERVER LOKAL TIAP 2 DETIK
+            async function syncLocalServerStatus() {
+                try {
+                    const res = await fetch('/api/status');
+                    if (res.ok) {
+                        const data = await res.json();
+                        appData.isLampOn = data.isLampOn;
+                        appData.isPumpOn = data.isPumpOn;
+                        appData.isFanOn = data.isFanOn;
+                        appData.isAcOn = data.isAcOn;
+                        appData.acTemp = data.acTemp;
+                        appData.isDoorLocked = data.isDoorLocked;
+                        appData.suhu = data.suhu;
+                        appData.kelembapan = data.kelembapan;
+                        appData.currentTotalWatt = data.currentTotalWatt;
+                        appData.houseCapacityWatt = data.houseCapacityWatt;
+
+                        if (data.cameras && data.cameras.length > 0) {
+                            appData.cameras = data.cameras;
+                        }
+                        if (data.schedules && data.schedules.length > 0) {
+                            appData.schedules = data.schedules;
+                        }
+
+                        renderUI();
+                    }
+                } catch (e) {
+                    // Berjalan via MQTT jika offline dari HTTP lokal
+                }
+            }
+
+            syncLocalServerStatus();
+            setInterval(syncLocalServerStatus, 2000);
+        });
+    </script>
+</body>
+</html>

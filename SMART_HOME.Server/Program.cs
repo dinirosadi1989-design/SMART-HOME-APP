@@ -1,0 +1,560 @@
+﻿using System.Collections.Concurrent;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using MQTTnet;
+using MQTTnet.Protocol;
+using SMART_HOME.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(5000));
+
+// Izinkan akses dari Aplikasi HP / Desktop / Web
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+    p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+
+var app = builder.Build();
+app.UseCors();
+
+// ==================== KONFIGURASI PUSAT ====================
+string stateFilePath = Path.Combine(AppContext.BaseDirectory, "smarthome_server_state.json");
+string desktopApiKey = "RAHASIA_DESKTOP_DINI_2026";
+string mqttHost = "broker.emqx.io";
+int mqttPort = 1883;
+string topicPrefix = "dinishome/dini_rahasia_99";
+
+ServerState houseState = LoadState(stateFilePath);
+object stateLock = new();
+
+var otpStore = new ConcurrentDictionary<string, OtpRecord>();
+var attempts = new ConcurrentDictionary<string, AttemptRecord>();
+var sessions = new ConcurrentDictionary<string, SessionRecord>();
+const string SessionCookie = "SH_SECURE_SESSION";
+
+// ==================== KONEKSI MQTT BROKER ====================
+var mqttFactory = new MqttClientFactory();
+var mqttClient = mqttFactory.CreateMqttClient();
+
+async Task PublishMqttStateAsync(string subTopic, string value)
+{
+    if (!mqttClient.IsConnected) return;
+    try
+    {
+        var msg = new MqttApplicationMessageBuilder()
+            .WithTopic($"{topicPrefix}/state/{subTopic}")
+            .WithPayload(value)
+            .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
+            .WithRetainFlag(true)
+            .Build();
+        await mqttClient.PublishAsync(msg);
+    }
+    catch { }
+}
+
+async Task PublishMqttCommandAsync(string subTopic, string value)
+{
+    if (!mqttClient.IsConnected) return;
+    try
+    {
+        var msg = new MqttApplicationMessageBuilder()
+            .WithTopic($"{topicPrefix}/cmd/{subTopic}")
+            .WithPayload(value)
+            .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
+            .Build();
+        await mqttClient.PublishAsync(msg);
+    }
+    catch { }
+}
+
+// Terima update status/sensor dari ESP32 atau Desktop WPF lewat MQTT
+mqttClient.ApplicationMessageReceivedAsync += args =>
+{
+    try
+    {
+        if (args?.ApplicationMessage == null) return Task.CompletedTask;
+
+        string topic = args.ApplicationMessage.Topic ?? string.Empty;
+        string val = args.ApplicationMessage.ConvertPayloadToString()?.Trim() ?? string.Empty;
+
+        if (string.IsNullOrEmpty(topic)) return Task.CompletedTask;
+
+        lock (stateLock)
+        {
+            bool stateChanged = false;
+
+            if (topic == $"{topicPrefix}/state/suhu" && double.TryParse(val, out double s)) { houseState.Suhu = s; stateChanged = true; }
+            else if (topic == $"{topicPrefix}/state/kelembapan" && int.TryParse(val, out int h)) { houseState.Kelembapan = h; stateChanged = true; }
+            else if (topic == $"{topicPrefix}/state/lamp") { houseState.IsLampOn = val == "ON"; stateChanged = true; }
+            else if (topic == $"{topicPrefix}/state/pump") { houseState.IsPumpOn = val == "ON"; stateChanged = true; }
+            else if (topic == $"{topicPrefix}/state/fan") { houseState.IsFanOn = val == "ON"; stateChanged = true; }
+            else if (topic == $"{topicPrefix}/state/ac") { houseState.IsAcOn = val == "ON"; stateChanged = true; }
+            else if (topic == $"{topicPrefix}/state/ac_temp" && int.TryParse(val, out int t)) { houseState.AcTemp = Math.Clamp(t, 16, 30); stateChanged = true; }
+            else if (topic == $"{topicPrefix}/state/lock") { houseState.IsDoorLocked = val == "LOCK"; stateChanged = true; }
+            else if (topic == $"{topicPrefix}/state/pln_watt" && int.TryParse(val, out int pln)) { houseState.HouseCapacityWatt = pln; stateChanged = true; }
+            else if (topic == $"{topicPrefix}/state/total_watt" && int.TryParse(val, out int tw)) { houseState.CurrentTotalWatt = tw; stateChanged = true; }
+            else if (topic == $"{topicPrefix}/state/schedules_json")
+            {
+                try
+                {
+                    var list = JsonSerializer.Deserialize<List<ScheduleDto>>(val);
+                    if (list != null) { houseState.Schedules = list; stateChanged = true; }
+                }
+                catch { }
+            }
+
+            if (stateChanged)
+            {
+                if (topic != $"{topicPrefix}/state/total_watt")
+                    RecalculateWatt(houseState);
+
+                SaveState(stateFilePath, houseState);
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[MQTT RX ERROR] {ex.Message}");
+    }
+
+    return Task.CompletedTask;
+};
+
+_ = Task.Run(async () =>
+{
+    while (true)
+    {
+        try
+        {
+            if (!mqttClient.IsConnected)
+            {
+                var opts = new MqttClientOptionsBuilder()
+                    .WithTcpServer(mqttHost, mqttPort)
+                    .WithClientId($"dinishome_server_{Guid.NewGuid():N}"[..24])
+                    .WithCleanStart(true)
+                    .Build();
+                await mqttClient.ConnectAsync(opts);
+                await mqttClient.SubscribeAsync(new MqttClientSubscribeOptionsBuilder()
+                    .WithTopicFilter(f => f.WithTopic($"{topicPrefix}/state/#"))
+                    .Build());
+            }
+        }
+        catch { }
+        await Task.Delay(5000);
+    }
+});
+
+// ==================== STATIC WEB (wwwroot/index.html) ====================
+app.Use(async (ctx, next) =>
+{
+    ctx.Response.Headers.XContentTypeOptions = "nosniff";
+    ctx.Response.Headers.XFrameOptions = "SAMEORIGIN";
+    await next();
+});
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.MapGet("/", async () =>
+{
+    string p1 = Path.Combine(app.Environment.WebRootPath ?? "", "index.html");
+    string p2 = Path.Combine(AppContext.BaseDirectory, "wwwroot", "index.html");
+    string? filePath = File.Exists(p1) ? p1 : (File.Exists(p2) ? p2 : null);
+
+    if (filePath == null || new FileInfo(filePath).Length == 0)
+        return Results.Content("<h2 style='font-family:sans-serif;color:red;'>Folder wwwroot/index.html belum dicopy ke SMART_HOME.Server!</h2>", "text/html; charset=utf-8");
+
+    return Results.Content(await File.ReadAllTextAsync(filePath), "text/html; charset=utf-8");
+});
+
+// ==================== BRANDING JUDUL & TAGLINE DINAMIS ====================
+app.MapGet("/api/branding", () =>
+{
+    lock (stateLock)
+    {
+        return Results.Ok(new
+        {
+            houseTitle = houseState.HouseTitle,
+            houseTagline = houseState.HouseTagline
+        });
+    }
+});
+
+app.MapPost("/api/branding", async (HttpContext ctx, BrandingReq req) =>
+{
+    bool isLocal = ctx.Connection.RemoteIpAddress != null &&
+                   IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress);
+    if (!isLocal && !IsAuthorized(ctx, out _))
+        return Results.Unauthorized();
+
+    lock (stateLock)
+    {
+        if (!string.IsNullOrWhiteSpace(req.HouseTitle))
+            houseState.HouseTitle = req.HouseTitle.Trim();
+        if (!string.IsNullOrWhiteSpace(req.HouseTagline))
+            houseState.HouseTagline = req.HouseTagline.Trim();
+
+        SaveState(stateFilePath, houseState);
+    }
+
+    await PublishMqttStateAsync("branding_json", JsonSerializer.Serialize(new
+    {
+        houseTitle = houseState.HouseTitle,
+        houseTagline = houseState.HouseTagline
+    }));
+
+    return Results.Ok(new
+    {
+        ok = true,
+        houseTitle = houseState.HouseTitle,
+        houseTagline = houseState.HouseTagline
+    });
+});
+
+// ==================== AUTH WHATSAPP OTP (WEB & APLIKASI HP) ====================
+app.MapPost("/api/auth/send-otp", async (HttpContext ctx, WaPhoneReq req) =>
+{
+    string ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    if (IsLocked(ip, out int waitSec))
+        return Results.Json(new { ok = false, message = $"Terkunci {waitSec} detik." }, statusCode: 429);
+
+    string phone = NormalizePhone(req.Phone);
+    if (!IsPhoneAllowed(phone, houseState))
+    {
+        RegisterFail(ip);
+        return Results.Json(new { ok = false, message = "Nomor WhatsApp tidak terdaftar di Whitelist." }, statusCode: 403);
+    }
+
+    if (string.IsNullOrWhiteSpace(houseState.WaToken) || houseState.WaToken == "ISI_TOKEN_FONNTE_ANDA")
+        return Results.Json(new { ok = false, message = "WaToken belum diisi di Program.cs / smarthome_server_state.json." }, statusCode: 400);
+
+    string otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+    otpStore[phone] = new OtpRecord(Sha256($"{otp}:{phone}"), DateTime.UtcNow.AddMinutes(2));
+
+    string msg = $"🔐 *KODE OTP {houseState.HouseTitle.ToUpper()}*\nKode login Anda: *{otp}*\nBerlaku 2 menit.";
+    bool sent = await WhatsAppService.SendMessageAsync(houseState.WaToken, phone, msg);
+
+    return sent
+        ? Results.Ok(new { ok = true })
+        : Results.Json(new { ok = false, message = "Gagal kirim OTP ke WA. Cek WaToken Fonnte." }, statusCode: 500);
+});
+
+app.MapPost("/api/auth/verify-otp", (HttpContext ctx, WaVerifyReq req) =>
+{
+    string ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    if (IsLocked(ip, out int waitSec))
+        return Results.Json(new { verified = false, message = $"Terkunci {waitSec} detik." }, statusCode: 429);
+
+    string phone = NormalizePhone(req.Phone);
+    if (!otpStore.TryGetValue(phone, out var rec) || DateTime.UtcNow > rec.ExpiresAt)
+    {
+        RegisterFail(ip);
+        return Results.Json(new { verified = false, message = "OTP kedaluwarsa atau belum diminta." }, statusCode: 401);
+    }
+
+    if (Sha256($"{req.Otp?.Trim()}:{phone}") != rec.Hash)
+    {
+        RegisterFail(ip);
+        return Results.Json(new { verified = false, message = "Kode OTP salah!" }, statusCode: 401);
+    }
+
+    otpStore.TryRemove(phone, out _);
+    attempts.TryRemove(ip, out _);
+
+    string token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+    sessions[token] = new SessionRecord($"WA: +{phone}", DateTime.UtcNow.AddDays(7));
+
+    ctx.Response.Cookies.Append(SessionCookie, token, new CookieOptions
+    {
+        HttpOnly = true,
+        SameSite = SameSiteMode.Lax,
+        Secure = ctx.Request.IsHttps,
+        Expires = DateTimeOffset.UtcNow.AddMinutes(30)
+    });
+
+    return Results.Ok(new { verified = true, token });
+});
+
+app.MapPost("/api/auth/logout", (HttpContext ctx) =>
+{
+    if (ctx.Request.Cookies.TryGetValue(SessionCookie, out var tok)) sessions.TryRemove(tok, out _);
+    ctx.Response.Cookies.Delete(SessionCookie);
+    return Results.Ok(new { ok = true });
+});
+
+// ==================== ENDPOINT UNTUK WEB, DESKTOP & APLIKASI HP ====================
+app.MapGet("/api/status", (HttpContext ctx) =>
+{
+    if (!IsAuthorized(ctx, out string user)) return Results.Unauthorized();
+    lock (stateLock)
+    {
+        return Results.Ok(new
+        {
+            user,
+            houseTitle = houseState.HouseTitle,
+            houseTagline = houseState.HouseTagline,
+            suhu = houseState.Suhu,
+            kelembapan = houseState.Kelembapan,
+            isLampOn = houseState.IsLampOn,
+            isPumpOn = houseState.IsPumpOn,
+            isAcOn = houseState.IsAcOn,
+            acTemp = houseState.AcTemp,
+            isFanOn = houseState.IsFanOn,
+            isDoorLocked = houseState.IsDoorLocked,
+            currentTotalWatt = houseState.CurrentTotalWatt,
+            houseCapacityWatt = houseState.HouseCapacityWatt,
+            isOverloaded = houseState.IsOverloaded,
+            cameras = houseState.Cameras,
+            schedules = houseState.Schedules
+        });
+    }
+});
+
+app.MapPost("/api/devices/toggle", async (HttpContext ctx, DeviceActionReq req) =>
+{
+    if (!IsAuthorized(ctx, out _)) return Results.Unauthorized();
+
+    string? cmdTopic = null, cmdVal = null;
+    lock (stateLock)
+    {
+        switch (req.Device?.ToLowerInvariant())
+        {
+            case "lamp":
+                houseState.IsLampOn = !houseState.IsLampOn;
+                cmdTopic = "lamp"; cmdVal = houseState.IsLampOn ? "ON" : "OFF"; break;
+            case "pump":
+                houseState.IsPumpOn = !houseState.IsPumpOn;
+                cmdTopic = "pump"; cmdVal = houseState.IsPumpOn ? "ON" : "OFF"; break;
+            case "fan":
+                houseState.IsFanOn = !houseState.IsFanOn;
+                cmdTopic = "fan"; cmdVal = houseState.IsFanOn ? "ON" : "OFF"; break;
+            case "ac":
+                houseState.IsAcOn = !houseState.IsAcOn;
+                cmdTopic = "ac"; cmdVal = houseState.IsAcOn ? "ON" : "OFF"; break;
+            case "ac_up":
+                houseState.AcTemp = Math.Min(30, houseState.AcTemp + 1);
+                cmdTopic = "ac_temp"; cmdVal = houseState.AcTemp.ToString(); break;
+            case "ac_down":
+                houseState.AcTemp = Math.Max(16, houseState.AcTemp - 1);
+                cmdTopic = "ac_temp"; cmdVal = houseState.AcTemp.ToString(); break;
+            case "lock":
+                houseState.IsDoorLocked = !houseState.IsDoorLocked;
+                cmdTopic = "lock"; cmdVal = houseState.IsDoorLocked ? "LOCK" : "UNLOCK"; break;
+        }
+        RecalculateWatt(houseState);
+        SaveState(stateFilePath, houseState);
+    }
+
+    if (cmdTopic != null && cmdVal != null)
+    {
+        await PublishMqttCommandAsync(cmdTopic, cmdVal);
+        await PublishMqttStateAsync(cmdTopic, cmdVal);
+    }
+    return Results.Ok(new { ok = true });
+});
+
+app.MapPost("/api/agenda/add", (HttpContext ctx, AgendaAddReq req) =>
+{
+    if (!IsAuthorized(ctx, out _)) return Results.Unauthorized();
+    if (string.IsNullOrWhiteSpace(req.Title)) return Results.BadRequest(new { ok = false, message = "Judul wajib diisi." });
+
+    lock (stateLock)
+    {
+        houseState.Schedules.Add(new ScheduleDto
+        {
+            Time = req.Time?.Trim() ?? "07:00",
+            Title = req.Title.Trim(),
+            Category = req.Category?.Trim() ?? "Keluarga",
+            IsActive = true
+        });
+        SaveState(stateFilePath, houseState);
+    }
+    return Results.Ok(new { ok = true });
+});
+
+app.MapPost("/api/agenda/delete", (HttpContext ctx, AgendaDeleteReq req) =>
+{
+    if (!IsAuthorized(ctx, out _)) return Results.Unauthorized();
+    lock (stateLock)
+    {
+        houseState.Schedules.RemoveAll(s => s.Time == req.Time && s.Title == req.Title);
+        SaveState(stateFilePath, houseState);
+    }
+    return Results.Ok(new { ok = true });
+});
+
+app.MapPost("/api/agenda/trigger", async (HttpContext ctx, AgendaDeleteReq req) =>
+{
+    if (!IsAuthorized(ctx, out _)) return Results.Unauthorized();
+    string msg;
+    lock (stateLock)
+    {
+        msg = $"🔔 *PENGINGAT AGENDA {houseState.HouseTitle.ToUpper()}*\n🕒 Jam: *{req.Time} WIB*\n📅 Kegiatan: *{req.Title}*\n⚡ Daya Aktif: {houseState.CurrentTotalWatt} W / {houseState.HouseCapacityWatt} W";
+    }
+    bool sent = await WhatsAppService.SendMessageAsync(houseState.WaToken, houseState.WaTargetPhone, msg);
+    return sent ? Results.Ok(new { ok = true }) : Results.Json(new { ok = false, message = "Gagal kirim WA." }, statusCode: 500);
+});
+
+app.MapPost("/api/report/wa", async (HttpContext ctx) =>
+{
+    if (!IsAuthorized(ctx, out _)) return Results.Unauthorized();
+    string msg;
+    lock (stateLock)
+    {
+        msg = $"🔔 *LAPORAN {houseState.HouseTitle.ToUpper()}*\n🌡 Suhu: {houseState.Suhu}°C | Kelembapan: {houseState.Kelembapan}%\n" +
+              $"💡 Lampu: {(houseState.IsLampOn ? "ON" : "OFF")} | ❄ AC: {(houseState.IsAcOn ? $"{houseState.AcTemp}°C" : "OFF")}\n" +
+              $"🚰 Pompa: {(houseState.IsPumpOn ? "ON" : "OFF")} | 🔒 Pintu: {(houseState.IsDoorLocked ? "Terkunci" : "Terbuka")}\n" +
+              $"⚡ Beban: {houseState.CurrentTotalWatt} W / {houseState.HouseCapacityWatt} W";
+    }
+    bool sent = await WhatsAppService.SendMessageAsync(houseState.WaToken, houseState.WaTargetPhone, msg);
+    return sent ? Results.Ok(new { ok = true }) : Results.Json(new { ok = false, message = "Gagal kirim WA." }, statusCode: 500);
+});
+
+app.MapPost("/api/cctv/toggle", (HttpContext ctx, CctvToggleReq req) =>
+{
+    if (!IsAuthorized(ctx, out _)) return Results.Unauthorized();
+    lock (stateLock)
+    {
+        var cam = houseState.Cameras.FirstOrDefault(c => c.Id == req.Id);
+        if (cam != null)
+        {
+            cam.IsStreaming = !cam.IsStreaming;
+            SaveState(stateFilePath, houseState);
+        }
+    }
+    return Results.Ok(new { ok = true });
+});
+
+app.Run();
+
+// ==================== HELPER ====================
+bool IsAuthorized(HttpContext ctx, out string user)
+{
+    user = "";
+    if (ctx.Request.Headers.TryGetValue("X-Desktop-Key", out var dk) && dk == desktopApiKey)
+    {
+        user = "Desktop WPF";
+        return true;
+    }
+
+    string? token = null;
+    if (ctx.Request.Headers.Authorization.ToString().StartsWith("Bearer "))
+        token = ctx.Request.Headers.Authorization.ToString()["Bearer ".Length..].Trim();
+    else if (ctx.Request.Cookies.TryGetValue(SessionCookie, out var ck))
+        token = ck;
+
+    if (token != null && sessions.TryGetValue(token, out var s) && DateTime.UtcNow <= s.ExpiresAt)
+    {
+        user = s.Identity;
+        return true;
+    }
+    return false;
+}
+
+bool IsLocked(string ip, out int waitSec)
+{
+    waitSec = 0;
+    if (attempts.TryGetValue(ip, out var rec) && rec.LockUntil > DateTime.UtcNow)
+    {
+        waitSec = (int)Math.Ceiling((rec.LockUntil - DateTime.UtcNow).TotalSeconds);
+        return true;
+    }
+    return false;
+}
+
+void RegisterFail(string ip)
+{
+    var rec = attempts.GetOrAdd(ip, _ => new AttemptRecord(0, DateTime.MinValue));
+    int count = rec.FailCount + 1;
+    attempts[ip] = count >= 3 ? new AttemptRecord(0, DateTime.UtcNow.AddSeconds(60)) : new AttemptRecord(count, DateTime.MinValue);
+}
+
+static bool IsPhoneAllowed(string phone, ServerState st) =>
+    !string.IsNullOrEmpty(phone) &&
+    st.AllowedPhones.Concat((st.WaTargetPhone ?? "").Split([',', ';'], StringSplitOptions.RemoveEmptyEntries))
+      .Select(NormalizePhone).Contains(phone);
+
+static string NormalizePhone(string? raw)
+{
+    string d = new((raw ?? "").Where(char.IsDigit).ToArray());
+    return d.StartsWith('0') ? "62" + d[1..] : d;
+}
+
+static string Sha256(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+
+static void RecalculateWatt(ServerState s)
+{
+    s.CurrentTotalWatt = (s.IsLampOn ? 45 : 0) + (s.IsPumpOn ? 250 : 0) + (s.IsFanOn ? 55 : 0) + (s.IsAcOn ? 750 : 0);
+    s.IsOverloaded = s.CurrentTotalWatt > s.HouseCapacityWatt;
+}
+
+static ServerState LoadState(string path)
+{
+    if (File.Exists(path))
+    {
+        try { return JsonSerializer.Deserialize<ServerState>(File.ReadAllText(path)) ?? new ServerState(); }
+        catch { }
+    }
+    var def = new ServerState();
+    SaveState(path, def);
+    return def;
+}
+
+static void SaveState(string path, ServerState s)
+{
+    try
+    {
+        File.WriteAllText(path, JsonSerializer.Serialize(s, new JsonSerializerOptions { WriteIndented = true }));
+    }
+    catch { }
+}
+
+class ServerState
+{
+    public string HouseTitle { get; set; } = "Dini's Home";
+    public string HouseTagline { get; set; } = "Rumahku Surgaku";
+
+    public string WaToken { get; set; } = "wtBZywgFq6zV2C5JbNCc";
+    public string WaTargetPhone { get; set; } = "083816514500, 087726211813";
+    public List<string> AllowedPhones { get; set; } = ["6283816514500", "6287726211813"];
+
+    public double Suhu { get; set; } = 27;
+    public int Kelembapan { get; set; } = 68;
+    public bool IsLampOn { get; set; }
+    public bool IsPumpOn { get; set; }
+    public bool IsAcOn { get; set; }
+    public int AcTemp { get; set; } = 24;
+    public bool IsFanOn { get; set; }
+    public bool IsDoorLocked { get; set; } = true;
+    public int HouseCapacityWatt { get; set; } = 900;
+    public int CurrentTotalWatt { get; set; }
+    public bool IsOverloaded { get; set; }
+    public List<CameraDto> Cameras { get; set; } = [new() { Id = 1, Name = "Depan Rumah", SourceType = "IP Camera", IsStreaming = false }];
+    public List<ScheduleDto> Schedules { get; set; } = [new() { Time = "18:52", Title = "TEST", Category = "Sekolah", IsActive = true }];
+}
+
+class CameraDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public string SourceType { get; set; } = "";
+    public bool IsStreaming { get; set; }
+}
+
+class ScheduleDto
+{
+    public string Time { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Category { get; set; } = "";
+    public bool IsActive { get; set; }
+}
+
+record BrandingReq(string HouseTitle, string HouseTagline);
+record OtpRecord(string Hash, DateTime ExpiresAt);
+record AttemptRecord(int FailCount, DateTime LockUntil);
+record SessionRecord(string Identity, DateTime ExpiresAt);
+record WaPhoneReq(string Phone);
+record WaVerifyReq(string Phone, string Otp);
+record DeviceActionReq(string Device);
+record AgendaAddReq(string Time, string Title, string Category);
+record AgendaDeleteReq(string Time, string Title);
+record CctvToggleReq(int Id);

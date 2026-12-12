@@ -1,0 +1,80 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<!-- sesuaikan versi .NET Anda (net6/net7/net8) -->
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<Platforms>AnyCPU;x64</Platforms>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Remove="Assets\ac.png" />
+		<None Remove="Assets\cctv.png" />
+		<None Remove="Assets\Kipas.png" />
+		<None Remove="Assets\Lampu.png" />
+		<None Remove="Assets\lock.png" />
+		<None Remove="Assets\pompa.png" />
+		<None Remove="wwwroot\index.html" />
+	</ItemGroup>
+
+	<!-- Mengaktifkan ASP.NET Core Web Server di dalam project WPF -->
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Package bawaan + Google.Apis.Auth untuk verifikasi login Google di server -->
+		<PackageReference Include="FlashCap" Version="1.14.0" />
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+		<PackageReference Include="System.IO.Ports" Version="8.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+		<PackageReference Include="Google.Apis.Auth" Version="1.79.0" />
+		<PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+	</ItemGroup>
+
+	<!-- Menyalin file Web (wwwroot/index.html) ke folder output saat Build/Run -->
+	<ItemGroup>
+		<Content Include="wwwroot\**">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
+	<ItemGroup>
+		<Resource Include="Assets\ac.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\cctv.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Kipas.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Lampu.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\lock.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\pompa.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Resource>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Content Update="wwwroot\index.html">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Include="C:\Users\Imas ms\Music\SMART HOME\.github\workflows\build-apk.yml" Link="build-apk.yml" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include=".github\workflows\" />
+	</ItemGroup>
+
+</Project>

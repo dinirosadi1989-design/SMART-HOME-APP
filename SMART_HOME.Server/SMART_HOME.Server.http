@@ -1,0 +1,6 @@
+@SMART_HOME.Server_HostAddress = http://localhost:5043
+
+GET {{SMART_HOME.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

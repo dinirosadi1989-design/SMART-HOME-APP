@@ -1,0 +1,252 @@
+﻿<UserControl x:Class="SMART_HOME.Views.Controls.FooterWidgetsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.52*"/>
+            <ColumnDefinition Width="1.0*"/>
+            <ColumnDefinition Width="0.75*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ========================================================================= -->
+        <!-- 1. AGENDA & JADWAL HARIAN (DINAMIS DARI DATA & BISA DIKLIK KIRIM WA)       -->
+        <!-- ========================================================================= -->
+        <!-- ========================================================================= -->
+        <!-- 1. AGENDA & JADWAL HARIAN (TAMPILAN 3D MULTI-WARNA & TEKS UTUH)           -->
+        <!-- ========================================================================= -->
+        <Border Grid.Column="0" CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="0,0,12,0">
+            <Grid>
+                <Border CornerRadius="24" Height="65" VerticalAlignment="Top" Background="{StaticResource GlassTopReflection}"/>
+                <Border CornerRadius="24" BorderThickness="1.5,1.5,0,0" BorderBrush="#80FFFFFF"/>
+                <Grid Margin="18,14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Header Agenda -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10" LastChildFill="False">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
+                            <Path Data="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z" 
+                                  Fill="#00E5FF" Stretch="Uniform" Width="20" Height="20" Margin="0,0,10,0"/>
+                            <TextBlock Text="Agenda &amp; Jadwal Harian Keluarga" Foreground="White" FontWeight="Bold" FontSize="17"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Border Background="#2000FF66" BorderBrush="#00FF66" BorderThickness="1" CornerRadius="10" Padding="10,3" Margin="0,0,8,0">
+                                <TextBlock Text="🔔 Klik Kartu untuk Notif WA" Foreground="#00FF66" FontWeight="Bold" FontSize="10"/>
+                            </Border>
+                            <Button Command="{Binding OpenAgendaSettingsCommand}" Width="28" Height="28" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Tambah / Atur Agenda">
+                                <Button.Template>
+                                    <ControlTemplate>
+                                        <Border CornerRadius="8" Background="#142B4E" BorderBrush="#00D2FF" BorderThickness="1.2">
+                                            <TextBlock Text="⚙" FontSize="14" Foreground="#00E5FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Daftar Kartu Agenda Multi-Warna 3D -->
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding DailySchedules}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.TriggerAgendaWaCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
+                                            CommandParameter="{Binding}" Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="5,2">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="cardBorder" CornerRadius="20" MinWidth="115" MaxWidth="130" Padding="12,10">
+                                                    <!-- Gradasi Warna Dinamis Sesuai Kategori Agenda -->
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <!-- Default Biru Sekolah/Elektrik -->
+                                                            <Setter Property="Background">
+                                                                <Setter.Value>
+                                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                                        <GradientStop Color="#00B0FF" Offset="0"/>
+                                                                        <GradientStop Color="#0044B8" Offset="1"/>
+                                                                    </LinearGradientBrush>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                            <Setter Property="Effect">
+                                                                <Setter.Value>
+                                                                    <DropShadowEffect Color="#0088FF" BlurRadius="14" ShadowDepth="0" Opacity="0.7"/>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                            <Style.Triggers>
+                                                                <!-- Ungu Royale untuk Ngaji / Belajar / Edukasi -->
+                                                                <DataTrigger Binding="{Binding CardTheme}" Value="Purple">
+                                                                    <Setter Property="Background">
+                                                                        <Setter.Value>
+                                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                                                <GradientStop Color="#9A2CE0" Offset="0"/>
+                                                                                <GradientStop Color="#47076B" Offset="1"/>
+                                                                            </LinearGradientBrush>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                    <Setter Property="Effect">
+                                                                        <Setter.Value>
+                                                                            <DropShadowEffect Color="#9900FF" BlurRadius="14" ShadowDepth="0" Opacity="0.7"/>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                </DataTrigger>
+                                                                <!-- Oranye Emas Hangat untuk Kerja / Kantor -->
+                                                                <DataTrigger Binding="{Binding CardTheme}" Value="Orange">
+                                                                    <Setter Property="Background">
+                                                                        <Setter.Value>
+                                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                                                <GradientStop Color="#FFA200" Offset="0"/>
+                                                                                <GradientStop Color="#CC4200" Offset="1"/>
+                                                                            </LinearGradientBrush>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                    <Setter Property="Effect">
+                                                                        <Setter.Value>
+                                                                            <DropShadowEffect Color="#FF6A00" BlurRadius="14" ShadowDepth="0" Opacity="0.7"/>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                </DataTrigger>
+                                                                <!-- Hijau Teal untuk Keamanan / Mode Malam -->
+                                                                <DataTrigger Binding="{Binding CardTheme}" Value="Teal">
+                                                                    <Setter Property="Background">
+                                                                        <Setter.Value>
+                                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                                                <GradientStop Color="#00B87A" Offset="0"/>
+                                                                                <GradientStop Color="#005248" Offset="1"/>
+                                                                            </LinearGradientBrush>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                    <Setter Property="Effect">
+                                                                        <Setter.Value>
+                                                                            <DropShadowEffect Color="#00CC88" BlurRadius="14" ShadowDepth="0" Opacity="0.7"/>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+
+                                                    <Grid>
+                                                        <!-- Pantulan Kaca 3D Sudut Atas -->
+                                                        <Border CornerRadius="18" BorderThickness="1.2,1.2,0,0" BorderBrush="#80FFFFFF" Margin="-10,-8"/>
+
+                                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                            <!-- Ikon Vektor Putih Bersih & Tajam -->
+                                                            <Path Data="{Binding IconPathData}" Fill="White" Stretch="Uniform" Width="28" Height="28" HorizontalAlignment="Center" Margin="0,0,0,6">
+                                                                <Path.Effect>
+                                                                    <DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.4"/>
+                                                                </Path.Effect>
+                                                            </Path>
+
+                                                            <!-- Pill Jam Agenda -->
+                                                            <Border Background="#40000000" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center" Margin="0,0,0,4">
+                                                                <TextBlock Text="{Binding Time, StringFormat='{}{0} WIB'}" Foreground="#FFE875" FontWeight="Black" FontSize="13"/>
+                                                            </Border>
+
+                                                            <!-- Judul Kegiatan Utuh (Wrap, Tidak Terpotong ...) -->
+                                                            <TextBlock Text="{Binding Title}" Foreground="White" FontWeight="Bold" FontSize="12.5" 
+                                                                       TextWrapping="Wrap" TextAlignment="Center" MaxWidth="150" LineHeight="15"/>
+
+                                                            <!-- Kategori Tag -->
+                                                            <TextBlock Text="{Binding Category}" Foreground="#D4EAFF" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,4,0,0" Opacity="0.9"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ========================================================================= -->
+        <!-- 2. INFORMASI DAYA RUMAH                                                   -->
+        <!-- ========================================================================= -->
+        <Border Grid.Column="1" CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="6,0,6,0">
+            <Grid>
+                <Border CornerRadius="24" Height="65" VerticalAlignment="Top" Background="{StaticResource GlassTopReflection}"/>
+                <Border CornerRadius="24" BorderThickness="1.5,1.5,0,0" BorderBrush="#80FFFFFF"/>
+                <Grid Margin="18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z" Fill="#00E5FF" Stretch="Uniform" Width="22" Height="22" Margin="0,0,8,0"/>
+                        <TextBlock Text="Informasi Rumah" Foreground="White" FontWeight="Bold" FontSize="18"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                        <DockPanel Margin="0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M7 2v11h3v9l7-12h-4l4-8z" Fill="#FFD000" Stretch="Uniform" Width="22" Height="22" Margin="0,0,12,0" Effect="{StaticResource BulbAura}"/>
+                                <TextBlock Text="Daya Listrik Aktif" Foreground="#8EB1DC" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding CurrentTotalWatt, StringFormat='{}{0} W'}" Foreground="#00FF66" FontWeight="Black" FontSize="22" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.75C6.2 7.5 4 10 4 14c1.66-2.5 4.5-4 8-4h5v-2z" Fill="#00FF66" Stretch="Uniform" Width="22" Height="22" Margin="0,0,12,0" Effect="{StaticResource GreenFlare}"/>
+                                <TextBlock Text="Batas Daya PLN" Foreground="#8EB1DC" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding HouseCapacityWatt, StringFormat='{}{0} W'}" Foreground="#38C8FF" FontWeight="Black" FontSize="20" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ========================================================================= -->
+        <!-- 3. KEAMANAN & TOMBOL LAPORAN WHATSAPP                                      -->
+        <!-- ========================================================================= -->
+        <Border Grid.Column="2" CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="12,0,0,0">
+            <Grid>
+                <Border CornerRadius="24" Height="65" VerticalAlignment="Top" Background="{StaticResource GlassTopReflection}"/>
+                <Border CornerRadius="24" BorderThickness="1.5,1.5,0,0" BorderBrush="#80FFFFFF"/>
+                <Grid Margin="18,12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Path Data="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" Fill="#00E5FF" Stretch="Uniform" Width="20" Height="20" Margin="0,0,8,0"/>
+                        <TextBlock Text="Keamanan &amp; WA" Foreground="White" FontWeight="Bold" FontSize="16"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,4">
+                        <Border Width="44" Height="44" CornerRadius="22" Background="#0C3B1E" BorderBrush="#00FF66" BorderThickness="2" Effect="{StaticResource GreenFlare}" HorizontalAlignment="Center" Margin="0,0,0,4">
+                            <Path Data="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" Fill="#00FF66" Stretch="Uniform" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Semua Terpantau" Foreground="#00FF66" FontWeight="Black" FontSize="14" HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Button Grid.Row="2" Command="{Binding SendStatusToWaCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Kirim rekap status rumah &amp; agenda ke nomor WA">
+                        <Button.Template>
+                            <ControlTemplate>
+                                <Border CornerRadius="14" Background="#008844" BorderBrush="#00FF66" BorderThickness="1.5" Padding="12,7">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Text="💬" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Kirim Status ke WA" Foreground="White" FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
