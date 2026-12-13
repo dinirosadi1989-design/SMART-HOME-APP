@@ -2360,19 +2360,22 @@
         };
 
         try {
-            const savedData = localStorage.getItem("dinis_home_app_data");
-            if (savedData) {
-                const parsed = JSON.parse(savedData);
-                // Jika masih tersimpan nama lama "Dini's Home", paksa migrasi ke "Smart Control Home"
-                if (parsed.houseTitle === "Dini's Home") parsed.houseTitle = "Smart Control Home";
-                appData = { ...appData, ...parsed };
-                if (!Array.isArray(appData.devices)) appData.devices = [];
-                if (!Array.isArray(appData.schedules)) appData.schedules = [];
-                if (!Array.isArray(appData.cameras)) appData.cameras = [];
+            try {
+                const savedData = localStorage.getItem("dinis_home_app_data");
+                if (savedData) {
+                    const parsed = JSON.parse(savedData);
+                    // Paksa ubah otomatis jika memori HP masih menyimpan nama lama "Dini's Home"
+                    if (!parsed.houseTitle || parsed.houseTitle === "Dini's Home") {
+                        parsed.houseTitle = "Smart Control Home";
+                    }
+                    appData = { ...appData, ...parsed };
+                    if (!Array.isArray(appData.devices)) appData.devices = [];
+                    if (!Array.isArray(appData.schedules)) appData.schedules = [];
+                    if (!Array.isArray(appData.cameras)) appData.cameras = [];
+                }
+            } catch (e) {
+                console.error("Gagal parse localStorage:", e);
             }
-        } catch (e) {
-            console.error("Gagal parse localStorage:", e);
-        }
 
         function switchLoginTab(mode) {
             const err = document.getElementById("loginErr");

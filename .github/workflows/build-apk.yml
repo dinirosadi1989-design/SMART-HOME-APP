@@ -45,8 +45,7 @@ jobs:
             }
           }
           dotnet restore SMART_HOME.Mobile/SMART_HOME.Mobile.csproj -p:TargetFrameworks=net9.0-android -p:CheckEolWorkloads=false -p:CheckEolTargetFramework=false
-          dotnet publish SMART_HOME.Mobile/SMART_HOME.Mobile.csproj -f net9.0-android -c Release -p:TargetFrameworks=net9.0-android -p:AndroidPackageFormat=apk @verProps -p:CheckEolWorkloads=false -p:CheckEolTargetFramework=false --no-restore
-      # 2. BUILD DESKTOP WINDOWS (TERMASUK APLIKASI UTAMA & SERVER WEB)
+          dotnet publish SMART_HOME.Mobile/SMART_HOME.Mobile.csproj -f net9.0-android -c Release -p:TargetFrameworks=net9.0-android -p:AndroidPackageFormat=apk @verProps -p:AndroidKeyStore=true -p:AndroidSigningKeyStore=debug.keystore -p:AndroidSigningStorePass=android -p:AndroidSigningKeyAlias=androiddebugkey -p:AndroidSigningKeyPass=android -p:CheckEolWorkloads=false -p:CheckEolTargetFramework=false --no-restore      # 2. BUILD DESKTOP WINDOWS (TERMASUK APLIKASI UTAMA & SERVER WEB)
       - name: Publish Desktop App (Windows)
         run: |
           $verProps = @()
