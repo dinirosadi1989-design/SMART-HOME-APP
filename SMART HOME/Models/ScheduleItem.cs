@@ -6,9 +6,9 @@ namespace SMART_HOME.Models
 {
     public class ScheduleItem : INotifyPropertyChanged
     {
-        private string _time = "07:00";
+        private string _time = string.Empty;
         private string _title = string.Empty;
-        private string _category = "Sekolah";
+        private string _category = string.Empty;
         private bool _isActive = true;
 
         public string Time

@@ -1,0 +1,586 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pengaturan Notifikasi WhatsApp & Email</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Poppins, Arial, sans-serif;
+            color: #ffffff;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+            body.standalone {
+                background: radial-gradient(ellipse at 50% 25%, #0B2454 0%, #051330 55%, #02081A 100%);
+            }
+
+        /* Outer Border NeonBorder3D + OuterNeonGlow persis XAML */
+        .wpf-window-border {
+            width: 100%;
+            max-width: 920px;
+            height: 100%;
+            max-height: 620px;
+            border-radius: 28px;
+            padding: 2.5px;
+            background: linear-gradient(135deg, #70EFFF 0%, #0088FF 45%, #0040B8 100%);
+            box-shadow: 0 0 30px rgba(0, 166, 255, 0.9);
+            display: flex;
+        }
+
+        /* Deep3DCardFill persis XAML */
+        .wpf-window-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 25.5px;
+            background: linear-gradient(180deg, #1D3866 0%, #0F2242 20%, #061224 60%, #020814 100%);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* ================= ROW 0: HEADER ================= */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-icon {
+            font-size: 26px;
+            margin-right: 12px;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: #FFFFFF;
+            line-height: 1.2;
+        }
+
+        .header-sub {
+            font-size: 12px;
+            color: #8EB1DC;
+            margin-top: 2px;
+        }
+
+        .btn-close-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            background: #162744;
+            border: 1.5px solid #00D2FF;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+            .btn-close-circle:hover {
+                background: #1F3C66;
+                transform: scale(1.05);
+            }
+
+        /* ================= GATEWAY BOXES ================= */
+        .gateway-box {
+            background: #0C1D38;
+            border-radius: 18px;
+            border: 1.5px solid #0088FF;
+            padding: 18px;
+            margin-bottom: 14px;
+            flex-shrink: 0;
+        }
+
+        .gw-title-wa {
+            color: #00FF66;
+            font-size: 15px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .gw-title-email {
+            color: #38C8FF;
+            font-size: 15px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .wa-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1.5fr;
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+
+        .email-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .field-label {
+            color: #8EB1DC;
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .wpf-textbox {
+            width: 100%;
+            background: #12243D;
+            border: 1px solid #0088FF;
+            padding: 6px 8px;
+            color: #FFFFFF;
+            font-size: 12px;
+            outline: none;
+            font-family: inherit;
+            resize: none;
+        }
+
+            .wpf-textbox:focus {
+                border-color: #70EFFF;
+                box-shadow: 0 0 8px rgba(0, 210, 255, 0.35);
+            }
+
+            .wpf-textbox.wa-phone {
+                color: #00FF66;
+                font-weight: bold;
+                font-size: 13px;
+                height: 40px;
+            }
+
+        .hint-text {
+            color: #5678A3;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        .token-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-eye {
+            position: absolute;
+            right: 8px;
+            background: transparent;
+            border: none;
+            color: #8EB1DC;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .wa-action-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+            margin-top: 4px;
+        }
+
+        .chk-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+
+            .chk-label input {
+                width: 16px;
+                height: 16px;
+                accent-color: #0088FF;
+                cursor: pointer;
+            }
+
+        .btn-test-wa {
+            background: #008844;
+            color: #FFFFFF;
+            font-weight: bold;
+            padding: 6px 14px;
+            border: none;
+            cursor: pointer;
+            font-size: 12.5px;
+            transition: 0.2s;
+        }
+
+            .btn-test-wa:hover {
+                background: #00A653;
+            }
+
+        /* ================= ROW 4: FOOTER ================= */
+        .footer-row {
+            margin-top: auto;
+            padding-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .sync-info {
+            font-size: 11.5px;
+            color: #8EB1DC;
+        }
+
+        .btn-footer-close {
+            background: #0C203F;
+            border: 1.5px solid #0088FF;
+            color: #FFFFFF;
+            font-weight: bold;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+            .btn-footer-close:hover {
+                background: #143260;
+                border-color: #70EFFF;
+            }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0D1E36;
+            border: 1.5px solid #00FF66;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: bold;
+            box-shadow: 0 0 16px rgba(0, 255, 102, 0.35);
+            display: none;
+            z-index: 99;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 4px !important;
+            }
+
+            .wpf-window-border {
+                border-radius: 18px !important;
+                max-height: 100% !important;
+            }
+
+            .wpf-window-bg {
+                padding: 12px !important;
+                border-radius: 16px !important;
+            }
+
+            .header-title {
+                font-size: 16px !important;
+            }
+
+            .header-sub {
+                font-size: 11px !important;
+            }
+        }
+
+            .header-title {
+                font-size: 17px;
+            }
+
+            .wa-grid, .email-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+    </style>
+</head>
+<body>
+    <div id="toast"></div>
+
+    <div class="wpf-window-border">
+        <div class="wpf-window-bg">
+            <!-- Header Window -->
+            <div class="header-row">
+                <div class="header-left">
+                    <div class="header-icon">💬</div>
+                    <div>
+                        <div class="header-title">Konfigurasi Notifikasi WhatsApp &amp; Email</div>
+                        <div class="header-sub">Kirim pengingat jadwal otomatis, log status rumah, dan proteksi bahaya overload listrik</div>
+                    </div>
+                </div>
+                <button class="btn-close-circle" onclick="closeWindow()" title="Tutup">✕</button>
+            </div>
+
+            <!-- WhatsApp Gateway Box -->
+            <div class="gateway-box">
+                <div class="gw-title-wa">💬 Gateway WhatsApp (Fonnte API)</div>
+                <div class="wa-grid">
+                    <div>
+                        <label class="field-label">Nomor WA Penerima (Bisa banyak nomor):</label>
+                        <textarea id="inWaPhone" class="wpf-textbox wa-phone" placeholder="083816514500, 087726211813"></textarea>
+                        <div class="hint-text">Pisahkan dengan tanda koma (,). Contoh: 083816514500, 081234567890</div>
+                    </div>
+                    <div>
+                        <label class="field-label">Token API Fonnte:</label>
+                        <div class="token-wrap">
+                            <input id="inWaToken" type="password" class="wpf-textbox" style="height:34px; padding-right:30px;" placeholder="Tempel Token API Fonnte Anda" />
+                            <button type="button" class="btn-eye" onclick="toggleTokenVis()" title="Lihat/Sembunyikan Token">👁</button>
+                        </div>
+                        <div class="hint-text">Didapatkan dari menu 'Device' di dashboard website md.fonnte.com</div>
+                    </div>
+                </div>
+                <div class="wa-action-row">
+                    <label class="chk-label">
+                        <input id="inWaEnabled" type="checkbox" checked />
+                        <span>Aktifkan Notifikasi Otomatis ke WhatsApp</span>
+                    </label>
+                    <button class="btn-test-wa" onclick="testSendWa()">Uji Coba Kirim Pesan WA Sekarang</button>
+                </div>
+            </div>
+
+            <!-- Email Gateway Box -->
+            <div class="gateway-box" style="margin-bottom:0;">
+                <div class="gw-title-email">✉ Gateway Email Alert (SMTP)</div>
+                <div class="email-grid">
+                    <div>
+                        <label class="field-label">Email Penerima Laporan:</label>
+                        <input id="inEmailRecv" type="email" class="wpf-textbox" style="height:32px;" placeholder="keluarga@gmail.com" />
+                    </div>
+                    <div>
+                        <label class="field-label">Email Pengirim (Gmail):</label>
+                        <input id="inEmailSend" type="email" class="wpf-textbox" style="height:32px;" placeholder="smart.dini@gmail.com" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Action -->
+            <div class="footer-row">
+                <div class="sync-info" id="syncStatus">🔄 Menghubungkan ke Desktop...</div>
+                <button class="btn-footer-close" onclick="saveAndClose()">Tutup &amp; Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
+        const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
+        let client = null;
+
+        if (window.self === window.top) {
+            document.body.classList.add("standalone");
+        }
+
+        let appData = {
+            houseTitle: "Dini's Home",
+            waTargetPhone: "083816514500, 087726211813",
+            waToken: "wtBZywgFq6zV2C5JbNCc",
+            isWaEnabled: true,
+            emailReceiver: "keluarga@gmail.com",
+            emailSender: "smart.dini@gmail.com",
+            houseCapacityWatt: 900,
+            currentTotalWatt: 0,
+            isLampOn: false,
+            isAcOn: false,
+            acTemp: 24,
+            isFanOn: false,
+            isPumpOn: false,
+            isDoorLocked: true
+        };
+
+        function loadLocal() {
+            try {
+                const saved = localStorage.getItem("dinis_home_app_data");
+                if (saved) appData = { ...appData, ...JSON.parse(saved) };
+            } catch { }
+
+            document.getElementById("inWaPhone").value = appData.waTargetPhone || "";
+            document.getElementById("inWaToken").value = appData.waToken || "";
+            document.getElementById("inWaEnabled").checked = appData.isWaEnabled !== false;
+            document.getElementById("inEmailRecv").value = appData.emailReceiver || "";
+            document.getElementById("inEmailSend").value = appData.emailSender || "";
+        }
+
+        function saveToLocalAndSync() {
+            appData.waTargetPhone = document.getElementById("inWaPhone").value.trim();
+            appData.waToken = document.getElementById("inWaToken").value.trim();
+            appData.isWaEnabled = document.getElementById("inWaEnabled").checked;
+            appData.emailReceiver = document.getElementById("inEmailRecv").value.trim();
+            appData.emailSender = document.getElementById("inEmailSend").value.trim();
+
+            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+
+            if (client && client.connected) {
+                const payload = JSON.stringify({
+                    WaTargetPhone: appData.waTargetPhone,
+                    WaToken: appData.waToken,
+                    IsWaEnabled: appData.isWaEnabled,
+                    EmailReceiver: appData.emailReceiver,
+                    EmailSender: appData.emailSender
+                });
+                client.publish(`${TOPIC_PREFIX}/cmd/notif_config`, payload);
+            }
+
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'DATA_UPDATED' }, '*');
+            }
+        }
+
+        function toggleTokenVis() {
+            const inp = document.getElementById("inWaToken");
+            inp.type = inp.type === "password" ? "text" : "password";
+        }
+
+        async function testSendWa() {
+            saveToLocalAndSync();
+            const token = appData.waToken;
+            const rawTarget = appData.waTargetPhone;
+
+            if (!token || !rawTarget) {
+                alert("Mohon atur Nomor WA dan Token API terlebih dahulu!");
+                return;
+            }
+
+            const cleanNumbers = rawTarget
+                .split(/[,;\n\r]+/)
+                .map(n => n.trim().replace(/[^0-9]/g, ''))
+                .filter(n => n.length > 5)
+                .map(n => n.startsWith('0') ? '62' + n.slice(1) : (n.startsWith('62') ? n : '62' + n));
+
+            if (cleanNumbers.length === 0) {
+                showToast("⚠️ Nomor WhatsApp tidak valid!");
+                return;
+            }
+
+            showToast(`⏳ Mengirim uji coba ke ${cleanNumbers.length} nomor WA...`);
+
+            const pesan =
+                `🔔 *LAPORAN LENGKAP ${appData.houseTitle.toUpperCase()}*\n` +
+                `🕒 Waktu: *${new Date().toLocaleTimeString('id-ID')} WIB*\n` +
+                `==============================\n` +
+                `💡 Lampu Utama: *${appData.isLampOn ? "MENYALA (ON)" : "PADAM (OFF)"}*\n` +
+                `❄ AC Ruangan: *${appData.isAcOn ? `${appData.acTemp}°C (ON)` : "MATI"}*\n` +
+                `🌀 Kipas Angin: *${appData.isFanOn ? "ON" : "OFF"}*\n` +
+                `🚰 Pompa Air: *${appData.isPumpOn ? "ON" : "OFF"}*\n` +
+                `🔒 Kunci Pintu: *${appData.isDoorLocked ? "TERKUNCI 🔒" : "TERBUKA 🔓"}*\n` +
+                `⚡ Beban Listrik: *${appData.currentTotalWatt} W / ${appData.houseCapacityWatt} W*\n` +
+                `==============================\n` +
+                `✅ *Uji Coba Gateway WhatsApp Berhasil!*`;
+
+            let successCount = 0;
+            for (let i = 0; i < cleanNumbers.length; i++) {
+                const fd = new FormData();
+                fd.append("target", cleanNumbers[i]);
+                fd.append("message", pesan);
+                fd.append("countryCode", "62");
+                try {
+                    const res = await fetch("https://api.fonnte.com/send", {
+                        method: "POST",
+                        headers: { "Authorization": token.trim() },
+                        body: fd
+                    });
+                    const data = await res.json();
+                    if (data.status) successCount++;
+                } catch { }
+                if (i < cleanNumbers.length - 1) await new Promise(r => setTimeout(r, 1500));
+            }
+
+            if (successCount === cleanNumbers.length) {
+                showToast(`✓ Sukses terkirim ke ${successCount} nomor WhatsApp!`);
+            } else if (successCount > 0) {
+                showToast(`⚠️ Terkirim ke ${successCount} dari ${cleanNumbers.length} nomor.`);
+            } else {
+                showToast("❌ Gagal mengirim WA. Periksa Token atau koneksi device Fonnte.");
+            }
+        }
+
+        function saveAndClose() {
+            saveToLocalAndSync();
+            closeWindow();
+        }
+
+        function closeWindow() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'CLOSE_MODAL' }, '*');
+            } else {
+                window.location.href = '../index.html';
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.style.display = "block";
+            setTimeout(() => t.style.display = "none", 3500);
+        }
+
+        function initMqtt() {
+            client = mqtt.connect(MQTT_BROKER, {
+                clientId: "dini_notif_" + Math.random().toString(16).slice(2, 8),
+                clean: true
+            });
+            client.on("connect", () => {
+                document.getElementById("syncStatus").innerHTML = `<span style="color:#00FF66;">● Sinkron Real-Time dengan Desktop</span>`;
+                client.subscribe(`${TOPIC_PREFIX}/state/notif_config`);
+                client.publish(`${TOPIC_PREFIX}/cmd/request_sync`, "SYNC");
+            });
+            client.on("message", (topic, payload) => {
+                if (topic === `${TOPIC_PREFIX}/state/notif_config`) {
+                    try {
+                        const cfg = JSON.parse(payload.toString());
+                        if (cfg.WaTargetPhone !== undefined) {
+                            appData.waTargetPhone = cfg.WaTargetPhone;
+                            document.getElementById("inWaPhone").value = cfg.WaTargetPhone;
+                        }
+                        if (cfg.WaToken !== undefined && cfg.WaToken) {
+                            appData.waToken = cfg.WaToken;
+                            document.getElementById("inWaToken").value = cfg.WaToken;
+                        }
+                        if (cfg.IsWaEnabled !== undefined) {
+                            appData.isWaEnabled = cfg.IsWaEnabled;
+                            document.getElementById("inWaEnabled").checked = cfg.IsWaEnabled;
+                        }
+                        if (cfg.EmailReceiver !== undefined) {
+                            appData.emailReceiver = cfg.EmailReceiver;
+                            document.getElementById("inEmailRecv").value = cfg.EmailReceiver;
+                        }
+                        if (cfg.EmailSender !== undefined) {
+                            appData.emailSender = cfg.EmailSender;
+                            document.getElementById("inEmailSend").value = cfg.EmailSender;
+                        }
+                        localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+                    } catch { }
+                }
+            });
+        }
+
+        loadLocal();
+        initMqtt();
+    </script>
+</body>
+</html>

@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO.Ports;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
@@ -13,11 +14,14 @@ using CommunityToolkit.Mvvm.Input;
 using SMART_HOME.Models;
 using SMART_HOME.Services;
 using SMART_HOME.Views;
+using System.IO;
+using System.Text.Json;
 
 namespace SMART_HOME.ViewModels
 {
     public class MainViewModel : INotifyPropertyChanged
     {
+        private DateTime _lastBrandingWriteUtc = DateTime.MinValue;
         private readonly ArduinoSerialService _arduino;
         private readonly StorageService _storage;
         private readonly DispatcherTimer _clockTimer;
@@ -28,17 +32,17 @@ namespace SMART_HOME.ViewModels
 
         // ================= PENGATURAN PORT ARDUINO =================
         public ObservableCollection<string> AvailablePorts { get; } = [];
-        private string _selectedPort = "COM3";
-        private string _arduinoStatusText = "COM3 (9600 Baud) - Terhubung";
+        private string _selectedPort = string.Empty;
+        private string _arduinoStatusText = "Port Belum Dipilih";
 
-        private string _houseTitle = "Dini's Home";
+        private string _houseTitle = "Smart Home";
         public string HouseTitle
         {
             get => _houseTitle;
             set { _houseTitle = value; OnPropertyChanged(); }
         }
 
-        private string _houseTagline = "Rumahku Surgaku";
+        private string _houseTagline = string.Empty;
         public string HouseTagline
         {
             get => _houseTagline;
@@ -60,7 +64,7 @@ namespace SMART_HOME.ViewModels
         // ================= WHATSAPP & EMAIL SETTINGS =================
         private string _waToken = string.Empty;
         private string _waTargetPhone = string.Empty;
-        private bool _isWaEnabled = true;
+        private bool _isWaEnabled = false;
         private string _emailReceiver = string.Empty;
         private string _emailSender = string.Empty;
 
@@ -74,9 +78,9 @@ namespace SMART_HOME.ViewModels
         private int _selectedSettingsTab = 1;
         public int SelectedSettingsTab { get => _selectedSettingsTab; set { _selectedSettingsTab = value; OnPropertyChanged(); } }
 
-        private string _inputScheduleTime = "07:00";
+        private string _inputScheduleTime = string.Empty;
         private string _inputScheduleTitle = string.Empty;
-        private string _inputScheduleCategory = "Sekolah";
+        private string _inputScheduleCategory = string.Empty;
 
         public string InputScheduleTime { get => _inputScheduleTime; set { _inputScheduleTime = value; OnPropertyChanged(); } }
         public string InputScheduleTitle { get => _inputScheduleTitle; set { _inputScheduleTitle = value; OnPropertyChanged(); } }
@@ -91,11 +95,11 @@ namespace SMART_HOME.ViewModels
             "Kamera HP / IP Camera (URL)"
         ];
 
-        private string _inputCamName = "Depan Rumah";
+        private string _inputCamName = string.Empty;
         private string _inputCamMode = "Webcam Laptop / USB";
-        private string _inputCamUrl = "http://192.168.1.15:8080";
+        private string _inputCamUrl = string.Empty;
         private string _inputCamWebcam = string.Empty;
-        private bool _inputCamAutoConnect = true;
+        private bool _inputCamAutoConnect = false;
 
         public string InputCamName { get => _inputCamName; set { _inputCamName = value; OnPropertyChanged(); } }
         public string InputCamMode { get => _inputCamMode; set { _inputCamMode = value; OnPropertyChanged(); } }
@@ -117,9 +121,9 @@ namespace SMART_HOME.ViewModels
         private string _currentTime = DateTime.Now.ToString("HH:mm");
         private string _currentDayName = DateTime.Now.ToString("dddd,", new CultureInfo("id-ID"));
         private string _currentDate = DateTime.Now.ToString("d MMMM yyyy", new CultureInfo("id-ID"));
-        private bool _isOnline = true;
-        private double _suhu = 27;
-        private int _kelembapan = 68;
+        private bool _isOnline = NetworkInterface.GetIsNetworkAvailable();
+        private double _suhu = 0;
+        private int _kelembapan = 0;
         private double _pemakaianHariIni = 0.0;
 
         public string CurrentTime { get => _currentTime; set { _currentTime = value; OnPropertyChanged(); } }
@@ -154,7 +158,7 @@ namespace SMART_HOME.ViewModels
         public string FanBadgeText => IsFanOn ? "Aktif" : "Mati";
 
         // ================= DAYA LISTRIK & KEAMANAN =================
-        private int _houseCapacityWatt = 1300;
+        private int _houseCapacityWatt = 0;
         private int _currentTotalWatt = 0;
         private bool _isOverloaded = false;
 
@@ -165,7 +169,7 @@ namespace SMART_HOME.ViewModels
         }
 
         public int CurrentTotalWatt { get => _currentTotalWatt; set { _currentTotalWatt = value; OnPropertyChanged(); } }
-        public int RemainingWatt => Math.Max(0, HouseCapacityWatt - CurrentTotalWatt);
+        public int RemainingWatt => HouseCapacityWatt > 0 ? Math.Max(0, HouseCapacityWatt - CurrentTotalWatt) : 0;
 
         public double LoadPercentage
         {
@@ -190,13 +194,13 @@ namespace SMART_HOME.ViewModels
         public int TotalDeviceCount => AllDevices.Count;
         public int ActiveDeviceCount => AllDevices.Count(d => d.IsActive);
 
-        // Form Tambah Alat
+        // Form Tambah Alat (Kosong, Siap Diisi Pengguna)
         private string _inputCategory = "Lampu";
         private string _inputName = string.Empty;
         private string _inputBrand = string.Empty;
-        private int _inputWatt = 25;
-        private string _inputRoom = "Ruang Tamu";
-        private string _inputPin = "Pin D2";
+        private int _inputWatt = 0;
+        private string _inputRoom = string.Empty;
+        private string _inputPin = string.Empty;
 
         public string InputCategory { get => _inputCategory; set { _inputCategory = value; OnPropertyChanged(); } }
         public string InputName { get => _inputName; set { _inputName = value; OnPropertyChanged(); } }
@@ -255,16 +259,16 @@ namespace SMART_HOME.ViewModels
             _storage = new StorageService();
             var savedData = _storage.Load();
 
-            // 1. Muat Seluruh Data Tersimpan
-            HouseCapacityWatt = savedData.HouseCapacityWatt > 0 ? savedData.HouseCapacityWatt : 1300;
+            // 1. Muat Seluruh Data Tersimpan Asli (Tanpa Fallback Dummy)
+            HouseCapacityWatt = savedData.HouseCapacityWatt;
             AcTemp = savedData.AcTemp > 0 ? savedData.AcTemp : 24;
             IsDoorLocked = savedData.IsDoorLocked;
-            WaToken = savedData.WhatsAppToken;
-            WaTargetPhone = savedData.WhatsAppTargetPhone;
+            WaToken = savedData.WhatsAppToken ?? string.Empty;
+            WaTargetPhone = savedData.WhatsAppTargetPhone ?? string.Empty;
             IsWaEnabled = savedData.IsWaNotificationEnabled;
-            EmailReceiver = savedData.EmailReceiver;
-            EmailSender = savedData.EmailSender;
-            SelectedPort = string.IsNullOrWhiteSpace(savedData.SelectedPort) ? "COM3" : savedData.SelectedPort;
+            EmailReceiver = savedData.EmailReceiver ?? string.Empty;
+            EmailSender = savedData.EmailSender ?? string.Empty;
+            SelectedPort = savedData.SelectedPort ?? string.Empty;
 
             if (savedData.Devices != null)
             {
@@ -284,16 +288,9 @@ namespace SMART_HOME.ViewModels
                 }
             }
 
-            if (savedData.Schedules != null && savedData.Schedules.Count > 0)
+            if (savedData.Schedules != null)
             {
                 foreach (var sch in savedData.Schedules) DailySchedules.Add(sch);
-            }
-            else
-            {
-                DailySchedules.Add(new ScheduleItem { Time = "06:30", Title = "Anak Berangkat Sekolah", Category = "Sekolah", IsActive = true });
-                DailySchedules.Add(new ScheduleItem { Time = "12:30", Title = "Jemput Sekolah & Istirahat", Category = "Sekolah", IsActive = true });
-                DailySchedules.Add(new ScheduleItem { Time = "19:00", Title = "Jam Belajar & Mengaji", Category = "Edukasi", IsActive = true });
-                DailySchedules.Add(new ScheduleItem { Time = "22:00", Title = "Kunci Pintu & Mode Malam", Category = "Keamanan", IsActive = true });
             }
 
             if (savedData.Cameras != null)
@@ -312,11 +309,18 @@ namespace SMART_HOME.ViewModels
             // Buka kunci auto-save setelah seluruh data selesai dimuat
             _isLoading = false;
 
-            // 2. Inisialisasi Hardware Arduino & Webcam
+            // 2. Inisialisasi Hardware Arduino & Webcam (Hanya Koneksikan Jika Port Sudah Pernah Dipilih)
             _arduino = new ArduinoSerialService();
-            bool isConn = _arduino.Connect(SelectedPort, 9600);
-            ArduinoStatusText = isConn ? $"{SelectedPort} (9600 Baud) - Terhubung" : $"{SelectedPort} - Belum Terhubung";
             RefreshArduinoPorts();
+            if (!string.IsNullOrWhiteSpace(SelectedPort))
+            {
+                bool isConn = _arduino.Connect(SelectedPort, 9600);
+                ArduinoStatusText = isConn ? $"{SelectedPort} (9600 Baud) - Terhubung" : $"{SelectedPort} - Belum Terhubung";
+            }
+            else
+            {
+                ArduinoStatusText = AvailablePorts.Any() ? "Siap Dihubungkan (Pilih Port)" : "Tidak Ada Perangkat Serial Terdeteksi";
+            }
             RefreshWebcams();
 
             // 3. Perintah Buka Window / Form Terpisah
@@ -436,6 +440,7 @@ namespace SMART_HOME.ViewModels
                 newCam.StreamingStateChanged += OnAnyCameraStateChanged;
                 RegisteredCameras.Add(newCam);
                 InputCamName = string.Empty;
+                InputCamUrl = string.Empty;
                 SaveData();
 
                 if (newCam.AutoConnect)
@@ -666,10 +671,10 @@ namespace SMART_HOME.ViewModels
                     Id = newId,
                     Category = InputCategory,
                     DeviceName = InputName,
-                    Brand = string.IsNullOrWhiteSpace(InputBrand) ? "Generic" : InputBrand,
+                    Brand = InputBrand.Trim(),
                     Watt = InputWatt,
-                    Room = InputRoom,
-                    PinArduino = InputPin,
+                    Room = InputRoom.Trim(),
+                    PinArduino = InputPin.Trim(),
                     IsActive = false,
                     IconSymbol = icon
                 };
@@ -680,17 +685,19 @@ namespace SMART_HOME.ViewModels
                     RoomLamps.Add(new LampItem
                     {
                         DeviceId = newId,
-                        RoomName = InputRoom,
+                        RoomName = newDevice.Room,
                         LampName = InputName,
                         Watt = InputWatt,
-                        PinArduino = InputPin,
+                        PinArduino = newDevice.PinArduino,
                         IsOn = false
                     });
                 }
 
                 InputName = string.Empty;
                 InputBrand = string.Empty;
-                InputWatt = 25;
+                InputRoom = string.Empty;
+                InputPin = string.Empty;
+                InputWatt = 0;
 
                 RecalculatePowerSafety();
                 SaveData();
@@ -713,28 +720,28 @@ namespace SMART_HOME.ViewModels
 
             AddNewScheduleCommand = new RelayCommand(() =>
             {
-                if (string.IsNullOrWhiteSpace(InputScheduleTitle))
+                if (string.IsNullOrWhiteSpace(InputScheduleTitle) || string.IsNullOrWhiteSpace(InputScheduleTime))
                 {
-                    MessageBox.Show("Mohon masukkan judul kegiatan agenda!", "Validasi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Mohon masukkan jam dan judul kegiatan agenda!", "Validasi", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                // Rapikan format jam (misal "18 00" atau "18.00" otomatis jadi "18:00")
                 string cleanTime = NormalizeTimeFormat(InputScheduleTime);
 
                 var newSchedule = new ScheduleItem
                 {
                     Time = cleanTime,
-                    Title = InputScheduleTitle,
-                    Category = InputScheduleCategory,
+                    Title = InputScheduleTitle.Trim(),
+                    Category = string.IsNullOrWhiteSpace(InputScheduleCategory) ? "Umum" : InputScheduleCategory.Trim(),
                     IsActive = true
                 };
 
                 DailySchedules.Add(newSchedule);
                 InputScheduleTitle = string.Empty;
+                InputScheduleTime = string.Empty;
+                InputScheduleCategory = string.Empty;
                 SaveData();
 
-                // Langsung kirim notifikasi ke WA bahwa jadwal baru telah disetting!
                 NotifyStatusChange($"Agenda Baru ({cleanTime} WIB)", $"DIJADWALKAN: {newSchedule.Title}", $"Kategori: {newSchedule.Category}");
 
                 MessageBox.Show($"Jadwal '{newSchedule.Title}' jam {cleanTime} WIB berhasil disimpan & dikirim ke WA!", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -753,7 +760,7 @@ namespace SMART_HOME.ViewModels
                     return;
                 }
 
-                string report = BuildFullHouseReport("LAPORAN LENGKAP DINI'S HOME");
+                string report = BuildFullHouseReport($"LAPORAN LENGKAP {HouseTitle.ToUpper()}");
                 bool success = await WhatsAppService.SendMessageAsync(WaToken, WaTargetPhone, report);
                 if (success)
                     MessageBox.Show("Laporan lengkap seluruh fasilitas rumah berhasil dikirim ke WhatsApp!", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -779,7 +786,7 @@ namespace SMART_HOME.ViewModels
                     MessageBox.Show("Gagal mengirim pesan WA. Cek koneksi atau Token Fonnte.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             });
 
-            // 8. Timer Real-Time (Jam, Tanggal Indo, Jadwal & Overload)
+            // 8. Timer Real-Time (Jam, Tanggal Indo, Status Internet, Jadwal & Overload)
             var cultureIndo = new CultureInfo("id-ID");
             _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             _clockTimer.Tick += async (s, e) =>
@@ -787,15 +794,14 @@ namespace SMART_HOME.ViewModels
                 CurrentTime = DateTime.Now.ToString("HH:mm");
                 CurrentDayName = DateTime.Now.ToString("dddd,", cultureIndo);
                 CurrentDate = DateTime.Now.ToString("d MMMM yyyy", cultureIndo);
+                IsOnline = NetworkInterface.GetIsNetworkAvailable();
 
                 string currentMinute = DateTime.Now.ToString("HH:mm");
 
-                // Cek tepat sekali setiap pergantian menit
                 if (currentMinute != _lastAlertSentTime)
                 {
                     _lastAlertSentTime = currentMinute;
 
-                    // Ambil semua jadwal aktif yang jamnya cocok dengan menit saat ini
                     var matchingSchedules = DailySchedules
                         .Where(sch => sch.IsActive && NormalizeTimeFormat(sch.Time) == currentMinute)
                         .ToList();
@@ -809,7 +815,6 @@ namespace SMART_HOME.ViewModels
                         }
                     }
 
-                    // Peringatan Overload Listrik
                     if (IsOverloaded && IsWaEnabled && !string.IsNullOrWhiteSpace(WaToken) && !string.IsNullOrWhiteSpace(WaTargetPhone))
                     {
                         string alertMsg = BuildFullHouseReport("⚠️ DARURAT: LISTRIK RUMAH OVERLOAD! ⚠️");
@@ -818,6 +823,8 @@ namespace SMART_HOME.ViewModels
                 }
             };
             _clockTimer.Start();
+
+            LoadBrandingFromStorage();
 
             RecalculatePowerSafety();
             _mqtt = new MqttSyncService(this);
@@ -828,10 +835,9 @@ namespace SMART_HOME.ViewModels
         {
             OnPropertyChanged(nameof(IsCamStreaming));
             OnPropertyChanged(nameof(CctvNotificationText));
-            _ = _mqtt?.PublishAllStatesAsync(); // <-- TAMBAHKAN BARIS INI
+            _ = _mqtt?.PublishAllStatesAsync();
         }
 
-        // Otomatis merapikan input seperti "18 00", "18.00", atau "1800" menjadi "18:00"
         private static string NormalizeTimeFormat(string rawTime)
         {
             if (string.IsNullOrWhiteSpace(rawTime)) return "00:00";
@@ -851,7 +857,37 @@ namespace SMART_HOME.ViewModels
             return rawTime.Trim();
         }
 
-        // ================= AUTO-CONNECT KAMERA SAAT STARTUP =================
+
+        public void LoadBrandingFromStorage()
+        {
+            try
+            {
+                string appsDbPath = Path.Combine(AppContext.BaseDirectory, "customer_apps.json");
+                if (!File.Exists(appsDbPath)) return;
+
+                DateTime writeUtc = File.GetLastWriteTimeUtc(appsDbPath);
+                if (writeUtc == _lastBrandingWriteUtc) return;
+                _lastBrandingWriteUtc = writeUtc;
+
+                string json = File.ReadAllText(appsDbPath);
+                var list = JsonSerializer.Deserialize<System.Collections.Generic.List<CustomerAppDeployment>>(json);
+                var latestApp = list?
+                    .Where(a => a.IsRunning)
+                    .OrderByDescending(a => a.LastUpdateDate)
+                    .FirstOrDefault();
+
+                if (latestApp != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(latestApp.CustomAppTitle))
+                        HouseTitle = latestApp.CustomAppTitle;
+
+                    if (!string.IsNullOrWhiteSpace(latestApp.CustomTagline))
+                        HouseTagline = latestApp.CustomTagline;
+                }
+            }
+            catch { }
+        }
+
         private async Task AutoConnectCameraAsync(CameraItem cam)
         {
             await cam.StartAsync();
@@ -859,7 +895,6 @@ namespace SMART_HOME.ViewModels
             OnPropertyChanged(nameof(CctvNotificationText));
         }
 
-        // ================= FORMAT LAPORAN LENGKAP SELURUH FASILITAS =================
         private string BuildFullHouseReport(string triggerTitle)
         {
             string waktu = DateTime.Now.ToString("dddd, dd MMMM yyyy HH:mm:ss", new CultureInfo("id-ID"));
@@ -889,7 +924,7 @@ namespace SMART_HOME.ViewModels
                    $"🚰 Pompa Air: *{(IsPumpOn ? "MENYALA (ON) 💧" : "MATI (OFF)")}*\n" +
                    $"❄ AC Ruangan: *{(IsAcOn ? $"MENYALA ({AcTemp}°C) ❄" : "MATI (OFF)")}*\n" +
                    $"🌀 Kipas Angin: *{(IsFanOn ? "MENYALA (ON) 🌀" : "MATI (OFF)")}*\n" +
-                   $"📶 WiFi Rumah: *{(IsOnline ? "ONLINE 🟢" : "OFFLINE")}*\n" +
+                   $"📶 Jaringan: *{(IsOnline ? "ONLINE 🟢" : "OFFLINE")}*\n" +
                    $"==================================\n" +
                    $"⚡ *BEBAN LISTRIK:* {CurrentTotalWatt} W / {HouseCapacityWatt} W ({LoadPercentage}%)\n" +
                    $"🛡 *KEAMANAN:* {(IsOverloaded ? "⚠️ PERINGATAN OVERLOAD!" : "✅ SEMUA AMAN")}\n" +
@@ -957,7 +992,7 @@ namespace SMART_HOME.ViewModels
         public void RecalculatePowerSafety()
         {
             CurrentTotalWatt = AllDevices.Where(d => d.IsActive).Sum(d => d.Watt);
-            IsOverloaded = CurrentTotalWatt > HouseCapacityWatt;
+            IsOverloaded = HouseCapacityWatt > 0 && CurrentTotalWatt > HouseCapacityWatt;
             IsLampOn = RoomLamps.Any(l => l.IsOn);
 
             OnPropertyChanged(nameof(TotalLampCount));

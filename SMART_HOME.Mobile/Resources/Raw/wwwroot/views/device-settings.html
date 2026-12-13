@@ -1,0 +1,840 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manajemen Peralatan & Daya Listrik</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Poppins, Arial, sans-serif;
+            color: #ffffff;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+            body.standalone {
+                background: radial-gradient(ellipse at 50% 25%, #0B2454 0%, #051330 55%, #02081A 100%);
+            }
+
+        /* Outer Border NeonBorder3D + OuterNeonGlow persis WPF */
+        .wpf-window-border {
+            width: 100%;
+            max-width: 1060px;
+            height: 100%;
+            max-height: 780px;
+            border-radius: 28px;
+            padding: 2.5px;
+            background: linear-gradient(135deg, #70EFFF 0%, #0088FF 45%, #0040B8 100%);
+            box-shadow: 0 0 30px rgba(0, 166, 255, 0.9);
+            display: flex;
+        }
+
+        /* Deep3DCardFill persis WPF */
+        .wpf-window-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 25.5px;
+            background: linear-gradient(180deg, #1D3866 0%, #0F2242 20%, #061224 60%, #020814 100%);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header Window */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-icon {
+            font-size: 26px;
+            margin-right: 12px;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: #FFFFFF;
+            line-height: 1.2;
+        }
+
+        .header-sub {
+            font-size: 12px;
+            color: #8EB1DC;
+            margin-top: 2px;
+        }
+
+        .btn-close-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            background: #162744;
+            border: 1.5px solid #00D2FF;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+            .btn-close-circle:hover {
+                background: #1F3C66;
+                transform: scale(1.05);
+            }
+
+        /* Row 1: Indikator Daya PLN (1* dan 1.4*) */
+        .pln-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 16px;
+            margin-bottom: 14px;
+            flex-shrink: 0;
+        }
+
+        .pln-card {
+            background: #0C1D38;
+            border-radius: 16px;
+            border: 1.5px solid #0088FF;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .pln-label {
+            color: #8EB1DC;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .pln-val-row {
+            display: flex;
+            align-items: baseline;
+            margin: 4px 0 8px;
+        }
+
+        .pln-val-num {
+            color: #00E5FF;
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .pln-val-unit {
+            color: #8EB1DC;
+            font-size: 16px;
+            font-weight: bold;
+            margin-left: 6px;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+        }
+
+        .preset-btn {
+            background: #162744;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 12px;
+            height: 28px;
+            border: 1px solid #0088FF;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .preset-btn:hover, .preset-btn.active {
+                background: #0077FE;
+                border-color: #70EFFF;
+                box-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+            }
+
+        .load-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .load-pct {
+            color: #00FF66;
+            font-weight: 900;
+            font-size: 13px;
+        }
+
+            .load-pct.over {
+                color: #FF5252;
+            }
+
+        .progress-bg {
+            width: 100%;
+            height: 12px;
+            background: #14243B;
+            margin: 8px 0 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #00FF66;
+            transition: width 0.3s ease;
+        }
+
+            .progress-fill.over {
+                background: #FF3B30;
+            }
+
+        .load-footer {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .load-sub {
+            color: #6B8CB8;
+            font-size: 11px;
+        }
+
+        .load-num-w {
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: 16px;
+        }
+
+        .load-num-g {
+            color: #00FF66;
+            font-weight: 900;
+            font-size: 16px;
+        }
+
+        /* Row 2: Form Pendaftaran Alat Baru */
+        .form-card {
+            background: #0A182E;
+            border-radius: 16px;
+            border: 1.5px solid #1F4270;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .form-title {
+            color: #38C8FF;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1.8fr 1.5fr 1fr 1.4fr 1fr auto;
+            gap: 8px;
+            align-items: end;
+        }
+
+        .field-label {
+            color: #8EB1DC;
+            font-size: 10px;
+            margin-bottom: 2px;
+            display: block;
+        }
+
+        .wpf-input, .wpf-select {
+            width: 100%;
+            height: 28px;
+            background: #12243D;
+            border: 1px solid #0088FF;
+            padding: 3px 6px;
+            color: #FFFFFF;
+            font-size: 12.5px;
+            outline: none;
+            font-family: inherit;
+        }
+
+            .wpf-input:focus, .wpf-select:focus {
+                border-color: #70EFFF;
+            }
+
+        .btn-save {
+            background: #0077FE;
+            color: #FFFFFF;
+            font-weight: bold;
+            padding: 0 14px;
+            height: 28px;
+            border: none;
+            cursor: pointer;
+            font-size: 12.5px;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+            .btn-save:hover {
+                background: #1A88FF;
+            }
+
+        /* Row 3: Tabel Daftar Peralatan */
+        .list-container {
+            flex: 1;
+            min-height: 0;
+            border-radius: 16px;
+            background: #061224;
+            border: 1.5px solid #1C3C66;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+            .list-container::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .list-container::-webkit-scrollbar-track {
+                background: rgba(5, 19, 48, 0.5);
+                border-radius: 99px;
+            }
+
+            .list-container::-webkit-scrollbar-thumb {
+                background: rgba(0, 229, 255, 0.45);
+                border-radius: 99px;
+            }
+
+        .dev-item {
+            background: #0D1E36;
+            border-radius: 12px;
+            border: 1px solid #0080FF;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            display: grid;
+            grid-template-columns: auto 2fr 1.5fr 1.2fr auto auto auto;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dev-icon {
+            font-size: 22px;
+        }
+
+        .dev-name {
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .dev-brand {
+            color: #38C8FF;
+            font-size: 11px;
+        }
+
+        .dev-sublbl {
+            color: #6B8CB8;
+            font-size: 10px;
+        }
+
+        .dev-room {
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .dev-pin {
+            color: #00E5FF;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .watt-badge {
+            background: #162744;
+            border-radius: 8px;
+            padding: 4px 10px;
+            color: #00FF66;
+            font-weight: 900;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .btn-dev-toggle {
+            width: 60px;
+            height: 28px;
+            border-radius: 14px;
+            background: #1B2636;
+            border: 1.2px solid #354B6B;
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .btn-dev-toggle.on {
+                background: #0072FF;
+                border-color: #52E5FF;
+                box-shadow: 0 0 12px rgba(0, 210, 255, 0.5);
+            }
+
+        .btn-del {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #FF5252;
+            padding: 2px 4px;
+        }
+
+            .btn-del:hover {
+                transform: scale(1.15);
+            }
+
+        /* Footer */
+        .footer-row {
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .sync-info {
+            font-size: 11.5px;
+            color: #8EB1DC;
+        }
+
+        .btn-footer-close {
+            background: #0C203F;
+            border: 1.5px solid #0088FF;
+            color: #FFFFFF;
+            font-weight: bold;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+            .btn-footer-close:hover {
+                background: #143260;
+                border-color: #70EFFF;
+            }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0D1E36;
+            border: 1.5px solid #00FF66;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: bold;
+            box-shadow: 0 0 16px rgba(0, 255, 102, 0.35);
+            display: none;
+            z-index: 99;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 4px !important;
+            }
+
+            .wpf-window-border {
+                border-radius: 18px !important;
+                max-height: 100% !important;
+            }
+
+            .wpf-window-bg {
+                padding: 12px !important;
+                border-radius: 16px !important;
+            }
+
+            .header-title {
+                font-size: 16px !important;
+            }
+
+            .header-sub {
+                font-size: 11px !important;
+            }
+        }
+
+            .pln-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .btn-save {
+                grid-column: span 2;
+            }
+
+            .dev-item {
+                grid-template-columns: auto 1fr auto auto auto;
+            }
+
+            .col-room, .col-pin {
+                display: none;
+            }
+    </style>
+</head>
+<body>
+    <div id="toast"></div>
+
+    <div class="wpf-window-border">
+        <div class="wpf-window-bg">
+            <!-- Header Window -->
+            <div class="header-row">
+                <div class="header-left">
+                    <div class="header-icon">⚡</div>
+                    <div>
+                        <div class="header-title">Manajemen Peralatan &amp; Daya Listrik</div>
+                        <div class="header-sub">Daftarkan merk alat, kapasitas watt, dan pantau proteksi beban listrik PLN</div>
+                    </div>
+                </div>
+                <button class="btn-close-circle" onclick="closeWindow()" title="Tutup">✕</button>
+            </div>
+
+            <!-- Indikator Daya PLN -->
+            <div class="pln-grid">
+                <div class="pln-card">
+                    <div class="pln-label">KAPASITAS DAYA LISTRIK RUMAH (PLN)</div>
+                    <div class="pln-val-row">
+                        <span id="plnWattTxt" class="pln-val-num">900</span>
+                        <span class="pln-val-unit">Watt</span>
+                    </div>
+                    <div class="preset-grid">
+                        <button class="preset-btn" onclick="setCapacityPreset(900)">900 W</button>
+                        <button class="preset-btn" onclick="setCapacityPreset(1300)">1300 W</button>
+                        <button class="preset-btn" onclick="setCapacityPreset(2200)">2200 W</button>
+                        <button class="preset-btn" onclick="setCapacityPreset(3500)">3500 W</button>
+                    </div>
+                </div>
+
+                <div class="pln-card">
+                    <div class="load-header">
+                        <span class="pln-label">BEBAN DAYA AKTIF SAAT INI</span>
+                        <span id="loadPctTxt" class="load-pct">0% Terpakai</span>
+                    </div>
+                    <div class="progress-bg">
+                        <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div class="load-footer">
+                        <div>
+                            <div class="load-sub">Total Beban:</div>
+                            <div id="totalWattTxt" class="load-num-w">0 W</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="load-sub">Sisa Daya Aman:</div>
+                            <div id="remainWattTxt" class="load-num-g">900 W</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Pendaftaran Alat Baru -->
+            <div class="form-card">
+                <div class="form-title">➕ DAFTARKAN PERALATAN BARU</div>
+                <div class="form-grid">
+                    <div>
+                        <label class="field-label">Kategori:</label>
+                        <select id="inCat" class="wpf-select">
+                            <option value="Lampu">Lampu</option>
+                            <option value="AC">AC</option>
+                            <option value="Pompa Air">Pompa Air</option>
+                            <option value="Kunci Pintu">Kunci Pintu</option>
+                            <option value="Kipas">Kipas</option>
+                            <option value="Elektronik Lain">Elektronik Lain</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Nama Alat:</label>
+                        <input id="inName" type="text" class="wpf-input" placeholder="Lampu Teras" />
+                    </div>
+                    <div>
+                        <label class="field-label">Merk / Tipe:</label>
+                        <input id="inBrand" type="text" class="wpf-input" placeholder="Philips LED" />
+                    </div>
+                    <div>
+                        <label class="field-label">Daya (W):</label>
+                        <input id="inWatt" type="number" class="wpf-input" value="25" style="color:#00FF66; font-weight:bold;" />
+                    </div>
+                    <div>
+                        <label class="field-label">Ruangan:</label>
+                        <input id="inRoom" type="text" class="wpf-input" value="Ruang Tamu" />
+                    </div>
+                    <div>
+                        <label class="field-label">Pin Arduino:</label>
+                        <input id="inPin" type="text" class="wpf-input" value="Pin D2" style="color:#00E5FF;" />
+                    </div>
+                    <button class="btn-save" onclick="addNewDevice()">Simpan Alat</button>
+                </div>
+            </div>
+
+            <!-- Tabel Daftar Peralatan -->
+            <div class="list-container" id="deviceListContainer"></div>
+
+            <!-- Footer Action -->
+            <div class="footer-row">
+                <div class="sync-info" id="syncStatus">🔄 Menghubungkan ke Desktop...</div>
+                <button class="btn-footer-close" onclick="closeWindow()">Tutup &amp; Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
+        const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
+        let client = null;
+
+        if (window.self === window.top) {
+            document.body.classList.add("standalone");
+        }
+
+        let appData = {
+            houseCapacityWatt: 900,
+            currentTotalWatt: 0,
+            devices: []
+        };
+
+        function loadLocal() {
+            try {
+                const saved = localStorage.getItem("dinis_home_app_data");
+                if (saved) appData = { ...appData, ...JSON.parse(saved) };
+            } catch { }
+        }
+
+        function saveAndSyncDevices() {
+            // Hitung ulang total beban dari daftar alat
+            const calcWatt = appData.devices
+                .filter(d => (d.IsActive !== undefined ? d.IsActive : d.active))
+                .reduce((a, b) => a + (Number(b.Watt !== undefined ? b.Watt : b.watt) || 0), 0);
+
+            appData.currentTotalWatt = calcWatt;
+            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+
+            if (client && client.connected) {
+                client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
+            }
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'DATA_UPDATED' }, '*');
+            }
+            renderAll();
+        }
+
+        function setCapacityPreset(watt) {
+            appData.houseCapacityWatt = watt;
+            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+
+            if (client && client.connected) {
+                client.publish(`${TOPIC_PREFIX}/cmd/pln_capacity`, String(watt));
+            }
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'DATA_UPDATED' }, '*');
+            }
+            renderAll();
+            showToast(`⚡ Kapasitas PLN diatur ke ${watt} Watt`);
+        }
+
+        function addNewDevice() {
+            const cat = document.getElementById("inCat").value;
+            const name = document.getElementById("inName").value.trim();
+            const brand = document.getElementById("inBrand").value.trim() || "Generic";
+            const watt = parseInt(document.getElementById("inWatt").value, 10) || 25;
+            const room = document.getElementById("inRoom").value.trim() || "Ruang Tamu";
+            const pin = document.getElementById("inPin").value.trim() || "Pin D2";
+
+            if (!name) {
+                alert("Mohon isi nama peralatan!");
+                return;
+            }
+
+            const iconMap = {
+                "Lampu": "💡", "AC": "❄", "Pompa Air": "🚰",
+                "Kunci Pintu": "🔒", "Kipas": "🌀", "Elektronik Lain": "⚡"
+            };
+            const newId = appData.devices.length ? Math.max(...appData.devices.map(d => d.Id || d.id || 0)) + 1 : 1;
+
+            appData.devices.push({
+                Id: newId,
+                Category: cat,
+                DeviceName: name,
+                Brand: brand,
+                Watt: watt,
+                Room: room,
+                PinArduino: pin,
+                IsActive: false,
+                IconSymbol: iconMap[cat] || "⚡"
+            });
+
+            document.getElementById("inName").value = "";
+            document.getElementById("inBrand").value = "";
+            document.getElementById("inWatt").value = 25;
+
+            saveAndSyncDevices();
+            showToast(`✓ Peralatan '${name}' berhasil ditambahkan & disinkronkan!`);
+        }
+
+        function toggleDeviceItem(idx) {
+            const dev = appData.devices[idx];
+            if (!dev) return;
+            const cur = dev.IsActive !== undefined ? dev.IsActive : (dev.active || false);
+            dev.IsActive = !cur;
+            dev.active = !cur;
+            saveAndSyncDevices();
+        }
+
+        function deleteDeviceItem(idx) {
+            const dev = appData.devices[idx];
+            if (!dev) return;
+            if (!confirm(`Hapus peralatan '${dev.DeviceName || dev.name}'?`)) return;
+            appData.devices.splice(idx, 1);
+            saveAndSyncDevices();
+            showToast("🗑 Peralatan berhasil dihapus.");
+        }
+
+        function renderAll() {
+            const cap = Number(appData.houseCapacityWatt) || 900;
+            const calcWatt = appData.devices
+                .filter(d => (d.IsActive !== undefined ? d.IsActive : d.active))
+                .reduce((a, b) => a + (Number(b.Watt !== undefined ? b.Watt : b.watt) || 0), 0);
+
+            const totalWatt = appData.devices.length > 0 ? calcWatt : (Number(appData.currentTotalWatt) || 0);
+            const pct = cap > 0 ? Math.min(100, Math.round((totalWatt / cap) * 1000) / 10) : 0;
+            const remain = Math.max(0, cap - totalWatt);
+            const isOver = totalWatt > cap;
+
+            document.getElementById("plnWattTxt").textContent = cap;
+            document.querySelectorAll(".preset-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.textContent.trim() === `${cap} W`);
+            });
+
+            const pctEl = document.getElementById("loadPctTxt");
+            pctEl.textContent = `${pct}% Terpakai`;
+            pctEl.className = `load-pct ${isOver ? 'over' : ''}`;
+
+            const fillEl = document.getElementById("progressFill");
+            fillEl.style.width = `${pct}%`;
+            fillEl.className = `progress-fill ${isOver ? 'over' : ''}`;
+
+            document.getElementById("totalWattTxt").textContent = `${totalWatt} W`;
+            document.getElementById("remainWattTxt").textContent = `${remain} W`;
+
+            const box = document.getElementById("deviceListContainer");
+            if (!appData.devices || appData.devices.length === 0) {
+                box.innerHTML = `<div style="text-align:center; color:#5276A6; padding:40px; font-size:13px;">Belum ada peralatan terdaftar.</div>`;
+                return;
+            }
+
+            const catIcon = c => c === "Lampu" ? "💡" : c === "AC" ? "❄" : c === "Pompa Air" ? "🚰" : c === "Kunci Pintu" ? "🔒" : c === "Kipas" ? "🌀" : "⚡";
+
+            box.innerHTML = appData.devices.map((d, idx) => {
+                const cat = d.Category || d.category || "Elektronik Lain";
+                const icon = d.IconSymbol || catIcon(cat);
+                const name = d.DeviceName || d.name || "Alat";
+                const brand = d.Brand || d.brand || "Generic";
+                const room = d.Room || d.room || "Ruang Tamu";
+                const pin = d.PinArduino || d.pin || "Pin D2";
+                const watt = d.Watt !== undefined ? d.Watt : (d.watt || 0);
+                const isOn = d.IsActive !== undefined ? d.IsActive : (d.active || false);
+
+                return `
+                    <div class="dev-item">
+                        <div class="dev-icon">${escapeHtml(icon)}</div>
+                        <div>
+                            <div class="dev-name">${escapeHtml(name)}</div>
+                            <div class="dev-brand">Merk: ${escapeHtml(brand)}</div>
+                        </div>
+                        <div class="col-room">
+                            <div class="dev-sublbl">Ruang:</div>
+                            <div class="dev-room">${escapeHtml(room)}</div>
+                        </div>
+                        <div class="col-pin">
+                            <div class="dev-sublbl">Kontrol:</div>
+                            <div class="dev-pin">${escapeHtml(pin)}</div>
+                        </div>
+                        <div class="watt-badge">${watt} W</div>
+                        <button class="btn-dev-toggle ${isOn ? 'on' : ''}" onclick="toggleDeviceItem(${idx})">${isOn ? 'ON' : 'OFF'}</button>
+                        <button class="btn-del" onclick="deleteDeviceItem(${idx})" title="Hapus Alat">🗑</button>
+                    </div>`;
+            }).join("");
+        }
+
+        function closeWindow() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'CLOSE_MODAL' }, '*');
+            } else {
+                window.location.href = '../index.html';
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.style.display = "block";
+            setTimeout(() => t.style.display = "none", 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        }
+
+        function initMqtt() {
+            client = mqtt.connect(MQTT_BROKER, {
+                clientId: "dini_devwin_" + Math.random().toString(16).slice(2, 8),
+                clean: true
+            });
+            client.on("connect", () => {
+                document.getElementById("syncStatus").innerHTML = `<span style="color:#00FF66;">● Sinkron Real-Time dengan Desktop</span>`;
+                client.subscribe(`${TOPIC_PREFIX}/state/devices_json`);
+                client.subscribe(`${TOPIC_PREFIX}/state/pln_watt`);
+                client.subscribe(`${TOPIC_PREFIX}/state/total_watt`);
+                client.publish(`${TOPIC_PREFIX}/cmd/request_sync`, "SYNC");
+            });
+            client.on("message", (topic, payload) => {
+                const val = payload.toString();
+                if (topic === `${TOPIC_PREFIX}/state/devices_json`) {
+                    try {
+                        const list = JSON.parse(val);
+                        if (Array.isArray(list)) {
+                            appData.devices = list;
+                            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+                            renderAll();
+                        }
+                    } catch { }
+                } else if (topic === `${TOPIC_PREFIX}/state/pln_watt`) {
+                    appData.houseCapacityWatt = Number(val) || 900;
+                    renderAll();
+                } else if (topic === `${TOPIC_PREFIX}/state/total_watt`) {
+                    appData.currentTotalWatt = Number(val) || 0;
+                    renderAll();
+                }
+            });
+        }
+
+        loadLocal();
+        renderAll();
+        initMqtt();
+    </script>
+</body>
+</html>

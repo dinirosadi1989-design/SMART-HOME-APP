@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFrameworks>net9.0-android;net9.0-ios;net9.0-maccatalyst</TargetFrameworks>
@@ -14,9 +14,8 @@
 		<ApplicationTitle>Smart Home</ApplicationTitle>
 		<ApplicationId>com.diniproject.smarthome</ApplicationId>
 
-		<!-- Versions -->
-		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>1.0.2</ApplicationDisplayVersion>
+		<ApplicationVersion>3</ApplicationVersion>
 
 		<WindowsPackageType>None</WindowsPackageType>
 
@@ -48,6 +47,95 @@
 
 		<!-- Raw Assets -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+		<!-- Ambil wwwroot langsung dari SMART_HOME.Server (1 sumber untuk Web, Server & HP!) -->
+		<MauiAsset Include="..\SMART_HOME.Server\wwwroot\**" LogicalName="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <MauiAsset Remove="Resources\Raw\wwwroot\css\glow-theme.css" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\index.html" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\js\mqtt-service.js" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\views\ac-remote.html" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\views\agenda-settings.html" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\views\all-cctv.html" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\views\device-settings.html" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\views\lamp-settings.html" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\views\main-settings.html" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\views\mobile-responsive.css" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\views\notif-settings.html" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\views\security-gate.html" />
+	  <MauiAsset Remove="Resources\Raw\wwwroot\views\water-monitor.html" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <MauiCss Remove="Resources\Raw\wwwroot\css\glow-theme.css" />
+	  <MauiCss Remove="Resources\Raw\wwwroot\views\mobile-responsive.css" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Content Include="Resources\Raw\wwwroot\css\glow-theme.css">
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\index.html">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\js\mqtt-service.js">
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\views\ac-remote.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\views\agenda-settings.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\views\all-cctv.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\views\device-settings.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\views\lamp-settings.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\views\main-settings.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\views\mobile-responsive.css">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\views\notif-settings.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\views\security-gate.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
+	  <Content Include="Resources\Raw\wwwroot\views\water-monitor.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+	    <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	  </Content>
 	</ItemGroup>
 
 	<ItemGroup>

@@ -3,10 +3,16 @@
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net8.0-windows</TargetFramework>
-		<!-- sesuaikan versi .NET Anda (net6/net7/net8) -->
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
+
+		<!-- TAMBAHKAN ATAU PERBARUI BARIS VERSI DI SINI -->
+		<Version>1.0.2</Version>
+		<AssemblyVersion>1.0.2.0</AssemblyVersion>
+		<FileVersion>1.0.2.0</FileVersion>
+		<InformationalVersion>1.0.2</InformationalVersion>
+
 		<Platforms>AnyCPU;x64</Platforms>
 	</PropertyGroup>
 
@@ -70,7 +76,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Include="C:\Users\Imas ms\Music\SMART HOME\.github\workflows\build-apk.yml" Link="build-apk.yml" />
+	  <None Include="C:\Users\Imas ms\Music\SMART HOME\.github\workflows\build-apk.yml" Link=".github\workflows\build-apk.yml" />
 	</ItemGroup>
 
 	<ItemGroup>

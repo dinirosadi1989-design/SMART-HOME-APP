@@ -1,0 +1,665 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dini's Home - View All CCTV</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Poppins, Arial, sans-serif;
+            color: #ffffff;
+            background: radial-gradient(ellipse at 50% 25%, #0B2454 0%, #051330 55%, #02081A 100%);
+            overflow: hidden;
+        }
+
+        .main-grid {
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 16px;
+        }
+
+        .cctv-header {
+            border-radius: 18px;
+            background: rgba(8, 27, 62, 0.5);
+            border: 1.5px solid rgba(0, 240, 255, 0.25);
+            padding: 12px 18px;
+            box-shadow: 0 0 30px rgba(0, 166, 255, 0.55);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .cam-svg-icon {
+            width: 26px;
+            height: 26px;
+            fill: #00E5FF;
+            margin-right: 12px;
+            filter: drop-shadow(0 0 10px #00F7FF);
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            color: #FFFFFF;
+            font-size: 19px;
+            font-weight: 900;
+        }
+
+        .header-sub {
+            font-size: 12px;
+            color: #8EB1DC;
+            margin-top: 2px;
+        }
+
+        .sub-status {
+            color: #00FF66;
+            font-weight: bold;
+        }
+
+        .sub-count {
+            color: #70EFFF;
+            font-weight: bold;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-cctv {
+            border-radius: 10px;
+            padding: 7px 12px;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+            .btn-cctv:hover {
+                filter: brightness(1.18);
+                transform: translateY(-1px);
+            }
+
+        .btn-start-all {
+            background: #007A33;
+            border: 1.2px solid #00FF66;
+        }
+
+        .btn-stop-all {
+            background: #6E1414;
+            border: 1.2px solid #FF5252;
+        }
+
+        .btn-config {
+            background: #142B4E;
+            border: 1.2px solid #00D2FF;
+            color: #52E5FF;
+        }
+
+        .btn-close {
+            background: #1A2D4A;
+            border: 1.2px solid #4D7EB8;
+            padding: 7px 14px;
+        }
+
+        .grid-area {
+            position: relative;
+            min-height: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .empty-state {
+            width: 100%;
+            height: 100%;
+            border-radius: 22px;
+            border: 1.5px solid #23487A;
+            background: #07132B;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .empty-title {
+            color: #8EB1DC;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .empty-sub {
+            color: #5276A6;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .uniform-grid {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .cam-card {
+            border-radius: 20px;
+            border: 1.8px solid #38C8FF;
+            background: #07132B;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 24px rgba(0, 166, 255, 0.45);
+            min-height: 240px;
+        }
+
+        .cam-stream-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cam-off-overlay {
+            position: absolute;
+            inset: 0;
+            background: #061228;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cam-off-svg {
+            width: 52px;
+            height: 52px;
+            fill: #23487A;
+            margin-bottom: 10px;
+        }
+
+        .cam-off-badge {
+            background: rgba(255, 59, 48, 0.13);
+            border: 1px solid #FF5252;
+            border-radius: 8px;
+            padding: 5px 14px;
+            color: #FF7066;
+            font-weight: 900;
+            font-size: 13px;
+        }
+
+        .reticle {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: rgba(255,255,255,0.6);
+            border-style: solid;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .ret-tl {
+            top: 10px;
+            left: 10px;
+            border-width: 2px 0 0 2px;
+        }
+
+        .ret-tr {
+            top: 10px;
+            right: 10px;
+            border-width: 2px 2px 0 0;
+        }
+
+        .ret-bl {
+            bottom: 10px;
+            left: 10px;
+            border-width: 0 0 2px 2px;
+        }
+
+        .ret-br {
+            bottom: 10px;
+            right: 10px;
+            border-width: 0 2px 2px 0;
+        }
+
+        .cam-top-bar {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            z-index: 4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cam-info-pill {
+            background: rgba(0, 0, 0, 0.72);
+            border-radius: 8px;
+            padding: 5px 10px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .cam-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 7px;
+            background: #FF3B30;
+        }
+
+            .cam-dot.live {
+                background: #00FF66;
+                box-shadow: 0 0 8px #00FF66;
+            }
+
+        .cam-name {
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .cam-type {
+            color: #8EB1DC;
+            font-size: 11px;
+            margin-left: 6px;
+        }
+
+        .btn-cam-toggle {
+            border-radius: 8px;
+            padding: 5px 10px;
+            background: #007A33;
+            border: 1px solid #00FF66;
+            color: #FFFFFF;
+            font-size: 11.5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+            .btn-cam-toggle.live {
+                background: #8A1818;
+                border-color: #FF5252;
+            }
+
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 8, 26, 0.88);
+            backdrop-filter: blur(12px);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .config-box {
+            width: 100%;
+            max-width: 720px;
+            max-height: 88vh;
+            border-radius: 24px;
+            border: 2px solid #38C8FF;
+            background: linear-gradient(180deg, #1D3866 0%, #0F2242 25%, #061224 100%);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 36px rgba(0, 166, 255, 0.7);
+        }
+
+        .wpf-input, .wpf-select {
+            width: 100%;
+            height: 32px;
+            background: #12243D;
+            border: 1px solid #0088FF;
+            padding: 4px 8px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            border-radius: 6px;
+        }
+
+        .cam-list-box {
+            flex: 1;
+            overflow-y: auto;
+            background: #061224;
+            border: 1.5px solid #1C3C66;
+            border-radius: 14px;
+            padding: 10px;
+            margin-top: 12px;
+            max-height: 300px;
+        }
+
+        .cam-row {
+            background: #0D1E36;
+            border: 1px solid #0080FF;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 4px !important;
+            }
+
+            .wpf-window-border {
+                border-radius: 18px !important;
+                max-height: 100% !important;
+            }
+
+            .wpf-window-bg {
+                padding: 12px !important;
+                border-radius: 16px !important;
+            }
+
+            .header-title {
+                font-size: 16px !important;
+            }
+
+            .header-sub {
+                font-size: 11px !important;
+            }
+        }
+
+            .header-title {
+                font-size: 15px;
+            }
+
+            .uniform-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+    </style>
+</head>
+<body>
+    <div class="main-grid">
+        <header class="cctv-header">
+            <div class="header-left">
+                <svg class="cam-svg-icon" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" /></svg>
+                <div>
+                    <div class="header-title">VIEW ALL CCTV — MONITORING KAMERA RUMAH</div>
+                    <div class="header-sub">
+                        Status: <span id="cctvStatusText" class="sub-status">Offline</span>
+                        &nbsp;•&nbsp; Total Terdaftar: <span id="cctvCountText" class="sub-count">0</span> Kamera
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn-cctv btn-start-all" onclick="startAllCameras()">▶ Nyalakan Semua</button>
+                <button class="btn-cctv btn-stop-all" onclick="stopAllCameras()">⏹ Matikan Semua</button>
+                <button class="btn-cctv btn-config" onclick="openConfigModal()">⚙ Config &amp; Daftar CCTV</button>
+                <button class="btn-cctv btn-close" onclick="closeWindow()">✖ Tutup</button>
+            </div>
+        </header>
+
+        <main class="grid-area">
+            <div id="emptyStateBox" class="empty-state">
+                <div class="empty-title">📹 Belum Ada Kamera Terdaftar</div>
+                <div class="empty-sub">Klik tombol '⚙ Config &amp; Daftar CCTV' di kanan atas untuk menambahkan kamera.</div>
+            </div>
+            <div id="camerasUniformGrid" class="uniform-grid hidden"></div>
+        </main>
+    </div>
+
+    <div id="configModal" class="modal-bg hidden">
+        <div class="config-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <div>
+                    <h3 style="font-size:18px; font-weight:900;">⚙ Manajemen &amp; Config CCTV</h3>
+                    <p style="font-size:11.5px; color:#8EB1DC;">Tambahkan kamera HP (IP Webcam) atau Webcam Laptop</p>
+                </div>
+                <button class="btn-cctv btn-close" style="padding:5px 12px;" onclick="closeConfigModal()">✕</button>
+            </div>
+            <div style="background:#0C1D38; border:1.5px solid #0088FF; border-radius:14px; padding:12px;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                    <div><label style="font-size:11px; color:#8EB1DC;">Nama Ruangan / Kamera:</label><input id="inCamName" type="text" class="wpf-input" placeholder="Depan Rumah" /></div>
+                    <div><label style="font-size:11px; color:#8EB1DC;">Sumber Kamera:</label><select id="inCamMode" class="wpf-select"><option value="Kamera HP / IP Camera (URL)">Kamera HP / IP Camera (URL)</option><option value="Webcam Laptop / USB">Webcam Laptop / USB</option></select></div>
+                </div>
+                <div style="display:grid; grid-template-columns:2fr auto; gap:8px; align-items:end;">
+                    <div><label style="font-size:11px; color:#8EB1DC;">URL Stream MJPEG:</label><input id="inCamUrl" type="text" class="wpf-input" value="http://192.168.1.15:8080/video" /></div>
+                    <button class="btn-cctv btn-start-all" style="height:32px;" onclick="addCamera()">➕ Tambah Kamera</button>
+                </div>
+            </div>
+            <div class="cam-list-box" id="configCamList"></div>
+        </div>
+    </div>
+
+    <script>
+        const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
+        const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
+        let client = null;
+        let cameras = [];
+
+        function loadLocal() {
+            try {
+                const saved = localStorage.getItem("dinis_home_app_data");
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed.cameras)) cameras = parsed.cameras;
+                }
+            } catch { }
+        }
+
+        function saveLocal() {
+            try {
+                const saved = JSON.parse(localStorage.getItem("dinis_home_app_data") || "{}");
+                saved.cameras = cameras;
+                localStorage.setItem("dinis_home_app_data", JSON.stringify(saved));
+            } catch { }
+        }
+
+        function renderGrid() {
+            const emptyBox = document.getElementById("emptyStateBox");
+            const grid = document.getElementById("camerasUniformGrid");
+
+            const activeCount = cameras.filter(c => c.IsStreaming).length;
+            const statusEl = document.getElementById("cctvStatusText");
+            statusEl.textContent = activeCount > 0 ? `Live (${activeCount})` : "Offline";
+            statusEl.style.color = activeCount > 0 ? "#00FF66" : "#FF7066";
+            document.getElementById("cctvCountText").textContent = cameras.length;
+
+            if (!cameras || cameras.length === 0) {
+                emptyBox.classList.remove("hidden");
+                grid.classList.add("hidden");
+                return;
+            }
+
+            emptyBox.classList.add("hidden");
+            grid.classList.remove("hidden");
+
+            const cols = cameras.length === 1 ? 1 : (cameras.length <= 4 ? 2 : 3);
+            grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+            grid.innerHTML = cameras.map((cam, idx) => {
+                const isLive = !!cam.IsStreaming;
+                const url = cam.Url || "";
+                const hasHttp = isLive && url.startsWith("http");
+
+                return `
+                    <div class="cam-card">
+                        <img id="stream_img_${cam.Id}" class="cam-stream-img" src="${hasHttp ? escapeHtml(url) : ''}" style="${isLive ? 'display:block;' : 'display:none;'}" />
+
+                        ${!isLive ? `
+                        <div class="cam-off-overlay">
+                            <svg class="cam-off-svg" viewBox="0 0 24 24">
+                                <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+                            </svg>
+                            <div class="cam-off-badge">● KAMERA OFF</div>
+                        </div>` : ''}
+
+                        <div class="reticle ret-tl"></div>
+                        <div class="reticle ret-tr"></div>
+                        <div class="reticle ret-bl"></div>
+                        <div class="reticle ret-br"></div>
+
+                        <div class="cam-top-bar">
+                            <div class="cam-info-pill">
+                                <span class="cam-dot ${isLive ? 'live' : ''}"></span>
+                                <span class="cam-name">${escapeHtml(cam.Name)}</span>
+                                <span class="cam-type">(${escapeHtml(cam.SourceType)})</span>
+                            </div>
+                            <button class="btn-cam-toggle ${isLive ? 'live' : ''}" onclick="toggleCamera(${idx})">
+                                ${isLive ? '⏹ Matikan' : '▶ Hidupkan'}
+                            </button>
+                        </div>
+                    </div>`;
+            }).join("");
+
+            renderConfigList();
+        }
+
+        function renderConfigList() {
+            const box = document.getElementById("configCamList");
+            if (!cameras.length) {
+                box.innerHTML = `<div style="text-align:center; color:#5276A6; padding:20px; font-size:12.5px;">Belum ada kamera terdaftar.</div>`;
+                return;
+            }
+            box.innerHTML = cameras.map((c, idx) => `
+                    <div class="cam-row">
+                        <div>
+                            <div style="font-weight:bold; font-size:14px;">📹 ${escapeHtml(c.Name)}</div>
+                            <div style="font-size:11px; color:#38C8FF;">${escapeHtml(c.SourceType)} ${c.Url ? '• ' + escapeHtml(c.Url) : ''}</div>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <button class="btn-cam-toggle ${c.IsStreaming ? 'live' : ''}" onclick="toggleCamera(${idx})">${c.IsStreaming ? '⏹ Matikan' : '▶ Hidupkan'}</button>
+                            <button style="background:transparent; border:none; color:#FF5252; font-size:16px; cursor:pointer;" onclick="deleteCamera(${idx})" title="Hapus">🗑</button>
+                        </div>
+                    </div>`).join("");
+        }
+
+        function toggleCamera(idx) {
+            const cam = cameras[idx];
+            if (!cam) return;
+            cam.IsStreaming = !cam.IsStreaming;
+            saveLocal();
+            renderGrid();
+            if (client && client.connected) client.publish(`${TOPIC_PREFIX}/cmd/cctv_toggle`, String(cam.Id));
+        }
+
+        function startAllCameras() {
+            cameras.forEach(c => c.IsStreaming = true);
+            saveLocal();
+            renderGrid();
+            if (client && client.connected) client.publish(`${TOPIC_PREFIX}/cmd/cctv_start_all`, "ON");
+        }
+
+        function stopAllCameras() {
+            cameras.forEach(c => c.IsStreaming = false);
+            saveLocal();
+            renderGrid();
+            if (client && client.connected) client.publish(`${TOPIC_PREFIX}/cmd/cctv_stop_all`, "OFF");
+        }
+
+        function addCamera() {
+            const name = document.getElementById("inCamName").value.trim();
+            const mode = document.getElementById("inCamMode").value;
+            const url = document.getElementById("inCamUrl").value.trim();
+            if (!name) return alert("Mohon isi nama kamera!");
+
+            const newId = cameras.length ? Math.max(...cameras.map(c => c.Id || 0)) + 1 : 1;
+            cameras.push({ Id: newId, Name: name, SourceType: mode, Url: url, WebcamName: "", AutoConnect: true, IsStreaming: false });
+            document.getElementById("inCamName").value = "";
+
+            saveLocal();
+            renderGrid();
+            if (client && client.connected) client.publish(`${TOPIC_PREFIX}/cmd/cameras_json`, JSON.stringify(cameras));
+        }
+
+        function deleteCamera(idx) {
+            cameras.splice(idx, 1);
+            saveLocal();
+            renderGrid();
+            if (client && client.connected) client.publish(`${TOPIC_PREFIX}/cmd/cameras_json`, JSON.stringify(cameras));
+        }
+
+        function openConfigModal() { document.getElementById("configModal").classList.remove("hidden"); renderConfigList(); }
+        function closeConfigModal() { document.getElementById("configModal").classList.add("hidden"); }
+
+        function closeWindow() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'CLOSE_MODAL' }, '*');
+            } else {
+                window.location.href = '../index.html';
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        }
+
+        // KONEKSI MQTT YANG SUDAH BERSIH & URUT
+        function initMqtt() {
+            client = mqtt.connect(MQTT_BROKER, {
+                clientId: "dini_cctv_" + Math.random().toString(16).slice(2, 8),
+                clean: true
+            });
+
+            client.on("connect", () => {
+                client.subscribe(`${TOPIC_PREFIX}/state/cameras_json`);
+                client.subscribe(`${TOPIC_PREFIX}/state/cam_frame/#`);
+                client.publish(`${TOPIC_PREFIX}/cmd/request_sync`, "SYNC");
+            });
+
+            client.on("message", (topic, payload) => {
+                if (topic === `${TOPIC_PREFIX}/state/cameras_json`) {
+                    try {
+                        const list = JSON.parse(payload.toString());
+                        if (Array.isArray(list)) {
+                            cameras = list;
+                            saveLocal();
+                            renderGrid();
+                        }
+                    } catch { }
+                } else if (topic.startsWith(`${TOPIC_PREFIX}/state/cam_frame/`)) {
+                    const camId = topic.split('/').pop();
+                    const imgEl = document.getElementById(`stream_img_${camId}`);
+                    if (imgEl) {
+                        imgEl.src = payload.toString();
+                        imgEl.style.display = "block";
+                    }
+                }
+            });
+        }
+
+        loadLocal();
+        renderGrid();
+        initMqtt();
+    </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Windows;
 
 namespace SMART_HOME.Views
@@ -39,7 +40,33 @@ namespace SMART_HOME.Views
             distWin.Show();
         }
 
-        // Tombol Preview Web Pelanggan (Buka Browser Lokal)
+        // 5. Membuka / Test Aplikasi Desktop Utama (MainWindow)
+        private void MenuDesktopApp_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                // Cek apakah MainWindow sudah terbuka agar tidak duplikat (menghindari bentrok port COM/Server)
+                var existingMain = Application.Current.Windows.OfType<MainWindow>().FirstOrDefault();
+                if (existingMain != null)
+                {
+                    if (existingMain.WindowState == WindowState.Minimized)
+                        existingMain.WindowState = WindowState.Normal;
+
+                    existingMain.Activate();
+                }
+                else
+                {
+                    var mainWin = new MainWindow();
+                    mainWin.Show();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Gagal membuka MainWindow: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        // 6. Tombol Preview Web Pelanggan (Buka Browser Lokal)
         private void BtnPreviewWeb_Click(object sender, RoutedEventArgs e)
         {
             try

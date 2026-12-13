@@ -1,0 +1,677 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manajemen Lampu Ruangan</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Poppins, Arial, sans-serif;
+            color: #ffffff;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+            body.standalone {
+                background: radial-gradient(ellipse at 50% 25%, #0B2454 0%, #051330 55%, #02081A 100%);
+            }
+
+        /* Outer Border NeonBorder3D + OuterNeonGlow persis XAML */
+        .wpf-window-border {
+            width: 100%;
+            max-width: 880px;
+            height: 100%;
+            max-height: 700px;
+            border-radius: 28px;
+            padding: 2.5px;
+            background: linear-gradient(135deg, #70EFFF 0%, #0088FF 45%, #0040B8 100%);
+            box-shadow: 0 0 30px rgba(0, 166, 255, 0.9);
+            display: flex;
+        }
+
+        /* Deep3DCardFill persis XAML */
+        .wpf-window-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 25.5px;
+            background: linear-gradient(180deg, #1D3866 0%, #0F2242 20%, #061224 60%, #020814 100%);
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ================= ROW 0: HEADER ================= */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .bulb-header-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            background: #162E52;
+            border: 1.8px solid #FFD700;
+            box-shadow: 0 0 30px rgba(255, 200, 0, 0.85); /* BulbAura */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-right: 14px;
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: #FFFFFF;
+            line-height: 1.15;
+        }
+
+        .header-sub {
+            font-size: 13px;
+            color: #8EB1DC;
+            margin-top: 2px;
+        }
+
+        .btn-close-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            background: #14284A;
+            border: 1.5px solid #00D2FF;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+            .btn-close-circle:hover {
+                background: #1F3C66;
+                transform: scale(1.05);
+            }
+
+        /* ================= ROW 1: 3 KARTU RINGKASAN ================= */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-shrink: 0;
+        }
+
+        .sum-card {
+            background: #0C1D38;
+            border-radius: 18px;
+            padding: 12px 16px;
+            border: 1.5px solid #0088FF;
+        }
+
+            .sum-card.green {
+                border-color: #00FF66;
+            }
+
+            .sum-card.gold {
+                border-color: #FFD000;
+            }
+
+        .sum-label {
+            color: #8EB1DC;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .sum-val-row {
+            display: flex;
+            align-items: baseline;
+            margin-top: 4px;
+        }
+
+        .sum-num {
+            font-size: 28px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .sum-unit {
+            font-size: 15px;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        /* ================= ROW 2: DAFTAR SAKLAR LAMPU ================= */
+        .list-container {
+            flex: 1;
+            min-height: 0;
+            border-radius: 20px;
+            background: #061224;
+            border: 1.5px solid #1C3C66;
+            padding: 12px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+            .list-container::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .list-container::-webkit-scrollbar-track {
+                background: rgba(5, 19, 48, 0.5);
+                border-radius: 99px;
+            }
+
+            .list-container::-webkit-scrollbar-thumb {
+                background: rgba(0, 229, 255, 0.45);
+                border-radius: 99px;
+            }
+
+        .empty-text {
+            color: #5276A6;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .lamp-item {
+            background: #0D1E36;
+            border: 1.2px solid #1F3C64;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            padding: 12px 16px;
+            display: grid;
+            grid-template-columns: auto 1fr auto auto;
+            align-items: center;
+            transition: 0.22s;
+        }
+
+            .lamp-item.is-on {
+                background: #12274A;
+                border: 1.8px solid #00D2FF;
+            }
+
+        .lamp-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #162740;
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: 0.22s;
+        }
+
+        .lamp-item.is-on .lamp-icon-box {
+            background: rgba(255, 200, 0, 0.20);
+            box-shadow: 0 0 14px rgba(255, 200, 0, 0.45);
+        }
+
+        .room-name {
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .lamp-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 2px;
+            font-size: 12px;
+        }
+
+        .lamp-name {
+            color: #38C8FF;
+            font-size: 13px;
+            margin-right: 10px;
+        }
+
+        .pin-lbl {
+            color: #6B8CB8;
+        }
+
+        .pin-val {
+            color: #00E5FF;
+            font-weight: 600;
+            margin-left: 3px;
+        }
+
+        .watt-badge {
+            background: #162947;
+            border-radius: 12px;
+            border: 1.2px solid #254A78;
+            padding: 6px 14px;
+            margin: 0 15px;
+            display: inline-flex;
+            align-items: baseline;
+            white-space: nowrap;
+        }
+
+        .watt-num {
+            color: #FFD700;
+            font-weight: 900;
+            font-size: 15px;
+        }
+
+        .watt-u {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 12px;
+            margin-left: 3px;
+        }
+
+        /* Tombol Saklar Toggle Kapsul 3D + PearlKnob3D persis XAML */
+        .pearl-toggle {
+            width: 92px;
+            height: 36px;
+            border-radius: 18px;
+            background: #1A2638;
+            border: 1.5px solid #354B6B;
+            padding: 0 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.22s;
+            flex-shrink: 0;
+        }
+
+        .pearl-knob {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E8F1FC 55%, #9AB3D6 100%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+        }
+
+        .pearl-text {
+            color: #A2B7D4;
+            font-weight: 900;
+            font-size: 13px;
+        }
+
+        .pearl-toggle.on {
+            background: #0072FF;
+            border-color: #70EFFF;
+            box-shadow: 0 0 18px rgba(0, 247, 255, 0.85); /* CyanFlare */
+            flex-direction: row-reverse;
+        }
+
+            .pearl-toggle.on .pearl-text {
+                color: #FFFFFF;
+            }
+
+        /* ================= ROW 3: FOOTER ================= */
+        .footer-row {
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .footer-left {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-all-on {
+            background: #0066D6;
+            border: 1.5px solid #00D2FF;
+            padding: 10px 18px;
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .btn-all-on:hover {
+                background: #007BFF;
+            }
+
+        .btn-all-off {
+            background: #1D2A3D;
+            border: 1.5px solid #3D567B;
+            padding: 10px 18px;
+            color: #B0C4DE;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .btn-all-off:hover {
+                background: #293B54;
+                color: #fff;
+            }
+
+        .btn-footer-close {
+            background: #0C203F;
+            border: 1.8px solid #0088FF;
+            padding: 10px 24px;
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .btn-footer-close:hover {
+                background: #143260;
+                border-color: #70EFFF;
+            }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0D1E36;
+            border: 1.5px solid #FFD700;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: bold;
+            box-shadow: 0 0 16px rgba(255, 200, 0, 0.4);
+            display: none;
+            z-index: 99;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 4px !important;
+            }
+
+            .wpf-window-border {
+                border-radius: 18px !important;
+                max-height: 100% !important;
+            }
+
+            .wpf-window-bg {
+                padding: 12px !important;
+                border-radius: 16px !important;
+            }
+
+            .header-title {
+                font-size: 16px !important;
+            }
+
+            .header-sub {
+                font-size: 11px !important;
+            }
+        }
+
+            .header-title {
+                font-size: 18px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .lamp-item {
+                grid-template-columns: auto 1fr auto;
+                gap: 8px;
+            }
+
+            .watt-badge {
+                display: none;
+            }
+    </style>
+</head>
+<body>
+    <div id="toast"></div>
+
+    <div class="wpf-window-border">
+        <div class="wpf-window-bg">
+            <!-- ROW 0: HEADER -->
+            <div class="header-row">
+                <div class="header-left">
+                    <div class="bulb-header-badge">💡</div>
+                    <div>
+                        <div class="header-title">Manajemen Lampu Ruangan</div>
+                        <div class="header-sub">Daftar lampu yang terdaftar otomatis dari Menu Pengaturan Peralatan</div>
+                    </div>
+                </div>
+                <button class="btn-close-circle" onclick="closeWindow()" title="Tutup">✕</button>
+            </div>
+
+            <!-- ROW 1: 3 KARTU RINGKASAN -->
+            <div class="summary-grid">
+                <div class="sum-card">
+                    <div class="sum-label">TOTAL TITIK TERDAFTAR</div>
+                    <div class="sum-val-row">
+                        <span id="sumTotalCount" class="sum-num" style="color:#FFFFFF;">0</span>
+                        <span class="sum-unit" style="color:#8EB1DC;">Titik</span>
+                    </div>
+                </div>
+
+                <div class="sum-card green">
+                    <div class="sum-label">LAMPU AKTIF SAAT INI</div>
+                    <div class="sum-val-row">
+                        <span id="sumActiveCount" class="sum-num" style="color:#00FF66;">0</span>
+                        <span class="sum-unit" style="color:#00FF66;">Lampu (ON)</span>
+                    </div>
+                </div>
+
+                <div class="sum-card gold">
+                    <div class="sum-label">TOTAL BEBAN DAYA LAMPU</div>
+                    <div class="sum-val-row">
+                        <span id="sumTotalWatt" class="sum-num" style="color:#FFD700;">0</span>
+                        <span class="sum-unit" style="color:#FFD700; font-weight:bold;">Watt</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2: DAFTAR SAKLAR LAMPU -->
+            <div class="list-container" id="lampListContainer"></div>
+
+            <!-- ROW 3: FOOTER -->
+            <div class="footer-row">
+                <div class="footer-left">
+                    <button class="btn-all-on" onclick="turnAllLamps('ON')">Nyalakan Semua</button>
+                    <button class="btn-all-off" onclick="turnAllLamps('OFF')">Matikan Semua</button>
+                </div>
+                <button class="btn-footer-close" onclick="closeWindow()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
+        const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
+        let client = null;
+
+        if (window.self === window.top) {
+            document.body.classList.add("standalone");
+        }
+
+        let appData = {
+            devices: [],
+            isLampOn: false
+        };
+
+        function loadLocal() {
+            try {
+                const saved = localStorage.getItem("dinis_home_app_data");
+                if (saved) appData = { ...appData, ...JSON.parse(saved) };
+            } catch { }
+        }
+
+        function saveLocalAndNotifyParent() {
+            const lamps = getLamps();
+            appData.isLampOn = lamps.some(l => (l.IsActive !== undefined ? l.IsActive : l.active));
+            const activeCount = lamps.filter(l => (l.IsActive !== undefined ? l.IsActive : l.active)).length;
+            appData.lampBadgeText = activeCount > 0 ? `${activeCount} Nyala` : "Padam";
+
+            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'DATA_UPDATED' }, '*');
+            }
+        }
+
+        function getLamps() {
+            return (appData.devices || []).filter(d => (d.Category || d.category) === "Lampu");
+        }
+
+        function renderLamps() {
+            const lamps = getLamps();
+            const activeLamps = lamps.filter(l => (l.IsActive !== undefined ? l.IsActive : l.active));
+            const totalWatt = activeLamps.reduce((sum, l) => sum + (Number(l.Watt !== undefined ? l.Watt : l.watt) || 0), 0);
+
+            document.getElementById("sumTotalCount").textContent = lamps.length;
+            document.getElementById("sumActiveCount").textContent = activeLamps.length;
+            document.getElementById("sumTotalWatt").textContent = totalWatt;
+
+            const box = document.getElementById("lampListContainer");
+            if (lamps.length === 0) {
+                box.innerHTML = `<div class="empty-text">Belum ada lampu terdaftar. Silakan tambahkan peralatan jenis 'Lampu' di Menu Pengaturan Alat.</div>`;
+                return;
+            }
+
+            box.innerHTML = lamps.map(l => {
+                const id = l.Id !== undefined ? l.Id : l.id;
+                const room = l.Room || l.room || "Ruangan";
+                const name = l.DeviceName || l.name || "Lampu";
+                const pin = l.PinArduino || l.pin || "Pin D2";
+                const watt = l.Watt !== undefined ? l.Watt : (l.watt || 0);
+                const isOn = !!(l.IsActive !== undefined ? l.IsActive : l.active);
+
+                return `
+                <div class="lamp-item ${isOn ? 'is-on' : ''}">
+                    <div class="lamp-icon-box">💡</div>
+                    <div>
+                        <div class="room-name">${escapeHtml(room)}</div>
+                        <div class="lamp-meta">
+                            <span class="lamp-name">${escapeHtml(name)}</span>
+                            <span class="pin-lbl">Kontrol:</span>
+                            <span class="pin-val">${escapeHtml(pin)}</span>
+                        </div>
+                    </div>
+                    <div class="watt-badge">
+                        <span class="watt-num">${watt}</span>
+                        <span class="watt-u">W</span>
+                    </div>
+                    <button class="pearl-toggle ${isOn ? 'on' : ''}" onclick="toggleSingleLamp(${id})">
+                        <span class="pearl-knob"></span>
+                        <span class="pearl-text">${isOn ? 'ON' : 'OFF'}</span>
+                    </button>
+                </div>`;
+            }).join("");
+        }
+
+        function toggleSingleLamp(id) {
+            const dev = appData.devices.find(d => (d.Id !== undefined ? d.Id : d.id) === id);
+            if (!dev) return;
+
+            const next = !(dev.IsActive !== undefined ? dev.IsActive : dev.active);
+            dev.IsActive = next;
+            dev.active = next;
+
+            saveLocalAndNotifyParent();
+            renderLamps();
+
+            if (client && client.connected) {
+                client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
+            }
+        }
+
+        function turnAllLamps(stateStr) {
+            const state = (stateStr === "ON");
+            appData.devices.forEach(d => {
+                if ((d.Category || d.category) === "Lampu") {
+                    d.IsActive = state;
+                    d.active = state;
+                }
+            });
+
+            saveLocalAndNotifyParent();
+            renderLamps();
+
+            if (client && client.connected) {
+                client.publish(`${TOPIC_PREFIX}/cmd/all_lamps`, stateStr);
+            }
+            showToast(state ? "💡 Semua lampu ruangan dinyalakan!" : "Semua lampu ruangan dimatikan!");
+        }
+
+        function closeWindow() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'CLOSE_MODAL' }, '*');
+            } else {
+                window.location.href = '../index.html';
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.style.display = "block";
+            setTimeout(() => t.style.display = "none", 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        }
+
+        function initMqtt() {
+            client = mqtt.connect(MQTT_BROKER, {
+                clientId: "dini_lamps_" + Math.random().toString(16).slice(2, 8),
+                clean: true
+            });
+            client.on("connect", () => {
+                client.subscribe(`${TOPIC_PREFIX}/state/devices_json`);
+                client.publish(`${TOPIC_PREFIX}/cmd/request_sync`, "SYNC");
+            });
+            client.on("message", (topic, payload) => {
+                if (topic === `${TOPIC_PREFIX}/state/devices_json`) {
+                    try {
+                        const list = JSON.parse(payload.toString());
+                        if (Array.isArray(list)) {
+                            appData.devices = list;
+                            saveLocalAndNotifyParent();
+                            renderLamps();
+                        }
+                    } catch { }
+                }
+            });
+        }
+
+        loadLocal();
+        renderLamps();
+        initMqtt();
+    </script>
+</body>
+</html>

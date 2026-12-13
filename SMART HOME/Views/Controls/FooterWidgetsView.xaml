@@ -9,10 +9,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- ========================================================================= -->
-        <!-- 1. AGENDA & JADWAL HARIAN (DINAMIS DARI DATA & BISA DIKLIK KIRIM WA)       -->
-        <!-- ========================================================================= -->
-        <!-- ========================================================================= -->
-        <!-- 1. AGENDA & JADWAL HARIAN (TAMPILAN 3D MULTI-WARNA & TEKS UTUH)           -->
+        <!-- 1. AGENDA & JADWAL HARIAN (100% DATA ASLI, TANPA DUMMY)                   -->
         <!-- ========================================================================= -->
         <Border Grid.Column="0" CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="0,0,12,0">
             <Grid>
@@ -48,8 +45,35 @@
                         </StackPanel>
                     </DockPanel>
 
+                    <!-- Tampilan Kosong Jika Belum Ada Data Agenda (Bukan Dummy) -->
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DailySchedules.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="📅 Belum ada agenda tersimpan" Foreground="#8EB1DC" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Klik ikon ⚙ di pojok kanan atas untuk menambahkan jadwal keluarga." Foreground="#5A7EA8" FontSize="11.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    </StackPanel>
+
                     <!-- Daftar Kartu Agenda Multi-Warna 3D -->
                     <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                        <ScrollViewer.Style>
+                            <Style TargetType="ScrollViewer">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DailySchedules.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ScrollViewer.Style>
+
                         <ItemsControl ItemsSource="{Binding DailySchedules}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -63,10 +87,8 @@
                                         <Button.Template>
                                             <ControlTemplate TargetType="Button">
                                                 <Border x:Name="cardBorder" CornerRadius="20" MinWidth="115" MaxWidth="130" Padding="12,10">
-                                                    <!-- Gradasi Warna Dinamis Sesuai Kategori Agenda -->
                                                     <Border.Style>
                                                         <Style TargetType="Border">
-                                                            <!-- Default Biru Sekolah/Elektrik -->
                                                             <Setter Property="Background">
                                                                 <Setter.Value>
                                                                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -81,7 +103,6 @@
                                                                 </Setter.Value>
                                                             </Setter>
                                                             <Style.Triggers>
-                                                                <!-- Ungu Royale untuk Ngaji / Belajar / Edukasi -->
                                                                 <DataTrigger Binding="{Binding CardTheme}" Value="Purple">
                                                                     <Setter Property="Background">
                                                                         <Setter.Value>
@@ -97,7 +118,6 @@
                                                                         </Setter.Value>
                                                                     </Setter>
                                                                 </DataTrigger>
-                                                                <!-- Oranye Emas Hangat untuk Kerja / Kantor -->
                                                                 <DataTrigger Binding="{Binding CardTheme}" Value="Orange">
                                                                     <Setter Property="Background">
                                                                         <Setter.Value>
@@ -113,7 +133,6 @@
                                                                         </Setter.Value>
                                                                     </Setter>
                                                                 </DataTrigger>
-                                                                <!-- Hijau Teal untuk Keamanan / Mode Malam -->
                                                                 <DataTrigger Binding="{Binding CardTheme}" Value="Teal">
                                                                     <Setter Property="Background">
                                                                         <Setter.Value>
@@ -134,27 +153,18 @@
                                                     </Border.Style>
 
                                                     <Grid>
-                                                        <!-- Pantulan Kaca 3D Sudut Atas -->
                                                         <Border CornerRadius="18" BorderThickness="1.2,1.2,0,0" BorderBrush="#80FFFFFF" Margin="-10,-8"/>
-
                                                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                            <!-- Ikon Vektor Putih Bersih & Tajam -->
                                                             <Path Data="{Binding IconPathData}" Fill="White" Stretch="Uniform" Width="28" Height="28" HorizontalAlignment="Center" Margin="0,0,0,6">
                                                                 <Path.Effect>
                                                                     <DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.4"/>
                                                                 </Path.Effect>
                                                             </Path>
-
-                                                            <!-- Pill Jam Agenda -->
                                                             <Border Background="#40000000" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center" Margin="0,0,0,4">
                                                                 <TextBlock Text="{Binding Time, StringFormat='{}{0} WIB'}" Foreground="#FFE875" FontWeight="Black" FontSize="13"/>
                                                             </Border>
-
-                                                            <!-- Judul Kegiatan Utuh (Wrap, Tidak Terpotong ...) -->
                                                             <TextBlock Text="{Binding Title}" Foreground="White" FontWeight="Bold" FontSize="12.5" 
                                                                        TextWrapping="Wrap" TextAlignment="Center" MaxWidth="150" LineHeight="15"/>
-
-                                                            <!-- Kategori Tag -->
                                                             <TextBlock Text="{Binding Category}" Foreground="#D4EAFF" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,4,0,0" Opacity="0.9"/>
                                                         </StackPanel>
                                                     </Grid>
@@ -171,7 +181,7 @@
         </Border>
 
         <!-- ========================================================================= -->
-        <!-- 2. INFORMASI DAYA RUMAH                                                   -->
+        <!-- 2. INFORMASI DAYA RUMAH (REAL-TIME DARI PERANGKAT AKTIF)                  -->
         <!-- ========================================================================= -->
         <Border Grid.Column="1" CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="6,0,6,0">
             <Grid>
@@ -182,10 +192,13 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <StackPanel Orientation="Horizontal">
-                        <Path Data="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z" Fill="#00E5FF" Stretch="Uniform" Width="22" Height="22" Margin="0,0,8,0"/>
-                        <TextBlock Text="Informasi Rumah" Foreground="White" FontWeight="Bold" FontSize="18"/>
-                    </StackPanel>
+                    <DockPanel Grid.Row="0">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <Path Data="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z" Fill="#00E5FF" Stretch="Uniform" Width="22" Height="22" Margin="0,0,8,0"/>
+                            <TextBlock Text="Informasi Rumah" Foreground="White" FontWeight="Bold" FontSize="18"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding LoadPercentage, StringFormat='{}{0}%'}" FontSize="14" FontWeight="Black" Foreground="#70EFFF" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </DockPanel>
 
                     <StackPanel Grid.Row="1" VerticalAlignment="Center">
                         <DockPanel Margin="0,8">
@@ -193,7 +206,18 @@
                                 <Path Data="M7 2v11h3v9l7-12h-4l4-8z" Fill="#FFD000" Stretch="Uniform" Width="22" Height="22" Margin="0,0,12,0" Effect="{StaticResource BulbAura}"/>
                                 <TextBlock Text="Daya Listrik Aktif" Foreground="#8EB1DC" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <TextBlock Text="{Binding CurrentTotalWatt, StringFormat='{}{0} W'}" Foreground="#00FF66" FontWeight="Black" FontSize="22" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding CurrentTotalWatt, StringFormat='{}{0} W'}" FontWeight="Black" FontSize="22" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#00FF66"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsOverloaded}" Value="True">
+                                                <Setter Property="Foreground" Value="#FF4D4D"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </DockPanel>
                         <DockPanel Margin="0,8">
                             <StackPanel Orientation="Horizontal">
@@ -208,7 +232,7 @@
         </Border>
 
         <!-- ========================================================================= -->
-        <!-- 3. KEAMANAN & TOMBOL LAPORAN WHATSAPP                                      -->
+        <!-- 3. KEAMANAN & WA (DINAMIS SESUAI STATUS PINTU, OVERLOAD & KONFIGURASI WA) -->
         <!-- ========================================================================= -->
         <Border Grid.Column="2" CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="12,0,0,0">
             <Grid>
@@ -227,10 +251,84 @@
                     </StackPanel>
 
                     <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,4">
-                        <Border Width="44" Height="44" CornerRadius="22" Background="#0C3B1E" BorderBrush="#00FF66" BorderThickness="2" Effect="{StaticResource GreenFlare}" HorizontalAlignment="Center" Margin="0,0,0,4">
-                            <Path Data="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" Fill="#00FF66" Stretch="Uniform" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="42" Height="42" CornerRadius="21" BorderThickness="2" HorizontalAlignment="Center" Margin="0,0,0,4">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#0C3B1E"/>
+                                    <Setter Property="BorderBrush" Value="#00FF66"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDoorLocked}" Value="False">
+                                            <Setter Property="Background" Value="#3B280C"/>
+                                            <Setter Property="BorderBrush" Value="#FFA500"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsOverloaded}" Value="True">
+                                            <Setter Property="Background" Value="#3B0C0C"/>
+                                            <Setter Property="BorderBrush" Value="#FF4D4D"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Path Stretch="Uniform" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Data" Value="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                                        <Setter Property="Fill" Value="#00FF66"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDoorLocked}" Value="False">
+                                                <Setter Property="Data" Value="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                                                <Setter Property="Fill" Value="#FFB300"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsOverloaded}" Value="True">
+                                                <Setter Property="Data" Value="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                                                <Setter Property="Fill" Value="#FF4D4D"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
                         </Border>
-                        <TextBlock Text="Semua Terpantau" Foreground="#00FF66" FontWeight="Black" FontSize="14" HorizontalAlignment="Center"/>
+
+                        <TextBlock FontWeight="Black" FontSize="13.5" HorizontalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="Semua Terpantau Aman"/>
+                                    <Setter Property="Foreground" Value="#00FF66"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDoorLocked}" Value="False">
+                                            <Setter Property="Text" Value="Pintu Terbuka 🔓"/>
+                                            <Setter Property="Foreground" Value="#FFB300"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsOverloaded}" Value="True">
+                                            <Setter Property="Text" Value="⚠️ LISTRIK OVERLOAD!"/>
+                                            <Setter Property="Foreground" Value="#FF4D4D"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <TextBlock FontSize="10.5" HorizontalAlignment="Center" Margin="0,2,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{Binding WaTargetPhone, StringFormat='WA: {0}'}"/>
+                                    <Setter Property="Foreground" Value="#8EB1DC"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WaTargetPhone}" Value="">
+                                            <Setter Property="Text" Value="Nomor WA belum diatur"/>
+                                            <Setter Property="Foreground" Value="#64748B"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding WaTargetPhone}" Value="{x:Null}">
+                                            <Setter Property="Text" Value="Nomor WA belum diatur"/>
+                                            <Setter Property="Foreground" Value="#64748B"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsWaEnabled}" Value="False">
+                                            <Setter Property="Text" Value="Notif WA Dinonaktifkan"/>
+                                            <Setter Property="Foreground" Value="#FF7066"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
 
                     <Button Grid.Row="2" Command="{Binding SendStatusToWaCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Kirim rekap status rumah &amp; agenda ke nomor WA">

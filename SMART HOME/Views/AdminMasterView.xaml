@@ -3,135 +3,84 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DINI'S PROJECT (SMART HOME CONTROL) - SERVER &amp; ADMIN PANEL" 
         Height="850" Width="1340"
+        MinHeight="680" MinWidth="1024"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
-        Background="#080B14" Foreground="#FFFFFF"
+        Background="#060913" Foreground="#FFFFFF"
         FontFamily="Segoe UI">
 
     <Window.Resources>
-        <!-- Palet Warna Glow Accent -->
+        <!-- Palet Warna Aksen Profesional -->
         <SolidColorBrush x:Key="GlowCyan" Color="#00E5FF"/>
-        <SolidColorBrush x:Key="GlowPurple" Color="#B388FF"/>
-        <SolidColorBrush x:Key="GlowPink" Color="#FF4081"/>
-        <SolidColorBrush x:Key="GlowGreen" Color="#00E676"/>
-        <SolidColorBrush x:Key="TextDim" Color="#8E99B7"/>
+        <SolidColorBrush x:Key="GlowPurple" Color="#A78BFA"/>
+        <SolidColorBrush x:Key="GlowPink" Color="#F43F5E"/>
+        <SolidColorBrush x:Key="GlowGreen" Color="#10B981"/>
+        <SolidColorBrush x:Key="GlowAmber" Color="#F59E0B"/>
+        <SolidColorBrush x:Key="GlowBlue" Color="#38BDF8"/>
+        <SolidColorBrush x:Key="TextDim" Color="#94A3B8"/>
 
-        <!-- STYLE GLASSMORPHISM TILE BUTTON MODERN -->
-        <Style x:Key="GlassTileButton" TargetType="Button">
-            <Setter Property="Width" Value="260"/>
-            <Setter Property="Height" Value="250"/>
-            <Setter Property="Margin" Value="20"/>
+        <!-- STYLE KARTU GLASSMORPHISM PROFESIONAL (BEBAS ERROR TEMPLATE) -->
+        <Style x:Key="ProGlassCardButton" TargetType="Button">
+            <Setter Property="Width" Value="355"/>
+            <Setter Property="Height" Value="190"/>
+            <Setter Property="Margin" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Grid>
-                            <!-- GLOW DI BELAKANG KARTU -->
-                            <Border x:Name="glowShadow" CornerRadius="28" Margin="4">
-                                <Border.Background>
-                                    <SolidColorBrush Color="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=BorderBrush.(SolidColorBrush.Color)}"/>
-                                </Border.Background>
+                        <Grid x:Name="cardRoot" RenderTransformOrigin="0.5,0.5">
+                            <!-- Glow Ambient Halus di Belakang Kartu -->
+                            <Border x:Name="glowShadow" CornerRadius="22" Margin="6" Opacity="0.22"
+                                    Background="{TemplateBinding BorderBrush}">
                                 <Border.Effect>
-                                    <DropShadowEffect Color="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=BorderBrush.(SolidColorBrush.Color)}"
-                                                      BlurRadius="30" ShadowDepth="4" Opacity="0.25"/>
+                                    <BlurEffect Radius="26"/>
                                 </Border.Effect>
                             </Border>
 
-                            <!-- KARTU KACA SEJATI (DARK FROSTED GLASS) -->
-                            <Border x:Name="glassCard" CornerRadius="26" Padding="18" BorderThickness="1.5">
-                                <!-- Background Kaca Gelap Transparan (Bukan Warna Solid Pekat) -->
+                            <!-- Kartu Kaca Gelap Utama -->
+                            <Border x:Name="glassCard" CornerRadius="20" Padding="22,18" BorderThickness="1.3"
+                                    BorderBrush="{TemplateBinding BorderBrush}">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Color="#25FFFFFF" Offset="0.0"/>
-                                        <GradientStop Color="#10182840" Offset="0.5"/>
-                                        <GradientStop Color="#1A0D1526" Offset="1.0"/>
+                                        <GradientStop Color="#EB11192C" Offset="0.0"/>
+                                        <GradientStop Color="#F00B1120" Offset="0.6"/>
+                                        <GradientStop Color="#F5070B14" Offset="1.0"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
 
-                                <!-- Border Kilau Kaca Reflektif -->
-                                <Border.BorderBrush>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Color="#80FFFFFF" Offset="0.0"/>
-                                        <GradientStop Color="#20FFFFFF" Offset="0.5"/>
-                                        <GradientStop Color="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=BorderBrush.(SolidColorBrush.Color)}" Offset="1.0"/>
-                                    </LinearGradientBrush>
-                                </Border.BorderBrush>
-
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-
-                                    <!-- JUDUL DI ATAS ICON -->
-                                    <TextBlock Grid.Row="0" Text="{TemplateBinding Content}" 
-                                               Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" 
-                                               TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,12">
-                                        <TextBlock.Effect>
-                                            <DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="2" Opacity="0.8"/>
-                                        </TextBlock.Effect>
-                                    </TextBlock>
-
-                                    <!-- DUDUKAN ICON BERSIH -->
-                                    <Border Grid.Row="1" Width="85" Height="85" CornerRadius="22" 
-                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            BorderThickness="1.5">
-                                        <!-- Border Berpendar Aksen Warna -->
-                                        <Border.BorderBrush>
-                                            <SolidColorBrush Color="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=BorderBrush.(SolidColorBrush.Color)}"/>
-                                        </Border.BorderBrush>
-                                        <!-- Latar Belakang Lingkaran Icon Kaca -->
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                <GradientStop Color="#30FFFFFF" Offset="0"/>
-                                                <GradientStop Color="#08FFFFFF" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                        <Border.Effect>
-                                            <DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="3" Opacity="0.5"/>
-                                        </Border.Effect>
-
-                                        <!-- Render Icon Vector Bersih -->
-                                        <ContentPresenter Content="{TemplateBinding Tag}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-
-                                    <!-- SUB LABEL DI BAWAH -->
-                                    <Border Grid.Row="2" Background="#15FFFFFF" CornerRadius="10" Padding="10,4" HorizontalAlignment="Center" Margin="0,10,0,0">
-                                        <TextBlock Text="Buka Modul &gt;" FontSize="11" FontWeight="SemiBold" Foreground="#CCD8E8"/>
-                                    </Border>
-                                </Grid>
+                                <!-- Konten Kartu -->
+                                <ContentPresenter/>
                             </Border>
+
+                            <!-- Kilau Tepi Atas Kaca -->
+                            <Border CornerRadius="20" BorderThickness="1,1,1,0" BorderBrush="#25FFFFFF" IsHitTestVisible="False"/>
                         </Grid>
 
-                        <!-- EFEK HOVER & CLICK -->
+                        <!-- Efek Hover & Klik (Target langsung ke FrameworkElement cardRoot) -->
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="cardRoot" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="1.03" ScaleY="1.03"/>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="glowShadow" Property="Opacity" Value="0.50"/>
                                 <Setter TargetName="glassCard" Property="Background">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#35FFFFFF" Offset="0.0"/>
-                                            <GradientStop Color="#25182840" Offset="0.5"/>
-                                            <GradientStop Color="#300D1526" Offset="1.0"/>
+                                            <GradientStop Color="#F217223B" Offset="0.0"/>
+                                            <GradientStop Color="#F50F172A" Offset="0.6"/>
+                                            <GradientStop Color="#F8090E1A" Offset="1.0"/>
                                         </LinearGradientBrush>
-                                    </Setter.Value>
-                                </Setter>
-                                <Setter TargetName="glassCard" Property="RenderTransform">
-                                    <Setter.Value>
-                                        <ScaleTransform ScaleX="1.04" ScaleY="1.04" CenterX="130" CenterY="125"/>
-                                    </Setter.Value>
-                                </Setter>
-                                <Setter TargetName="glowShadow" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect Color="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=BorderBrush.(SolidColorBrush.Color)}"
-                                                          BlurRadius="50" ShadowDepth="5" Opacity="0.6"/>
                                     </Setter.Value>
                                 </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="glassCard" Property="RenderTransform">
+                                <Setter TargetName="cardRoot" Property="RenderTransform">
                                     <Setter.Value>
-                                        <ScaleTransform ScaleX="0.97" ScaleY="0.97" CenterX="130" CenterY="125"/>
+                                        <ScaleTransform ScaleX="0.98" ScaleY="0.98"/>
                                     </Setter.Value>
                                 </Setter>
                             </Trigger>
@@ -140,13 +89,50 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- STYLE TOMBOL HEADER -->
+        <Style x:Key="HeaderActionButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Padding" Value="16,9"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBorder" CornerRadius="10" Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBorder" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBorder" Property="Opacity" Value="0.70"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
-    <!-- WRAPPER KONTEN UTAMA -->
+    <!-- WRAPPER UTAMA -->
     <Grid>
-        <!-- AMBIENT NEON GLOW DI BELAKANG KACA (Supaya Kaca Tembus Pandang Berkilau) -->
+        <!-- Background Gradient Halus -->
+        <Grid.Background>
+            <RadialGradientBrush GradientOrigin="0.5,0.15" Center="0.5,0.15" RadiusX="0.85" RadiusY="0.85">
+                <GradientStop Color="#111C38" Offset="0.0"/>
+                <GradientStop Color="#080D1A" Offset="0.55"/>
+                <GradientStop Color="#05070E" Offset="1.0"/>
+            </RadialGradientBrush>
+        </Grid.Background>
+
+        <!-- AMBIENT NEON GLOW HALUS -->
         <Canvas IsHitTestVisible="False">
-            <Ellipse Width="450" Height="450" Canvas.Left="-80" Canvas.Top="60" Opacity="0.22">
+            <Ellipse Width="520" Height="520" Canvas.Left="-120" Canvas.Top="-40" Opacity="0.14">
                 <Ellipse.Fill>
                     <RadialGradientBrush>
                         <GradientStop Color="#00E5FF" Offset="0"/>
@@ -154,20 +140,18 @@
                     </RadialGradientBrush>
                 </Ellipse.Fill>
             </Ellipse>
-
-            <Ellipse Width="480" Height="480" Canvas.Right="-100" Canvas.Top="120" Opacity="0.20">
+            <Ellipse Width="540" Height="540" Canvas.Right="-140" Canvas.Top="80" Opacity="0.12">
                 <Ellipse.Fill>
                     <RadialGradientBrush>
-                        <GradientStop Color="#B388FF" Offset="0"/>
+                        <GradientStop Color="#A78BFA" Offset="0"/>
                         <GradientStop Color="#00000000" Offset="1"/>
                     </RadialGradientBrush>
                 </Ellipse.Fill>
             </Ellipse>
-
-            <Ellipse Width="420" Height="420" Canvas.Left="480" Canvas.Bottom="-100" Opacity="0.18">
+            <Ellipse Width="480" Height="480" Canvas.Left="420" Canvas.Bottom="-160" Opacity="0.10">
                 <Ellipse.Fill>
                     <RadialGradientBrush>
-                        <GradientStop Color="#00E676" Offset="0"/>
+                        <GradientStop Color="#F59E0B" Offset="0"/>
                         <GradientStop Color="#00000000" Offset="1"/>
                     </RadialGradientBrush>
                 </Ellipse.Fill>
@@ -176,134 +160,294 @@
 
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="75"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="45"/>
+                <RowDefinition Height="44"/>
             </Grid.RowDefinitions>
 
             <!-- 1. HEADER BAR -->
-            <Border Grid.Row="0" Margin="16,10,16,0" CornerRadius="18" Padding="22,0" BorderThickness="1.5">
+            <Border Grid.Row="0" Margin="24,18,24,0" CornerRadius="16" Padding="22,14" BorderThickness="1.2">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#22FFFFFF" Offset="0"/>
-                        <GradientStop Color="#0EFFFFFF" Offset="0.5"/>
-                        <GradientStop Color="#1AFFFFFF" Offset="1"/>
+                        <GradientStop Color="#CC0F172A" Offset="0"/>
+                        <GradientStop Color="#CC0B1120" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
                 <Border.BorderBrush>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#50FFFFFF" Offset="0"/>
-                        <GradientStop Color="#15FFFFFF" Offset="0.5"/>
-                        <GradientStop Color="#40FFFFFF" Offset="1"/>
+                        <GradientStop Color="#30FFFFFF" Offset="0"/>
+                        <GradientStop Color="#12FFFFFF" Offset="0.5"/>
+                        <GradientStop Color="#2500E5FF" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.BorderBrush>
 
                 <DockPanel LastChildFill="False">
+                    <!-- Brand Kiri -->
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
-                        <Border Width="42" Height="42" CornerRadius="12" Background="#2000E5FF" BorderBrush="#8000E5FF" BorderThickness="1.5" Margin="0,0,14,0">
-                            <!-- Icon Smart Home (Vector Bersih) -->
+                        <Border Width="44" Height="44" CornerRadius="12" Background="#1A00E5FF" BorderBrush="#6000E5FF" BorderThickness="1.2" Margin="0,0,14,0">
                             <Path Data="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" Fill="{StaticResource GlowCyan}" Stretch="Uniform" Width="20" Height="20"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="DINI'S PROJECT (SMART HOME CONTROL)" FontWeight="ExtraBold" FontSize="16" Foreground="#FFFFFF"/>
-                            <TextBlock Text="Server Master Controller, WiFi Project &amp; Mobile Client Center" FontSize="11" Foreground="{StaticResource GlowCyan}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="DINI'S PROJECT" FontWeight="Bold" FontSize="17" Foreground="#FFFFFF"/>
+                                <Border Background="#1A00E5FF" CornerRadius="6" Padding="7,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="ADMIN &amp; SERVER" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GlowCyan}"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Smart Home Control Center • WiFi Project &amp; Mobile Client Management" FontSize="11.5" Foreground="{StaticResource TextDim}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
 
+                    <!-- Action Kanan -->
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
-                        <Border CornerRadius="10" Padding="12,6" Margin="0,0,12,0" Background="#2000E676" BorderBrush="#6000E676" BorderThickness="1.5">
+                        <Border CornerRadius="10" Padding="12,7" Margin="0,0,10,0" Background="#1810B981" BorderBrush="#5010B981" BorderThickness="1">
                             <StackPanel Orientation="Horizontal">
-                                <Ellipse Width="8" Height="8" Fill="{StaticResource GlowGreen}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="SERVER ONLINE (5000)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource GlowGreen}"/>
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource GlowGreen}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="SERVER ONLINE :5000" FontSize="11" FontWeight="Bold" Foreground="{StaticResource GlowGreen}"/>
                             </StackPanel>
                         </Border>
 
-                        <Button Content="👁️ Buka Hasil Web (Preview)" Foreground="White" FontWeight="Bold" Padding="18,8" Cursor="Hand" Click="BtnPreviewWeb_Click">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border CornerRadius="12" Padding="{TemplateBinding Padding}" 
-                                            Background="#3000E5FF" BorderBrush="#9000E5FF" BorderThickness="1.5">
-                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Opacity" Value="0.85"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
+                        <!-- Tombol Cepat Test Desktop (MainWindow) -->
+                        <Button Style="{StaticResource HeaderActionButton}"
+                                Content="🖥️ Test Aplikasi Desktop"
+                                Background="#26F59E0B" BorderBrush="#90F59E0B"
+                                Margin="0,0,10,0"
+                                Click="MenuDesktopApp_Click"/>
+
+                        <!-- Tombol Cepat Preview Web -->
+                        <Button Style="{StaticResource HeaderActionButton}"
+                                Content="🌐 Preview Web"
+                                Background="#2200E5FF" BorderBrush="#8000E5FF"
+                                Click="BtnPreviewWeb_Click"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
 
-            <!-- 2. KONTEN TENGAH DENGAN 4 MENU BERSIH -->
-            <Grid Grid.Row="1">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="PILIH MENU APLIKASI" FontWeight="ExtraBold" FontSize="22" Foreground="#FFFFFF" 
-                               HorizontalAlignment="Center" Margin="0,0,0,6">
-                        <TextBlock.Effect>
-                            <DropShadowEffect Color="#00E5FF" BlurRadius="20" ShadowDepth="2" Opacity="0.5"/>
-                        </TextBlock.Effect>
-                    </TextBlock>
-                    <TextBlock Text="Sentuh atau klik salah satu modul di bawah untuk mengelola sistem" 
-                               FontSize="12.5" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+            <!-- 2. KONTEN TENGAH (GRID 3x2 MODUL) -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20,18,20,24">
 
-                    <WrapPanel HorizontalAlignment="Center" MaxWidth="1160">
+                    <!-- Judul Section -->
+                    <StackPanel HorizontalAlignment="Center" Margin="0,0,0,22">
+                        <TextBlock Text="PUSAT KENDALI &amp; PENGUJIAN SISTEM" FontWeight="Bold" FontSize="22" Foreground="#FFFFFF" HorizontalAlignment="Center">
+                            <TextBlock.Effect>
+                                <DropShadowEffect Color="#00E5FF" BlurRadius="18" ShadowDepth="0" Opacity="0.35"/>
+                            </TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock Text="Pilih modul manajemen sistem atau jalankan simulasi aplikasi Desktop &amp; Web Client" 
+                                   FontSize="13" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                    </StackPanel>
 
-                        <!-- MENU 1: DATA PELANGGAN (Icon User/Pelanggan Bersih) -->
-                        <Button Style="{StaticResource GlassTileButton}" 
-                                BorderBrush="{StaticResource GlowCyan}"
-                                Content="Data Pelanggan" 
-                                Click="MenuCustomer_Click">
-                            <Button.Tag>
-                                <Path Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" 
-                                      Fill="{StaticResource GlowCyan}" Stretch="Uniform" Width="40" Height="40"/>
-                            </Button.Tag>
+                    <!-- 6 KARTU SIMETRIS (3 KOLOM x 2 BARIS) -->
+                    <UniformGrid Columns="3" HorizontalAlignment="Center">
+
+                        <!-- MODUL 1: DATA PELANGGAN -->
+                        <Button Style="{StaticResource ProGlassCardButton}" BorderBrush="{StaticResource GlowCyan}" Click="MenuCustomer_Click">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0">
+                                    <Border Width="46" Height="46" CornerRadius="13" Background="#1F00E5FF" BorderBrush="#6000E5FF" BorderThickness="1.2" DockPanel.Dock="Left">
+                                        <Path Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" 
+                                              Fill="{StaticResource GlowCyan}" Stretch="Uniform" Width="22" Height="22"/>
+                                    </Border>
+                                    <Border Background="#1800E5FF" CornerRadius="8" Padding="9,4" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                        <TextBlock Text="MANAJEMEN" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GlowCyan}"/>
+                                    </Border>
+                                </DockPanel>
+
+                                <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,10,0,0">
+                                    <TextBlock Text="Data Pelanggan" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    <TextBlock Text="Kelola akun pelanggan, konfigurasi jaringan WiFi &amp; lisensi rumah pintar." 
+                                               FontSize="12" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="17"/>
+                                </StackPanel>
+
+                                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                                    <TextBlock Text="Buka Data Pelanggan" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource GlowCyan}"/>
+                                    <TextBlock Text="→" FontSize="13" FontWeight="Bold" Foreground="{StaticResource GlowCyan}" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                            </Grid>
                         </Button>
 
-                        <!-- MENU 2: HARDWARE & WIRING (Icon Chip / Board IoT Bersih) -->
-                        <Button Style="{StaticResource GlassTileButton}" 
-                                BorderBrush="{StaticResource GlowPurple}"
-                                Content="Hardware &amp; Wiring" 
-                                Click="MenuHardware_Click">
-                            <Button.Tag>
-                                <Path Data="M9,2V4H15V2H17V4H19A2,2 0 0,1 21,6V8H23V10H21V14H23V16H21V18A2,2 0 0,1 19,20H17V22H15V20H9V22H7V20H5A2,2 0 0,1 3,18V16H1V14H3V10H1V8H3V6A2,2 0 0,1 5,4H7V2H9M6,6V18H18V6H6M8,8H16V16H8V8Z" 
-                                      Fill="{StaticResource GlowPurple}" Stretch="Uniform" Width="40" Height="40"/>
-                            </Button.Tag>
+                        <!-- MODUL 2: HARDWARE & WIRING -->
+                        <Button Style="{StaticResource ProGlassCardButton}" BorderBrush="{StaticResource GlowPurple}" Click="MenuHardware_Click">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0">
+                                    <Border Width="46" Height="46" CornerRadius="13" Background="#1FA78BFA" BorderBrush="#60A78BFA" BorderThickness="1.2" DockPanel.Dock="Left">
+                                        <Path Data="M9,2V4H15V2H17V4H19A2,2 0 0,1 21,6V8H23V10H21V14H23V16H21V18A2,2 0 0,1 19,20H17V22H15V20H9V22H7V20H5A2,2 0 0,1 3,18V16H1V14H3V10H1V8H3V6A2,2 0 0,1 5,4H7V2H9M6,6V18H18V6H6M8,8H16V16H8V8Z" 
+                                              Fill="{StaticResource GlowPurple}" Stretch="Uniform" Width="22" Height="22"/>
+                                    </Border>
+                                    <Border Background="#18A78BFA" CornerRadius="8" Padding="9,4" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                        <TextBlock Text="IOT SYSTEM" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GlowPurple}"/>
+                                    </Border>
+                                </DockPanel>
+
+                                <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,10,0,0">
+                                    <TextBlock Text="Hardware &amp; Wiring" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    <TextBlock Text="Atur daftar komponen, estimasi biaya, pinout controller &amp; diagram wiring." 
+                                               FontSize="12" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="17"/>
+                                </StackPanel>
+
+                                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                                    <TextBlock Text="Buka Skema Hardware" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource GlowPurple}"/>
+                                    <TextBlock Text="→" FontSize="13" FontWeight="Bold" Foreground="{StaticResource GlowPurple}" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                            </Grid>
                         </Button>
 
-                        <!-- MENU 3: UPDATE APLIKASI (Icon Roket / Cloud Update Bersih) -->
-                        <Button Style="{StaticResource GlassTileButton}" 
-                                BorderBrush="{StaticResource GlowPink}"
-                                Content="Update Aplikasi" 
-                                Click="MenuUpdate_Click">
-                            <Button.Tag>
-                                <Path Data="M13.13,22.19L11.5,18.36C13.07,17.78 14.54,17 15.9,16.09L13.13,22.19M5.64,12.5L1.81,10.87L7.91,8.1C7,9.46 6.22,10.93 5.64,12.5M21.61,2.39C21.61,2.39 16.66,2.69 11,8.35C5.9,13.45 4.9,17.75 4.9,17.75C4.9,17.75 9.2,16.75 14.3,11.65C19.96,6 21.61,2.39 21.61,2.39M14.54,9.5A1.5,1.5 0 0,1 16.04,8A1.5,1.5 0 0,1 17.54,9.5A1.5,1.5 0 0,1 16.04,11A1.5,1.5 0 0,1 14.54,9.5Z" 
-                                      Fill="{StaticResource GlowPink}" Stretch="Uniform" Width="40" Height="40"/>
-                            </Button.Tag>
+                        <!-- MODUL 3: UPDATE APLIKASI -->
+                        <Button Style="{StaticResource ProGlassCardButton}" BorderBrush="{StaticResource GlowPink}" Click="MenuUpdate_Click">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0">
+                                    <Border Width="46" Height="46" CornerRadius="13" Background="#1FF43F5E" BorderBrush="#60F43F5E" BorderThickness="1.2" DockPanel.Dock="Left">
+                                        <Path Data="M13.13,22.19L11.5,18.36C13.07,17.78 14.54,17 15.9,16.09L13.13,22.19M5.64,12.5L1.81,10.87L7.91,8.1C7,9.46 6.22,10.93 5.64,12.5M21.61,2.39C21.61,2.39 16.66,2.69 11,8.35C5.9,13.45 4.9,17.75 4.9,17.75C4.9,17.75 9.2,16.75 14.3,11.65C19.96,6 21.61,2.39 21.61,2.39M14.54,9.5A1.5,1.5 0 0,1 16.04,8A1.5,1.5 0 0,1 17.54,9.5A1.5,1.5 0 0,1 16.04,11A1.5,1.5 0 0,1 14.54,9.5Z" 
+                                              Fill="{StaticResource GlowPink}" Stretch="Uniform" Width="22" Height="22"/>
+                                    </Border>
+                                    <Border Background="#18F43F5E" CornerRadius="8" Padding="9,4" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                        <TextBlock Text="RELEASE &amp; OTA" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GlowPink}"/>
+                                    </Border>
+                                </DockPanel>
+
+                                <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,10,0,0">
+                                    <TextBlock Text="Update Aplikasi" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    <TextBlock Text="Manajemen rilis versi aplikasi, catatan pembaruan &amp; live preview client." 
+                                               FontSize="12" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="17"/>
+                                </StackPanel>
+
+                                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                                    <TextBlock Text="Kelola Versi Aplikasi" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource GlowPink}"/>
+                                    <TextBlock Text="→" FontSize="13" FontWeight="Bold" Foreground="{StaticResource GlowPink}" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                            </Grid>
                         </Button>
 
-                        <!-- MENU 4: DISTRIBUSI LINK WA (Icon WhatsApp / Pesan Bersih) -->
-                        <Button Style="{StaticResource GlassTileButton}" 
-                                BorderBrush="{StaticResource GlowGreen}"
-                                Content="Distribusi Link WA" 
-                                Click="MenuDistribution_Click">
-                            <Button.Tag>
-                                <Path Data="M12.04,2C6.58,2 2.13,6.45 2.13,11.91C2.13,13.66 2.59,15.36 3.45,16.86L2.05,22L7.3,20.62C8.75,21.41 10.38,21.83 12.04,21.83C17.5,21.83 21.95,17.38 21.95,11.92C21.95,9.27 20.92,6.78 19.05,4.91C17.18,3.03 14.69,2 12.04,2M12.05,3.67C14.25,3.67 16.31,4.53 17.87,6.09C19.42,7.65 20.28,9.72 20.28,11.92C20.28,16.46 16.58,20.15 12.04,20.15C10.56,20.15 9.11,19.76 7.85,19L7.55,18.83L4.43,19.65L5.26,16.61L5.06,16.29C4.24,15 3.8,13.47 3.8,11.91C3.81,7.37 7.5,3.67 12.05,3.67M9.53,7.42C9.3,7.42 8.92,7.5 8.6,7.85C8.28,8.2 7.37,9.05 7.37,10.79C7.37,12.53 8.64,14.21 8.81,14.44C9,14.67 11.31,18.23 14.85,19.76C15.69,20.12 16.35,20.34 16.86,20.5C17.7,20.77 18.47,20.73 19.07,20.64C19.74,20.54 21.13,19.8 21.42,19C21.71,18.19 21.71,17.5 21.62,17.36C21.53,17.21 21.31,17.13 20.96,16.96C20.62,16.78 18.96,15.96 18.65,15.85C18.34,15.74 18.12,15.68 17.89,16.03C17.67,16.37 17.03,17.13 16.84,17.36C16.65,17.58 16.46,17.61 16.12,17.44C15.78,17.26 14.67,16.9 13.36,15.73C12.34,14.82 11.65,13.7 11.45,13.36C11.26,13.01 11.43,12.83 11.6,12.66C11.76,12.5 11.96,12.24 12.13,12.04C12.3,11.84 12.36,11.7 12.48,11.47C12.59,11.24 12.53,11.04 12.45,10.87C12.37,10.7 11.75,9.19 11.5,8.58C11.25,7.99 11,8.07 10.81,8.06C10.63,8.06 10.43,8.05 10.22,8.05C10.02,8.05 9.7,8.13 9.42,8.44L9.53,7.42Z" 
-                                      Fill="{StaticResource GlowGreen}" Stretch="Uniform" Width="40" Height="40"/>
-                            </Button.Tag>
+                        <!-- MODUL 4: DISTRIBUSI LINK WA -->
+                        <Button Style="{StaticResource ProGlassCardButton}" BorderBrush="{StaticResource GlowGreen}" Click="MenuDistribution_Click">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0">
+                                    <Border Width="46" Height="46" CornerRadius="13" Background="#1F10B981" BorderBrush="#6010B981" BorderThickness="1.2" DockPanel.Dock="Left">
+                                        <Path Data="M12.04,2C6.58,2 2.13,6.45 2.13,11.91C2.13,13.66 2.59,15.36 3.45,16.86L2.05,22L7.3,20.62C8.75,21.41 10.38,21.83 12.04,21.83C17.5,21.83 21.95,17.38 21.95,11.92C21.95,9.27 20.92,6.78 19.05,4.91C17.18,3.03 14.69,2 12.04,2M12.05,3.67C14.25,3.67 16.31,4.53 17.87,6.09C19.42,7.65 20.28,9.72 20.28,11.92C20.28,16.46 16.58,20.15 12.04,20.15C10.56,20.15 9.11,19.76 7.85,19L7.55,18.83L4.43,19.65L5.26,16.61L5.06,16.29C4.24,15 3.8,13.47 3.8,11.91C3.81,7.37 7.5,3.67 12.05,3.67Z" 
+                                              Fill="{StaticResource GlowGreen}" Stretch="Uniform" Width="22" Height="22"/>
+                                    </Border>
+                                    <Border Background="#1810B981" CornerRadius="8" Padding="9,4" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                        <TextBlock Text="GATEWAY" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GlowGreen}"/>
+                                    </Border>
+                                </DockPanel>
+
+                                <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,10,0,0">
+                                    <TextBlock Text="Distribusi Link WA" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    <TextBlock Text="Kirim tautan instalasi aplikasi HP &amp; pemberitahuan via WhatsApp/Email." 
+                                               FontSize="12" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="17"/>
+                                </StackPanel>
+
+                                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                                    <TextBlock Text="Kirim Link Distribusi" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource GlowGreen}"/>
+                                    <TextBlock Text="→" FontSize="13" FontWeight="Bold" Foreground="{StaticResource GlowGreen}" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                            </Grid>
                         </Button>
 
-                    </WrapPanel>
+                        <!-- MODUL 5 (BARU): TEST APLIKASI DESKTOP (MAINWINDOW) -->
+                        <Button Style="{StaticResource ProGlassCardButton}" BorderBrush="{StaticResource GlowAmber}" Click="MenuDesktopApp_Click">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0">
+                                    <Border Width="46" Height="46" CornerRadius="13" Background="#1FF59E0B" BorderBrush="#60F59E0B" BorderThickness="1.2" DockPanel.Dock="Left">
+                                        <Path Data="M21,16H3V4H21M21,2H3C1.89,2 1,2.89 1,4V16A2,2 0 0,0 3,18H10V20H8V22H16V20H14V18H21A2,2 0 0,0 23,16V4C23,2.89 22.1,2 21,2Z" 
+                                              Fill="{StaticResource GlowAmber}" Stretch="Uniform" Width="22" Height="22"/>
+                                    </Border>
+                                    <Border Background="#20F59E0B" CornerRadius="8" Padding="9,4" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                        <TextBlock Text="LIVE TEST" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GlowAmber}"/>
+                                    </Border>
+                                </DockPanel>
+
+                                <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,10,0,0">
+                                    <TextBlock Text="Test Aplikasi Desktop" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    <TextBlock Text="Buka dan uji langsung form utama Smart Home Desktop (MainWindow)." 
+                                               FontSize="12" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="17"/>
+                                </StackPanel>
+
+                                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                                    <TextBlock Text="Jalankan MainWindow" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource GlowAmber}"/>
+                                    <TextBlock Text="▶" FontSize="12" FontWeight="Bold" Foreground="{StaticResource GlowAmber}" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                            </Grid>
+                        </Button>
+
+                        <!-- MODUL 6: PREVIEW WEB CLIENT -->
+                        <Button Style="{StaticResource ProGlassCardButton}" BorderBrush="{StaticResource GlowBlue}" Click="BtnPreviewWeb_Click">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0">
+                                    <Border Width="46" Height="46" CornerRadius="13" Background="#1F38BDF8" BorderBrush="#6038BDF8" BorderThickness="1.2" DockPanel.Dock="Left">
+                                        <Path Data="M16.36,14C16.44,13.34 16.5,12.68 16.5,12C16.5,11.32 16.44,10.66 16.36,10H19.74C19.9,10.64 20,11.31 20,12C20,12.69 19.9,13.36 19.74,14M14.59,19.56C15.19,18.45 15.65,17.25 15.97,16H18.92C17.96,17.65 16.43,18.93 14.59,19.56M14.34,14H9.66C9.56,13.34 9.5,12.68 9.5,12C9.5,11.32 9.56,10.65 9.66,10H14.34C14.43,10.65 14.5,11.32 14.5,12C14.5,12.68 14.43,13.34 14.34,14M12,19.96C11.17,18.76 10.5,17.43 10.09,16H13.91C13.5,17.43 12.83,18.76 12,19.96M8,8H5.08C6.03,6.34 7.57,5.06 9.4,4.44C8.8,5.55 8.35,6.75 8,8M5.08,16H8C8.35,17.25 8.8,18.45 9.4,19.56C7.57,18.93 6.03,17.65 5.08,16M4.26,14C4.1,13.36 4,12.69 4,12C4,11.31 4.1,10.64 4.26,10H7.64C7.56,10.66 7.5,11.32 7.5,12C7.5,12.68 7.56,13.34 7.64,14M12,4.03C12.83,5.23 13.5,6.57 13.91,8H10.09C10.5,6.57 11.17,5.23 12,4.03M18.92,8H15.97C15.65,6.75 15.19,5.55 14.59,4.44C16.43,5.07 17.96,6.34 18.92,8M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" 
+                                              Fill="{StaticResource GlowBlue}" Stretch="Uniform" Width="22" Height="22"/>
+                                    </Border>
+                                    <Border Background="#1838BDF8" CornerRadius="8" Padding="9,4" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                        <TextBlock Text="WEB LIVE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GlowBlue}"/>
+                                    </Border>
+                                </DockPanel>
+
+                                <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,10,0,0">
+                                    <TextBlock Text="Preview Web Client" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    <TextBlock Text="Buka simulasi tampilan dashboard pelanggan di browser (Port 5000)." 
+                                               FontSize="12" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="17"/>
+                                </StackPanel>
+
+                                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                                    <TextBlock Text="Buka Localhost:5000" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource GlowBlue}"/>
+                                    <TextBlock Text="↗" FontSize="13" FontWeight="Bold" Foreground="{StaticResource GlowBlue}" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                            </Grid>
+                        </Button>
+
+                    </UniformGrid>
                 </StackPanel>
-            </Grid>
+            </ScrollViewer>
 
             <!-- 3. FOOTER STATUS BAR -->
-            <Border Grid.Row="2" Background="#10070913" Padding="30,0" BorderThickness="0,1,0,0" BorderBrush="#1C233C">
+            <Border Grid.Row="2" Background="#CC070B14" Padding="28,0" BorderThickness="0,1,0,0" BorderBrush="#1AFFFFFF">
                 <DockPanel LastChildFill="False">
-                    <TextBlock Text="Dini's Project Admin Engine © 2026 | Server Ready" VerticalAlignment="Center" FontSize="11" Foreground="#64748B" DockPanel.Dock="Left"/>
-                    <TextBlock Text="ASP.NET Core Port 5000 • MQTT Port 1883 • Fonnte Gateway Active" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource GlowGreen}" DockPanel.Dock="Right"/>
+                    <TextBlock Text="Dini's Project Admin Engine © 2026  •  Enterprise Control Suite" VerticalAlignment="Center" FontSize="11.5" Foreground="#64748B" DockPanel.Dock="Left"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
+                        <TextBlock Text="ASP.NET Core :5000" FontSize="11" Foreground="#94A3B8" Margin="0,0,14,0"/>
+                        <TextBlock Text="•" FontSize="11" Foreground="#334155" Margin="0,0,14,0"/>
+                        <TextBlock Text="MQTT Cloud :1883" FontSize="11" Foreground="#94A3B8" Margin="0,0,14,0"/>
+                        <TextBlock Text="•" FontSize="11" Foreground="#334155" Margin="0,0,14,0"/>
+                        <TextBlock Text="Fonnte WA Gateway Active" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource GlowGreen}"/>
+                    </StackPanel>
                 </DockPanel>
             </Border>
         </Grid>

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using SMART_HOME.Models;
+using SMART_HOME.ViewModels;
+using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -8,7 +10,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using SMART_HOME.Models;
+using SMART_HOME.ViewModels;
 
 namespace SMART_HOME.Views
 {
@@ -367,6 +369,7 @@ namespace SMART_HOME.Views
             // Kirim langsung ke server (port 5000) & perbarui tampilan HP Preview
             await PushBrandingToServerAsync(savedTitle, savedTagline);
             UpdateMockupBrowser(savedTitle, savedTagline);
+            SyncBrandingToOpenDesktopWindow(savedTitle, savedTagline);
         }
 
         private void BtnDeleteApp_Click(object sender, RoutedEventArgs e)
@@ -392,6 +395,19 @@ namespace SMART_HOME.Views
                 SelectDeploymentToForm(app);
                 UpdateMockupBrowser(app.CustomAppTitle, app.CustomTagline);
                 await PushBrandingToServerAsync(app.CustomAppTitle, app.CustomTagline);
+                SyncBrandingToOpenDesktopWindow(app.CustomAppTitle, app.CustomTagline);
+            }
+        }
+
+        private static void SyncBrandingToOpenDesktopWindow(string title, string tagline)
+        {
+            foreach (Window win in Application.Current.Windows)
+            {
+                if (win is MainWindow mainWin && mainWin.DataContext is MainViewModel vm)
+                {
+                    vm.HouseTitle = title;
+                    vm.HouseTagline = tagline;
+                }
             }
         }
 
