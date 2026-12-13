@@ -7,11 +7,11 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
 
-		<!-- TAMBAHKAN ATAU PERBARUI BARIS VERSI DI SINI -->
-		<Version>1.0.2</Version>
-		<AssemblyVersion>1.0.2.0</AssemblyVersion>
-		<FileVersion>1.0.2.0</FileVersion>
-		<InformationalVersion>1.0.2</InformationalVersion>
+		<!-- VERSI APLIKASI -->
+		<Version>1.0.4</Version>
+		<AssemblyVersion>1.0.4.0</AssemblyVersion>
+		<FileVersion>1.0.4.0</FileVersion>
+		<InformationalVersion>1.0.4</InformationalVersion>
 
 		<Platforms>AnyCPU;x64</Platforms>
 	</PropertyGroup>
@@ -70,17 +70,25 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Content Update="wwwroot\index.html">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </Content>
+		<Content Update="wwwroot\index.html">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Include="C:\Users\Imas ms\Music\SMART HOME\.github\workflows\build-apk.yml" Link=".github\workflows\build-apk.yml" />
+		<None Include="..\.github\workflows\build-apk.yml" Link=".github\workflows\build-apk.yml" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include=".github\workflows\" />
+		<Folder Include=".github\workflows\" />
+	</ItemGroup>
+
+	<!-- Menyematkan waktu build otomatis agar tanggal "Diperbarui" di HeaderView selalu dinamis -->
+	<ItemGroup>
+		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+			<_Parameter1>BuildTimeUtc</_Parameter1>
+			<_Parameter2>$([System.DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"))</_Parameter2>
+		</AssemblyAttribute>
 	</ItemGroup>
 
 </Project>

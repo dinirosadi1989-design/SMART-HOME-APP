@@ -2,22 +2,19 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Net.Http;
 using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
-using System.IO.Compression; // Tambahkan ini jika belum ada
 
 namespace SMART_HOME
 {
     public partial class App : Application
     {
-        // ==========================================
-        // GANTI DUA VARIABEL INI SESUAI REPO ANDA
-        // ==========================================
-        private const string GITHUB_USER = "UsernameGitHubAnda"; // Contoh: "nama-anda"
-        private const string GITHUB_REPO = "NamaRepoAnda";       // Contoh: "SMART-HOME"
+        private const string GITHUB_USER = "dinirosadi1989-design";
+        private const string GITHUB_REPO = "SMART-HOME-APP";
 
         protected override async void OnStartup(StartupEventArgs e)
         {
@@ -71,7 +68,7 @@ namespace SMART_HOME
 
                 if (Version.TryParse(cleanTag, out Version? latestVersion))
                 {
-                    Version currentVersion = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0, 2, 0);
+                    Version currentVersion = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0, 4, 0);
 
                     if (latestVersion > currentVersion)
                     {
@@ -138,9 +135,8 @@ namespace SMART_HOME
                 byte[] fileBytes = await client.GetByteArrayAsync(url);
                 await File.WriteAllBytesAsync(tempFile, fileBytes);
 
-                string appDir = AppDomain.CurrentDomain.BaseDirectory;
+                string appDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
                 string currentExePath = Process.GetCurrentProcess().MainModule?.FileName ?? "";
-                string exeName = Path.GetFileName(currentExePath);
 
                 if (fileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                 {
@@ -152,7 +148,7 @@ namespace SMART_HOME
                     string batPath = Path.Combine(tempDir, "update.bat");
                     string batScript = $@"
 @echo off
-timeout /t 2 /nobreak > nul
+timeout /t 3 /nobreak > nul
 xcopy ""{extractFolder}\*"" ""{appDir}"" /E /H /C /I /Y > nul
 start """" ""{currentExePath}""
 exit
