@@ -24,5 +24,14 @@ namespace SMART_HOME.Views.Controls.Devices
         {
             InitializeComponent();
         }
+
+        private void BtnOpenSecurityGate_Click(object sender, RoutedEventArgs e)
+        {
+            var win = new SMART_HOME.Views.SecurityGateWindow(this.DataContext)
+            {
+                Owner = Window.GetWindow(this)
+            };
+            win.ShowDialog();
+        }
     }
 }

@@ -24,5 +24,14 @@ namespace SMART_HOME.Views.Controls.Devices
         {
             InitializeComponent();
         }
+
+        private void BtnOpenWaterMonitor_Click(object sender, RoutedEventArgs e)
+        {
+            var win = new SMART_HOME.Views.WaterMonitorWindow(this.DataContext)
+            {
+                Owner = Window.GetWindow(this)
+            };
+            win.ShowDialog();
+        }
     }
 }

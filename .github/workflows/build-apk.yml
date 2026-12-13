@@ -32,12 +32,20 @@ jobs:
       - name: Install MAUI Android Workload
         run: dotnet workload install maui-android
 
-      # 1. BUILD MOBILE ANDROID (APK)
+# 1. BUILD MOBILE ANDROID (APK)
       - name: Restore & Publish Mobile APK
         run: |
+          $verProps = @()
+          if ("${{ github.ref }}" -like "refs/tags/v*") {
+            $ver = "${{ github.ref_name }}".TrimStart('v', 'V')
+            $parsedVer = $null
+            if ([Version]::TryParse($ver, [ref]$parsedVer)) {
+              $verCode = ($parsedVer.Major * 10000) + ($parsedVer.Minor * 100) + ([Math]::Max(0, $parsedVer.Build))
+              $verProps = @("-p:ApplicationDisplayVersion=$ver", "-p:ApplicationVersion=$verCode")
+            }
+          }
           dotnet restore SMART_HOME.Mobile/SMART_HOME.Mobile.csproj -p:TargetFrameworks=net9.0-android -p:CheckEolWorkloads=false -p:CheckEolTargetFramework=false
-          dotnet publish SMART_HOME.Mobile/SMART_HOME.Mobile.csproj -f net9.0-android -c Release -p:TargetFrameworks=net9.0-android -p:AndroidPackageFormat=apk -p:CheckEolWorkloads=false -p:CheckEolTargetFramework=false --no-restore
-
+          dotnet publish SMART_HOME.Mobile/SMART_HOME.Mobile.csproj -f net9.0-android -c Release -p:TargetFrameworks=net9.0-android -p:AndroidPackageFormat=apk @verProps -p:CheckEolWorkloads=false -p:CheckEolTargetFramework=false --no-restore
       # 2. BUILD DESKTOP WINDOWS (TERMASUK APLIKASI UTAMA & SERVER WEB)
       - name: Publish Desktop App (Windows)
         run: |

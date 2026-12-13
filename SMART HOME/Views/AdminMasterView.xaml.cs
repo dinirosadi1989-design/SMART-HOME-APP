@@ -40,25 +40,12 @@ namespace SMART_HOME.Views
             distWin.Show();
         }
 
-        // 5. Membuka / Test Aplikasi Desktop Utama (MainWindow)
+        // 5. Membuka / Test Aplikasi Desktop Utama (MainWindow) via Login WA
         private void MenuDesktopApp_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                // Cek apakah MainWindow sudah terbuka agar tidak duplikat (menghindari bentrok port COM/Server)
-                var existingMain = Application.Current.Windows.OfType<MainWindow>().FirstOrDefault();
-                if (existingMain != null)
-                {
-                    if (existingMain.WindowState == WindowState.Minimized)
-                        existingMain.WindowState = WindowState.Normal;
-
-                    existingMain.Activate();
-                }
-                else
-                {
-                    var mainWin = new MainWindow();
-                    mainWin.Show();
-                }
+                MainWindow.LaunchWithLogin(this);
             }
             catch (Exception ex)
             {

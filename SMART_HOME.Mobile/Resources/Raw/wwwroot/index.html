@@ -1217,12 +1217,21 @@
             margin-top: 10px;
         }
 
+        .pill-version {
+            border-color: rgba(56, 200, 255, 0.85);
+            background: rgba(8, 27, 62, 0.88);
+            font-size: 11.5px;
+            gap: 6px;
+        }
+
         /* RESPONSIVE KHUSUS MOBILE */
         @media (max-width: 1200px) {
             #dashboardScreen {
                 grid-template-rows: auto;
                 min-height: auto;
             }
+
+
 
             .row-1, .row-3 {
                 grid-template-columns: 1fr;
@@ -1326,6 +1335,11 @@
             .btn-header {
                 justify-content: center !important;
                 padding: 8px !important;
+            }
+
+            .pill-version {
+                grid-column: span 2 !important;
+                justify-content: center !important;
             }
 
             .widget-pad {
@@ -1446,6 +1460,208 @@
                 border-radius: 20px !important;
             }
         }
+        /* === UPGRADE LOGIN SCREEN PREMIUM === */
+        #authScreen {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.10), transparent 45%), radial-gradient(circle at 80% 80%, rgba(0, 102, 255, 0.14), transparent 50%);
+        }
+
+        .auth-card-pro {
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(160deg, rgba(16, 36, 74, 0.92) 0%, rgba(7, 17, 40, 0.96) 60%, rgba(4, 10, 26, 0.98) 100%);
+            border-radius: 30px;
+            padding: 32px 28px 24px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 42px rgba(0, 170, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+            border: 1.8px solid rgba(56, 200, 255, 0.65);
+            backdrop-filter: blur(22px);
+            text-align: center;
+        }
+
+            .auth-card-pro::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: -20%;
+                right: -20%;
+                height: 110px;
+                background: radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.22), transparent 72%);
+                pointer-events: none;
+            }
+
+        .auth-logo-ring {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 14px;
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(0, 95, 255, 0.28), rgba(0, 240, 255, 0.10));
+            border: 1.8px solid rgba(0, 240, 255, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 28px rgba(0, 229, 255, 0.45), inset 0 0 14px rgba(0, 229, 255, 0.2);
+            animation: floatLogo 3.2s ease-in-out infinite;
+        }
+
+        @keyframes floatLogo {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .auth-steps {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 14px 0 20px;
+        }
+
+        .auth-step-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 11px;
+            border-radius: 99px;
+            background: rgba(14, 34, 72, 0.85);
+            border: 1px solid rgba(56, 200, 255, 0.35);
+            color: #9EC5F8;
+            transition: 0.25s;
+        }
+
+            .auth-step-pill.active {
+                background: rgba(0, 229, 255, 0.18);
+                border-color: #00F0FF;
+                color: #00F0FF;
+                box-shadow: 0 0 12px rgba(0, 240, 255, 0.28);
+            }
+
+        .wa-input-wrap {
+            display: flex;
+            align-items: center;
+            background: rgba(7, 17, 38, 0.92);
+            border: 1.6px solid rgba(0, 145, 255, 0.65);
+            border-radius: 16px;
+            padding: 4px 12px;
+            gap: 10px;
+            transition: 0.25s;
+        }
+
+            .wa-input-wrap:focus-within {
+                border-color: #00F0FF;
+                box-shadow: 0 0 18px rgba(0, 240, 255, 0.4);
+                background: rgba(9, 22, 48, 0.98);
+            }
+
+        .wa-prefix-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0, 255, 102, 0.14);
+            border: 1px solid rgba(0, 255, 102, 0.45);
+            color: #00FF88;
+            font-size: 12px;
+            font-weight: 900;
+            padding: 5px 10px;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .wa-input-clean {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #00FF88;
+            font-size: 15.5px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            padding: 10px 4px;
+        }
+
+            .wa-input-clean::placeholder {
+                color: #4D6F9B;
+                font-weight: 600;
+                font-size: 13.5px;
+            }
+
+        .btn-wa-neon {
+            width: 100%;
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1.5px solid #70EFFF;
+            background: linear-gradient(135deg, #0055FF 0%, #00A8FF 55%, #00E5FF 100%);
+            color: #FFFFFF;
+            font-size: 14.5px;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            box-shadow: 0 8px 26px rgba(0, 150, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            transition: all 0.22s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+            .btn-wa-neon:hover {
+                transform: translateY(-2px);
+                filter: brightness(1.08);
+                box-shadow: 0 10px 32px rgba(0, 229, 255, 0.65);
+            }
+
+            .btn-wa-neon:disabled {
+                opacity: 0.65;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .wa-wait-pro {
+            margin-top: 16px;
+            background: linear-gradient(145deg, rgba(8, 25, 58, 0.92), rgba(5, 16, 38, 0.96));
+            border: 1.5px solid rgba(0, 240, 255, 0.75);
+            border-radius: 18px;
+            padding: 15px;
+            text-align: left;
+            box-shadow: 0 0 22px rgba(0, 200, 255, 0.18);
+            animation: slideUp 0.25s ease-out;
+        }
+
+        .wa-radar-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00FF88;
+            box-shadow: 0 0 10px #00FF88;
+            animation: pulseWarn 0.8s infinite alternate;
+            flex-shrink: 0;
+        }
+
+        .auth-footer-trust {
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(77, 126, 184, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #7FA3CE;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
     </style>
 </head>
 <body>
@@ -1458,28 +1674,77 @@
         <path d="M-40,100 C 300,0 600,132 1000,66 C 1260,22 1440,86 1640,54" fill="none" stroke="#0077FF" stroke-width="8" opacity="0.45" style="filter: drop-shadow(0 0 16px #0077FF);" />
     </svg>
 
-    <!-- 1. LOGIN / SETUP -->
+    <!-- 1. LOGIN VIA WHATSAPP & LINK TOKEN (PREMIUM UI) -->
     <section id="authScreen">
-        <div class="auth-card">
+        <div class="auth-card-pro">
+            <!-- Logo Rumah Neon -->
+            <div class="auth-logo-ring">
+                <svg viewBox="0 0 64 60" width="46" height="44">
+                    <path d="M26 12L4 31h7v21h30V31h7L26 12z" fill="#0066FF" stroke="#70EFFF" stroke-width="2.5" />
+                    <rect x="20" y="34" width="5" height="5" rx="1" fill="#E0FBFF" />
+                    <rect x="27" y="34" width="5" height="5" rx="1" fill="#E0FBFF" />
+                    <rect x="20" y="41" width="5" height="5" rx="1" fill="#E0FBFF" />
+                    <rect x="27" y="41" width="5" height="5" rx="1" fill="#E0FBFF" />
+                    <path d="M48 6C42 6 37 8.5 33 12.5L48 27L63 12.5C59 8.5 54 6 48 6z" fill="#00F0FF" />
+                </svg>
+            </div>
+
             <div id="setupTitlePreview" class="brand-title">Dini's Home</div>
-            <div id="setupSubPreview" class="brand-sub">Rumahku Surgaku <span style="color:#FFDE43;">♡</span></div>
-            <p style="font-size:12px; color:#A3C2E8; margin-bottom:18px;">Silakan konfirmasi Nama Rumah &amp; Nomor WhatsApp untuk Mode Mandiri &amp; Sinkronisasi Cloud</p>
+            <div id="setupSubPreview" class="brand-sub" style="margin-bottom: 6px;">Rumahku Surgaku <span style="color:#FFDE43;">♡</span></div>
 
-            <div class="form-group-login">
-                <label>🏠 Judul / Nama Rumah Pintar Anda:</label>
-                <input id="inputHouseTitle" type="text" class="input-field" placeholder="Contoh: Dini's Home" value="Dini's Home" oninput="document.getElementById('setupTitlePreview').textContent = this.value || 'Smart Home'" />
-            </div>
-            <div class="form-group-login">
-                <label>💬 Nomor WhatsApp Utama (Bisa 2 nomor dipisah koma):</label>
-                <input id="inputWaPhone" type="text" class="input-field" placeholder="083816514500, 087726211813" value="083816514500, 087726211813" style="color:#00FF66; font-weight:bold;" />
-            </div>
-            <div class="form-group-login">
-                <label>🔑 PIN Keamanan Masuk:</label>
-                <input id="inputPin" type="password" class="input-field" placeholder="Default: 123456" value="123456" />
+            <!-- Indikator 2 Langkah -->
+            <div class="auth-steps">
+                <span id="stepPill1" class="auth-step-pill active">1. Nomor WA Admin</span>
+                <span style="color:#38C8FF; font-size:12px;">➜</span>
+                <span id="stepPill2" class="auth-step-pill">2. Klik Link / Token</span>
             </div>
 
-            <button class="btn-primary" onclick="loginAndSetup()">🔓 Simpan &amp; Masuk ke Smart Home</button>
-            <div id="loginErr" class="hidden" style="color:#FF7066; font-size:12px; font-weight:700; margin-top:10px;"></div>
+            <!-- Input Nomor WhatsApp -->
+            <div class="form-group-login" style="margin-bottom: 4px;">
+                <label style="color:#A3C8F5; font-size:12px; margin-bottom:7px;">💬 Masukkan Nomor WhatsApp Terdaftar:</label>
+                <div class="wa-input-wrap">
+                    <span class="wa-prefix-badge">📱 WA</span>
+                    <input id="inputWaLoginPhone" type="tel" class="wa-input-clean"
+                           placeholder="083816514500"
+                           onkeydown="if(event.key==='Enter') requestWaLogin()" />
+                </div>
+            </div>
+
+            <button id="btnSendWaLink" class="btn-wa-neon" onclick="requestWaLogin()">
+                <span>📩</span>
+                <span>Kirim Link Verifikasi WhatsApp</span>
+            </button>
+
+            <!-- Panel Menunggu Verifikasi Link / Token -->
+            <div id="waWaitBox" class="wa-wait-pro hidden">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="wa-radar-dot"></span>
+                        <span style="font-size:12.5px; font-weight:900; color:#00F0FF;">Menunggu Klik Link WA...</span>
+                    </div>
+                    <span id="waCountdownTxt" style="font-size:11px; font-weight:800; color:#FFDE43; background:rgba(255,222,67,0.12); padding:2px 8px; border-radius:99px; border:1px solid rgba(255,222,67,0.4);">05:00</span>
+                </div>
+
+                <p id="waWaitMsg" style="font-size:11.5px; color:#C4E4FF; line-height:1.45; margin-bottom:10px;">
+                    Buka WhatsApp Anda lalu klik Link verifikasi, atau tempel Kode Token 8 huruf di bawah ini:
+                </p>
+
+                <div style="display:flex; gap:8px;">
+                    <input id="inputManualToken" type="text" class="input-field"
+                           placeholder="KODE TOKEN"
+                           style="text-transform:uppercase; font-weight:900; letter-spacing:2px; text-align:center; background:#050E22; border-color:#2D62A8;"
+                           onkeydown="if(event.key==='Enter') verifyManualWaToken()" />
+                    <button class="btn-wa-green" style="width:auto; margin:0; padding:0 18px; border-radius:12px; white-space:nowrap;" onclick="verifyManualWaToken()">Masuk ✓</button>
+                </div>
+            </div>
+
+            <div id="loginErr" class="hidden" style="background:rgba(255,60,60,0.14); border:1px solid #FF5252; border-radius:12px; padding:9px 12px; color:#FF8A80; font-size:12px; font-weight:700; margin-top:12px;"></div>
+
+            <!-- Footer Keamanan & Versi -->
+            <div class="auth-footer-trust">
+                <span>🛡️ Akses Terproteksi Admin</span>
+                <span id="authVersionTxt" style="color:#00E5FF; font-weight:800;">● v1.0.5</span>
+            </div>
         </div>
     </section>
 
@@ -1524,6 +1789,14 @@
                     <span id="mqttDot" class="dot-pulse dot-off"></span>
                     <span id="mqttStatusTxt">Menghubungkan...</span>
                 </div>
+
+                <div class="pill-status pill-version" title="Versi aplikasi terbaru dari GitHub">
+                    <span class="dot-pulse" style="background:#00E5FF; box-shadow:0 0 8px #00E5FF;"></span>
+                    <span id="webAppVersionTxt" style="color:#00F0FF; font-weight:900;">v1.0.5</span>
+                    <span style="color:#4D7EB8;">•</span>
+                    <span id="webLastUpdatedTxt" style="color:#E2EFFF; font-weight:700; font-size:11px;">Memuat...</span>
+                </div>
+
                 <div class="pill-status" style="border-color:#00FF66; background:rgba(0,100,50,0.25);">
                     <span class="dot-pulse"></span>
                     <span id="headerWaNumberTxt" style="color:#90F5B5; font-size:12px;">WA: Belum Diatur</span>
@@ -2093,31 +2366,142 @@
             }
         });
 
-        function loginAndSetup() {
-            const titleInput = document.getElementById("inputHouseTitle").value.trim();
-            const waInput = document.getElementById("inputWaPhone").value.trim();
-            const pinInput = document.getElementById("inputPin").value;
+        let waPollTimer = null;
+        let currentWaSessionId = "";
 
-            if (pinInput !== DEFAULT_PIN) {
-                const err = document.getElementById("loginErr");
-                err.textContent = "PIN Keamanan salah! (Default: 123456)";
+        async function requestWaLogin() {
+            const phone = document.getElementById("inputWaLoginPhone").value.trim();
+            const err = document.getElementById("loginErr");
+            err.classList.add("hidden");
+
+            if (!phone) {
+                err.textContent = "Masukkan nomor WhatsApp terlebih dahulu!";
                 err.classList.remove("hidden");
                 return;
             }
 
-            if (titleInput) appData.houseTitle = titleInput;
-            if (waInput) appData.waTargetPhone = waInput;
+            const btn = document.getElementById("btnSendWaLink");
+            btn.disabled = true;
+            btn.textContent = "⏳ Mengecek & Mengirim WA...";
 
+            try {
+                const res = await fetch("/api/auth/request-wa", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        phone: phone,
+                        baseUrl: window.location.origin,
+                        appSource: "Smart Home Web"
+                    })
+                });
+                const data = await res.json();
+
+                if (!data.success) {
+                    err.textContent = data.message || "Nomor tidak terdaftar!";
+                    err.classList.remove("hidden");
+                    return;
+                }
+
+                currentWaSessionId = data.sessionId;
+                document.getElementById("stepPill1").classList.remove("active");
+                document.getElementById("stepPill2").classList.add("active");
+                startWaCountdown(300);
+                document.getElementById("waWaitBox").classList.remove("hidden");
+                document.getElementById("waWaitMsg").textContent =
+                    `Halo ${data.customerName}, link verifikasi telah dikirim ke WA Anda. Klik link tersebut untuk masuk otomatis (atau masukkan Kode Token):`;
+
+                startPollingWaSession(currentWaSessionId);
+            } catch {
+                err.textContent = "Gagal terhubung ke server Smart Home!";
+                err.classList.remove("hidden");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "📩 Kirim Ulang Link Verifikasi";
+            }
+        }
+
+        function startPollingWaSession(sessionId) {
+            if (waPollTimer) clearInterval(waPollTimer);
+            waPollTimer = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/auth/status?sessionId=${encodeURIComponent(sessionId)}`);
+                    const st = await res.json();
+                    if (st.verified) {
+                        clearInterval(waPollTimer);
+                        completeWaLogin(st.customerName, st.phone);
+                    } else if (st.expired) {
+                        clearInterval(waPollTimer);
+                        const err = document.getElementById("loginErr");
+                        err.textContent = "Link verifikasi sudah kadaluarsa. Silakan kirim ulang.";
+                        err.classList.remove("hidden");
+                    }
+                } catch { }
+            }, 2000);
+        }
+
+
+        let waCountdownTimer = null;
+        function startWaCountdown(seconds) {
+            if (waCountdownTimer) clearInterval(waCountdownTimer);
+            let remain = seconds;
+            const el = document.getElementById("waCountdownTxt");
+            const renderTick = () => {
+                if (!el) return;
+                const m = String(Math.floor(remain / 60)).padStart(2, "0");
+                const s = String(remain % 60).padStart(2, "0");
+                el.textContent = `${m}:${s}`;
+            };
+            renderTick();
+            waCountdownTimer = setInterval(() => {
+                remain--;
+                if (remain <= 0) {
+                    clearInterval(waCountdownTimer);
+                    if (el) el.textContent = "00:00";
+                } else {
+                    renderTick();
+                }
+            }, 1000);
+        }
+
+        async function verifyManualWaToken() {
+            const token = document.getElementById("inputManualToken").value.trim();
+            const err = document.getElementById("loginErr");
+            err.classList.add("hidden");
+            if (!token) return;
+
+            try {
+                const res = await fetch("/api/auth/verify-code", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    if (waPollTimer) clearInterval(waPollTimer);
+                    completeWaLogin(data.customerName, data.phone);
+                } else {
+                    err.textContent = data.message || "Kode Token salah!";
+                    err.classList.remove("hidden");
+                }
+            } catch {
+                err.textContent = "Gagal memverifikasi token!";
+                err.classList.remove("hidden");
+            }
+        }
+
+        function completeWaLogin(customerName, phone) {
+            if (phone) appData.waTargetPhone = phone;
             localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
-            applyDynamicTitle();
+            localStorage.setItem("dinis_home_wa_logged_in", JSON.stringify({ customerName, phone }));
 
+            applyDynamicTitle();
             document.getElementById("authScreen").classList.add("hidden");
             document.getElementById("dashboardScreen").classList.remove("hidden");
 
             recalculateLocalWatt();
             renderUI();
             initCloudMqtt();
-            showToast(`✓ Selamat datang di ${appData.houseTitle}!`);
+            showToast(`✓ Login berhasil! Selamat datang, ${customerName}`);
         }
 
         function applyDynamicTitle() {
@@ -2487,17 +2871,17 @@
                 const active = l.IsActive !== undefined ? l.IsActive : (l.active || false);
                 const id = l.Id !== undefined ? l.Id : l.id;
                 return `
-                        <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                            <div style="font-size:22px;">💡</div>
-                            <div style="flex:2;">
-                                <div style="font-weight:bold; font-size:14.5px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
-                                <div style="font-size:11.5px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
-                            </div>
-                            <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
-                            <button class="toggle-pill ${active ? 'on' : ''}" style="width:84px; height:34px;" onclick="toggleLampItem(${id})">
-                                <span class="knob" style="width:20px; height:20px;"></span><span>${active ? 'ON' : 'OFF'}</span>
-                            </button>
-                        </div>`;
+                                    <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                                        <div style="font-size:22px;">💡</div>
+                                        <div style="flex:2;">
+                                            <div style="font-weight:bold; font-size:14.5px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
+                                            <div style="font-size:11.5px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
+                                        </div>
+                                        <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
+                                        <button class="toggle-pill ${active ? 'on' : ''}" style="width:84px; height:34px;" onclick="toggleLampItem(${id})">
+                                            <span class="knob" style="width:20px; height:20px;"></span><span>${active ? 'ON' : 'OFF'}</span>
+                                        </button>
+                                    </div>`;
             }).join("");
         }
 
@@ -2657,12 +3041,12 @@
                     const title = s.Title || s.title || "Agenda";
                     const category = s.Category || s.category || "Umum";
                     return `
-                            <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
-                                <div style="font-size:19px;">${catIcon(category)}</div>
-                                <div class="agenda-time">${time} WIB</div>
-                                <div class="agenda-title">${title}</div>
-                                <div class="agenda-cat">${category}</div>
-                            </div>`;
+                                        <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
+                                            <div style="font-size:19px;">${catIcon(category)}</div>
+                                            <div class="agenda-time">${time} WIB</div>
+                                            <div class="agenda-title">${title}</div>
+                                            <div class="agenda-cat">${category}</div>
+                                        </div>`;
                 }).join("");
             }
         }
@@ -2742,8 +3126,53 @@
             } catch { }
         }
 
+        async function loadDynamicWebVersion() {
+            const verEl = document.getElementById("webAppVersionTxt");
+            const dateEl = document.getElementById("webLastUpdatedTxt");
+            if (!verEl || !dateEl) return;
+
+            // Tampilkan cache terakhir dulu (tetap tampil saat offline)
+            if (appData.webVersion) verEl.textContent = appData.webVersion;
+            if (appData.webUpdatedAt) dateEl.textContent = `Diperbarui: ${appData.webUpdatedAt}`;
+
+            // Ambil versi & waktu rilis terbaru secara dinamis dari GitHub Releases
+            try {
+                const res = await fetch("https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest");
+                if (!res.ok) return;
+                const release = await res.json();
+
+                if (release.tag_name) {
+                    appData.webVersion = release.tag_name;
+                    verEl.textContent = release.tag_name;
+                    const authVer = document.getElementById("authVersionTxt");
+                    if (authVer) authVer.textContent = `● ${release.tag_name}`;
+                }
+                if (release.published_at) {
+                    const dt = new Date(release.published_at);
+                    const formatted = dt.toLocaleString("id-ID", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: false
+                    });
+                    appData.webUpdatedAt = `${formatted} WIB`;
+                    dateEl.textContent = `Diperbarui: ${appData.webUpdatedAt}`;
+                }
+                localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+            } catch {
+                if (!appData.webUpdatedAt) {
+                    dateEl.textContent = "Mode Offline";
+                }
+            }
+        }
+
         window.addEventListener("DOMContentLoaded", () => {
             updateClock();
+
+            loadDynamicWebVersion();
+            setInterval(loadDynamicWebVersion, 300000); // Cek otomatis tiap 5 menit
             applyDynamicTitle();
 
             if (appData.houseTitle) {
@@ -2752,6 +3181,16 @@
             }
             if (appData.waTargetPhone) {
                 document.getElementById("inputWaPhone").value = appData.waTargetPhone;
+            }
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const waSession = urlParams.get("waSession");
+            if (waSession) {
+                fetch(`/api/auth/status?sessionId=${encodeURIComponent(waSession)}`)
+                    .then(r => r.json())
+                    .then(st => {
+                        if (st.verified) completeWaLogin(st.customerName, st.phone);
+                    }).catch(() => { });
             }
 
             // Hanya aktif jika sedang dibuka via server laptop (:5000); otomatis skip jika mode mandiri di HP

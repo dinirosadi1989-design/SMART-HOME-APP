@@ -6,8 +6,8 @@
         <Border CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" 
                 Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="0,0,5,0">
             <Grid>
-                <Border CornerRadius="24" Height="65" VerticalAlignment="Top" Background="{StaticResource GlassTopReflection}"/>
-                <Border CornerRadius="24" BorderThickness="1.5,1.5,0,0" BorderBrush="#80FFFFFF"/>
+                <Border CornerRadius="24" Height="65" VerticalAlignment="Top" Background="{StaticResource GlassTopReflection}" IsHitTestVisible="False"/>
+                <Border CornerRadius="24" BorderThickness="1.5,1.5,0,0" BorderBrush="#80FFFFFF" IsHitTestVisible="False"/>
 
                 <DockPanel VerticalAlignment="Top" Margin="14,12,12,0" LastChildFill="False">
                     <Border DockPanel.Dock="Left" CornerRadius="8" Padding="6,2">
@@ -141,12 +141,12 @@
             </Grid>
         </Border>
 
-        <!-- 2. KUNCI PINTU -->
+        <!-- 2. KUNCI PINTU + ICON GEAR KEAMANAN, GATE & ALARM -->
         <Border CornerRadius="26" BorderThickness="2.2" BorderBrush="{StaticResource NeonBorder3D}" 
                 Background="{StaticResource Deep3DCardFill}" Effect="{StaticResource OuterNeonGlow}" Margin="5,0,0,0">
             <Grid>
-                <Border CornerRadius="24" Height="65" VerticalAlignment="Top" Background="{StaticResource GlassTopReflection}"/>
-                <Border CornerRadius="24" BorderThickness="1.5,1.5,0,0" BorderBrush="#80FFFFFF"/>
+                <Border CornerRadius="24" Height="65" VerticalAlignment="Top" Background="{StaticResource GlassTopReflection}" IsHitTestVisible="False"/>
+                <Border CornerRadius="24" BorderThickness="1.5,1.5,0,0" BorderBrush="#80FFFFFF" IsHitTestVisible="False"/>
 
                 <DockPanel VerticalAlignment="Top" Margin="14,12,12,0" LastChildFill="False">
                     <Border DockPanel.Dock="Left" CornerRadius="8" Padding="6,2">
@@ -190,10 +190,28 @@
                             </TextBlock>
                         </StackPanel>
                     </Border>
+
+                    <!-- TOMBOL GEAR KEAMANAN PINTU, PAGAR GATE & ALARM -->
+                    <Button DockPanel.Dock="Right" Width="28" Height="28" Click="BtnOpenSecurityGate_Click"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Keamanan Pintu, Pagar Gate &amp; Alarm">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bd" CornerRadius="8" Background="#142B4E" BorderBrush="#00D2FF" BorderThickness="1.2">
+                                    <TextBlock Text="⚙" FontSize="14" Foreground="#00E5FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bd" Property="Background" Value="#1A3E75"/>
+                                        <Setter TargetName="bd" Property="BorderBrush" Value="#70EFFF"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
                 </DockPanel>
 
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,15,0,0">
-                    <Grid Width="95" Height="82" HorizontalAlignment="Center">
+                    <Grid Width="95" Height="82" HorizontalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="BtnOpenSecurityGate_Click" ToolTip="Klik untuk Keamanan Pintu, Pagar Gate &amp; Alarm">
                         <Ellipse Width="75" Height="75" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Ellipse.Style>
                                 <Style TargetType="Ellipse">

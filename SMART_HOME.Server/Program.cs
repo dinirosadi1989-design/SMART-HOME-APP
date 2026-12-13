@@ -32,6 +32,21 @@ var attempts = new ConcurrentDictionary<string, AttemptRecord>();
 var sessions = new ConcurrentDictionary<string, SessionRecord>();
 const string SessionCookie = "SH_SECURE_SESSION";
 
+(string Title, string Tagline) GetEffectiveBranding()
+{
+    var (adminTitle, adminTagline) = WhatsAppAuthService.GetAdminBranding();
+    lock (stateLock)
+    {
+        string title = !string.IsNullOrWhiteSpace(adminTitle) && adminTitle != "Dini's Home"
+            ? adminTitle
+            : houseState.HouseTitle;
+        string tagline = !string.IsNullOrWhiteSpace(adminTagline) && adminTagline != "Rumahku Surgaku"
+            ? adminTagline
+            : houseState.HouseTagline;
+        return (title, tagline);
+    }
+}
+
 // ==================== KONEKSI MQTT BROKER ====================
 var mqttFactory = new MqttClientFactory();
 var mqttClient = mqttFactory.CreateMqttClient();
@@ -166,17 +181,15 @@ app.MapGet("/", async () =>
     return Results.Content(await File.ReadAllTextAsync(filePath), "text/html; charset=utf-8");
 });
 
-// ==================== BRANDING JUDUL & TAGLINE DINAMIS ====================
+// ==================== BRANDING JUDUL & TAGLINE DINAMIS (DARI ADMIN) ====================
 app.MapGet("/api/branding", () =>
 {
-    lock (stateLock)
+    var (title, tagline) = GetEffectiveBranding();
+    return Results.Ok(new
     {
-        return Results.Ok(new
-        {
-            houseTitle = houseState.HouseTitle,
-            houseTagline = houseState.HouseTagline
-        });
-    }
+        houseTitle = title,
+        houseTagline = tagline
+    });
 });
 
 app.MapPost("/api/branding", async (HttpContext ctx, BrandingReq req) =>
@@ -230,7 +243,8 @@ app.MapPost("/api/auth/send-otp", async (HttpContext ctx, WaPhoneReq req) =>
     string otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
     otpStore[phone] = new OtpRecord(Sha256($"{otp}:{phone}"), DateTime.UtcNow.AddMinutes(2));
 
-    string msg = $"🔐 *KODE OTP {houseState.HouseTitle.ToUpper()}*\nKode login Anda: *{otp}*\nBerlaku 2 menit.";
+    var (title, _) = GetEffectiveBranding();
+    string msg = $"🔐 *KODE OTP {title.ToUpper()}*\nKode login Anda: *{otp}*\nBerlaku 2 menit.";
     bool sent = await WhatsAppService.SendMessageAsync(houseState.WaToken, phone, msg);
 
     return sent
@@ -281,17 +295,127 @@ app.MapPost("/api/auth/logout", (HttpContext ctx) =>
     return Results.Ok(new { ok = true });
 });
 
+// ==================== AUTH LINK TOKEN WHATSAPP ====================
+app.MapPost("/api/auth/request-wa", async (HttpRequest req, WaLoginReq body) =>
+{
+    string baseUrl = !string.IsNullOrWhiteSpace(body.BaseUrl)
+        ? body.BaseUrl
+        : $"{req.Scheme}://{req.Host}";
+
+    var (title, _) = GetEffectiveBranding();
+    var res = await WhatsAppAuthService.RequestLoginLinkAsync(
+        body.Phone, baseUrl, body.AppSource ?? title);
+
+    return Results.Ok(new
+    {
+        success = res.Success,
+        message = res.Message,
+        sessionId = res.SessionId,
+        customerName = res.CustomerName
+    });
+});
+
+app.MapGet("/api/auth/verify", (HttpContext ctx, string token) =>
+{
+    var res = WhatsAppAuthService.VerifyToken(token);
+    string title = res.Valid ? "✅ Verifikasi Berhasil!" : "❌ Link Tidak Valid";
+    string color = res.Valid ? "#00FF66" : "#FF5252";
+    string sub = res.Valid
+        ? "Aplikasi Smart Home Anda akan otomatis masuk dalam beberapa detik. Anda boleh menutup halaman ini atau buka dashboard web di bawah."
+        : res.Message;
+
+    if (res.Valid && res.Session != null)
+    {
+        string authToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        sessions[authToken] = new SessionRecord($"WA: +{res.Session.Phone}", DateTime.UtcNow.AddDays(7));
+        ctx.Response.Cookies.Append(SessionCookie, authToken, new CookieOptions
+        {
+            HttpOnly = true,
+            SameSite = SameSiteMode.Lax,
+            Expires = DateTimeOffset.UtcNow.AddDays(7)
+        });
+    }
+
+    string html = $@"
+<!DOCTYPE html><html lang='id'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>{title}</title>
+<style>
+body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#051330;color:#fff;font-family:'Segoe UI',sans-serif;padding:20px;}}
+.card{{max-width:420px;width:100%;background:#0C1D38;border:2px solid {color};border-radius:24px;padding:30px;text-align:center;box-shadow:0 0 35px rgba(0,229,255,0.25);}}
+a{{display:inline-block;margin-top:18px;padding:12px 24px;border-radius:12px;background:#0077FF;color:#fff;text-decoration:none;font-weight:bold;}}
+</style></head>
+<body><div class='card'><h2 style='color:{color};'>{title}</h2><p style='color:#BFE8FF;line-height:1.5;'>{sub}</p>
+{(res.Valid && res.Session != null ? $"<a href='/?waSession={res.Session.SessionId}'>Buka Dashboard Web</a>" : "")}
+</div></body></html>";
+
+    return Results.Content(html, "text/html; charset=utf-8");
+});
+
+app.MapGet("/api/auth/status", (HttpContext ctx, string sessionId) =>
+{
+    var st = WhatsAppAuthService.GetSessionStatus(sessionId);
+    string? authToken = null;
+    if (st.IsVerified && !st.IsExpired)
+    {
+        authToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        sessions[authToken] = new SessionRecord($"WA: +{st.Phone}", DateTime.UtcNow.AddDays(7));
+        ctx.Response.Cookies.Append(SessionCookie, authToken, new CookieOptions
+        {
+            HttpOnly = true,
+            SameSite = SameSiteMode.Lax,
+            Expires = DateTimeOffset.UtcNow.AddDays(7)
+        });
+    }
+
+    return Results.Ok(new
+    {
+        exists = st.Exists,
+        verified = st.IsVerified,
+        expired = st.IsExpired,
+        customerName = st.CustomerName,
+        phone = st.Phone,
+        token = authToken
+    });
+});
+
+app.MapPost("/api/auth/verify-code", (HttpContext ctx, WaVerifyCodeReq body) =>
+{
+    var res = WhatsAppAuthService.VerifyToken(body.Token);
+    string? authToken = null;
+    if (res.Valid && res.Session != null)
+    {
+        authToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        sessions[authToken] = new SessionRecord($"WA: +{res.Session.Phone}", DateTime.UtcNow.AddDays(7));
+        ctx.Response.Cookies.Append(SessionCookie, authToken, new CookieOptions
+        {
+            HttpOnly = true,
+            SameSite = SameSiteMode.Lax,
+            Expires = DateTimeOffset.UtcNow.AddDays(7)
+        });
+    }
+
+    return Results.Ok(new
+    {
+        success = res.Valid,
+        message = res.Message,
+        customerName = res.Session?.CustomerName ?? "",
+        phone = res.Session?.Phone ?? "",
+        token = authToken
+    });
+});
+
 // ==================== ENDPOINT UNTUK WEB, DESKTOP & APLIKASI HP ====================
 app.MapGet("/api/status", (HttpContext ctx) =>
 {
     if (!IsAuthorized(ctx, out string user)) return Results.Unauthorized();
+    var (title, tagline) = GetEffectiveBranding();
     lock (stateLock)
     {
         return Results.Ok(new
         {
             user,
-            houseTitle = houseState.HouseTitle,
-            houseTagline = houseState.HouseTagline,
+            houseTitle = title,
+            houseTagline = tagline,
             suhu = houseState.Suhu,
             kelembapan = houseState.Kelembapan,
             isLampOn = houseState.IsLampOn,
@@ -385,10 +509,11 @@ app.MapPost("/api/agenda/delete", (HttpContext ctx, AgendaDeleteReq req) =>
 app.MapPost("/api/agenda/trigger", async (HttpContext ctx, AgendaDeleteReq req) =>
 {
     if (!IsAuthorized(ctx, out _)) return Results.Unauthorized();
+    var (title, _) = GetEffectiveBranding();
     string msg;
     lock (stateLock)
     {
-        msg = $"🔔 *PENGINGAT AGENDA {houseState.HouseTitle.ToUpper()}*\n🕒 Jam: *{req.Time} WIB*\n📅 Kegiatan: *{req.Title}*\n⚡ Daya Aktif: {houseState.CurrentTotalWatt} W / {houseState.HouseCapacityWatt} W";
+        msg = $"🔔 *PENGINGAT AGENDA {title.ToUpper()}*\n🕒 Jam: *{req.Time} WIB*\n📅 Kegiatan: *{req.Title}*\n⚡ Daya Aktif: {houseState.CurrentTotalWatt} W / {houseState.HouseCapacityWatt} W";
     }
     bool sent = await WhatsAppService.SendMessageAsync(houseState.WaToken, houseState.WaTargetPhone, msg);
     return sent ? Results.Ok(new { ok = true }) : Results.Json(new { ok = false, message = "Gagal kirim WA." }, statusCode: 500);
@@ -397,10 +522,11 @@ app.MapPost("/api/agenda/trigger", async (HttpContext ctx, AgendaDeleteReq req) 
 app.MapPost("/api/report/wa", async (HttpContext ctx) =>
 {
     if (!IsAuthorized(ctx, out _)) return Results.Unauthorized();
+    var (title, _) = GetEffectiveBranding();
     string msg;
     lock (stateLock)
     {
-        msg = $"🔔 *LAPORAN {houseState.HouseTitle.ToUpper()}*\n🌡 Suhu: {houseState.Suhu}°C | Kelembapan: {houseState.Kelembapan}%\n" +
+        msg = $"🔔 *LAPORAN {title.ToUpper()}*\n🌡 Suhu: {houseState.Suhu}°C | Kelembapan: {houseState.Kelembapan}%\n" +
               $"💡 Lampu: {(houseState.IsLampOn ? "ON" : "OFF")} | ❄ AC: {(houseState.IsAcOn ? $"{houseState.AcTemp}°C" : "OFF")}\n" +
               $"🚰 Pompa: {(houseState.IsPumpOn ? "ON" : "OFF")} | 🔒 Pintu: {(houseState.IsDoorLocked ? "Terkunci" : "Terbuka")}\n" +
               $"⚡ Beban: {houseState.CurrentTotalWatt} W / {houseState.HouseCapacityWatt} W";
@@ -558,3 +684,5 @@ record DeviceActionReq(string Device);
 record AgendaAddReq(string Time, string Title, string Category);
 record AgendaDeleteReq(string Time, string Title);
 record CctvToggleReq(int Id);
+public record WaLoginReq(string Phone, string? BaseUrl, string? AppSource);
+public record WaVerifyCodeReq(string Token);

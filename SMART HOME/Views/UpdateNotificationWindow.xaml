@@ -1,12 +1,170 @@
 ﻿<Window x:Class="SMART_HOME.Views.UpdateNotificationWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:SMART_HOME.Views"
-        mc:Ignorable="d"
-        Title="UpdateNotificationWindow" Height="450" Width="800">
-    <Grid>
-        
-    </Grid>
+        Title="Pembaruan Aplikasi"
+        Width="470"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+
+    <Border Margin="14" CornerRadius="22" BorderThickness="1.8" MouseLeftButtonDown="Card_MouseLeftButtonDown">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#0D1936" Offset="0"/>
+                <GradientStop Color="#070E22" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#00F0FF" Offset="0"/>
+                <GradientStop Color="#6D4AFF" Offset="0.5"/>
+                <GradientStop Color="#FF3D7F" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+        <Border.Effect>
+            <DropShadowEffect Color="#00A2FF" BlurRadius="24" ShadowDepth="0" Opacity="0.45"/>
+        </Border.Effect>
+
+        <StackPanel Margin="24,22,24,22">
+            <!-- Header + Tombol Close -->
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="44" Height="44" CornerRadius="14" Background="#16284F" BorderBrush="#00E5FF" BorderThickness="1.4" Margin="0,0,14,0">
+                        <TextBlock Text="🚀" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Pembaruan Tersedia!" FontSize="19" FontWeight="Black" Foreground="#FFFFFF"/>
+                        <TextBlock x:Name="TxtSubHeader" Text="Versi terbaru siap diunduh dari GitHub" FontSize="12" Foreground="#8EB1DC" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Button x:Name="BtnClose" Content="✕" Width="32" Height="32" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Click="BtnLater_Click" Cursor="Hand" Foreground="#B7CEEE" FontWeight="Bold" FontSize="14">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd" CornerRadius="16" Background="#152445" BorderBrush="#2C4A82" BorderThickness="1">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#253E73"/>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="#00E5FF"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- Kotak Perbandingan Versi -->
+            <Border Margin="0,18,0,0" CornerRadius="14" Background="#0A142B" BorderBrush="#1E3B6E" BorderThickness="1.2" Padding="16,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                        <TextBlock Text="VERSI SAAT INI" FontSize="10" FontWeight="Bold" Foreground="#7A9CC9" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="TxtCurrentVer" Text="v1.0.4" FontSize="20" FontWeight="Black" Foreground="#B7CEEE" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1" Text="➜" FontSize="20" FontWeight="Bold" Foreground="#00F0FF" VerticalAlignment="Center" Margin="10,8,10,0"/>
+
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                        <TextBlock Text="VERSI TERBARU" FontSize="10" FontWeight="Bold" Foreground="#00E5FF" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="TxtLatestVer" Text="v1.0.5" FontSize="20" FontWeight="Black" Foreground="#00FF88" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Info Tanggal Rilis & Ukuran File -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                <TextBlock x:Name="TxtReleaseMeta" Text="Dirilis: -  •  Ukuran: -" FontSize="11.5" Foreground="#9EC5F8" FontWeight="SemiBold"/>
+            </StackPanel>
+
+            <!-- Panel Progress Bar (Muncul Saat Download Dimulai) -->
+            <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,18,0,0">
+                <Grid Margin="0,0,0,6">
+                    <TextBlock x:Name="TxtProgressStatus" Text="Menghubungkan ke server..." FontSize="12.5" FontWeight="Bold" Foreground="#E2EFFF" HorizontalAlignment="Left"/>
+                    <TextBlock x:Name="TxtProgressDetail" Text="0%" FontSize="12" FontWeight="ExtraBold" Foreground="#00F0FF" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <ProgressBar x:Name="DownloadProgressBar" Height="14" Minimum="0" Maximum="100" Value="0">
+                    <ProgressBar.Template>
+                        <ControlTemplate TargetType="ProgressBar">
+                            <Grid>
+                                <Border x:Name="PART_Track" CornerRadius="7" Background="#071226" BorderBrush="#2A5899" BorderThickness="1.2"/>
+                                <Border x:Name="PART_Indicator" CornerRadius="7" HorizontalAlignment="Left">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#0088FF" Offset="0"/>
+                                            <GradientStop Color="#00F0FF" Offset="0.55"/>
+                                            <GradientStop Color="#00FF88" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                            </Grid>
+                        </ControlTemplate>
+                    </ProgressBar.Template>
+                </ProgressBar>
+            </StackPanel>
+
+            <!-- Pesan Error (Jika gagal) -->
+            <TextBlock x:Name="TxtError" Visibility="Collapsed" Margin="0,12,0,0" TextWrapping="Wrap"
+                       Foreground="#FF6B6B" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+
+            <!-- Tombol Aksi -->
+            <Grid x:Name="ActionButtonsGrid" Margin="0,20,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="1.4*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="BtnLater" Grid.Column="0" Height="42" Content="Nanti Saja" Click="BtnLater_Click" Cursor="Hand"
+                        Foreground="#C7DAF5" FontWeight="Bold" FontSize="13.5">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd" CornerRadius="12" Background="#122140" BorderBrush="#2D4B80" BorderThickness="1.2">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#1B305C"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <Button x:Name="BtnUpdateNow" Grid.Column="2" Height="42" Content="⚡ Perbarui Sekarang" Click="BtnUpdateNow_Click" Cursor="Hand"
+                        Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="13.5">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd" CornerRadius="12" BorderBrush="#70EFFF" BorderThickness="1.4">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#0066FF" Offset="0"/>
+                                        <GradientStop Color="#00C4FF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Opacity" Value="0.9"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </StackPanel>
+    </Border>
 </Window>

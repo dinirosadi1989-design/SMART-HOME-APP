@@ -1,0 +1,487 @@
+﻿<Window x:Class="SMART_HOME.Views.AcRemoteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Smart Virtual AC Remote - ESP32 IR"
+        Width="420"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+        <Style x:Key="FeatBtnStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#CFE4FF"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="ExtraBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="58"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" CornerRadius="15" BorderBrush="#284C82" BorderThickness="1.3" Padding="6,8">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1">
+                                    <GradientStop Color="#17315C" Offset="0"/>
+                                    <GradientStop Color="#0B1936" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#00F0FF"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="ON">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#00F0FF"/>
+                                <Setter TargetName="bd" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#0066CC" Offset="0"/>
+                                            <GradientStop Color="#00397A" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PresetBtnStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#9ADFFF"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="ExtraBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" CornerRadius="10" Background="#E60D1E3E" BorderBrush="#2A528A" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#00F0FF"/>
+                                <Setter TargetName="bd" Property="Background" Value="#14366E"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- SHELL REMOTE 3D TITANIUM -->
+    <Border Margin="14" CornerRadius="36" BorderBrush="#A648D1FF" BorderThickness="2" MouseLeftButtonDown="Shell_MouseLeftButtonDown">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0.1,0" EndPoint="0.9,1">
+                <GradientStop Color="#1A2F58" Offset="0"/>
+                <GradientStop Color="#0D1B38" Offset="0.45"/>
+                <GradientStop Color="#060D1E" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect Color="#0099FF" BlurRadius="28" ShadowDepth="0" Opacity="0.45"/>
+        </Border.Effect>
+
+        <Grid>
+            <StackPanel Margin="20,12,20,16">
+                <!-- KUBAH IR BLASTER -->
+                <Border x:Name="IrDome" Width="48" Height="8" CornerRadius="4" Background="#0A1120"
+                        BorderBrush="#2A4B7C" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+
+                <!-- TOP BAR: STATUS IR + 25 MERK AC + CLOSE -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" CornerRadius="10" Background="#D909142C" BorderBrush="#244575" BorderThickness="1" Padding="9,5" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="IrDot" Width="7" Height="7" Fill="#335280" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="ESP32 IR" Foreground="#82A9D8" FontSize="10" FontWeight="ExtraBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ComboBox x:Name="AcBrandCombo" Grid.Column="2" Height="30" FontSize="11" FontWeight="Bold"
+                              Background="#0A1833" Foreground="#0A1833" BorderBrush="#2E5B96"
+                              SelectionChanged="AcBrandCombo_SelectionChanged" VerticalContentAlignment="Center">
+                        <ComboBoxItem Content="Daikin (DAIKIN)" Tag="DAIKIN|DAIKIN" IsSelected="True"/>
+                        <ComboBoxItem Content="Panasonic (PANASONIC_AC)" Tag="PANASONIC|PANASONIC_AC"/>
+                        <ComboBoxItem Content="Sharp (SHARP_AC)" Tag="SHARP|SHARP_AC"/>
+                        <ComboBoxItem Content="LG (LG)" Tag="LG|LG"/>
+                        <ComboBoxItem Content="Samsung (SAMSUNG_AC)" Tag="SAMSUNG|SAMSUNG_AC"/>
+                        <ComboBoxItem Content="Gree (GREE)" Tag="GREE|GREE"/>
+                        <ComboBoxItem Content="Polytron (MIDEA)" Tag="POLYTRON|MIDEA"/>
+                        <ComboBoxItem Content="Midea (MIDEA)" Tag="MIDEA|MIDEA"/>
+                        <ComboBoxItem Content="Aqua / Sanyo (SANYO_AC)" Tag="AQUA / SANYO|SANYO_AC"/>
+                        <ComboBoxItem Content="Changhong (TCL112AC)" Tag="CHANGHONG|TCL112AC"/>
+                        <ComboBoxItem Content="TCL (TCL112AC)" Tag="TCL|TCL112AC"/>
+                        <ComboBoxItem Content="Mitsubishi (MITSUBISHI_AC)" Tag="MITSUBISHI|MITSUBISHI_AC"/>
+                        <ComboBoxItem Content="Toshiba (TOSHIBA_AC)" Tag="TOSHIBA|TOSHIBA_AC"/>
+                        <ComboBoxItem Content="Haier (HAIER_AC)" Tag="HAIER|HAIER_AC"/>
+                        <ComboBoxItem Content="Electrolux (ELECTROLUX_AC)" Tag="ELECTROLUX|ELECTROLUX_AC"/>
+                        <ComboBoxItem Content="Hisense (HISENSE_AC)" Tag="HISENSE|HISENSE_AC"/>
+                        <ComboBoxItem Content="AUX (KELON)" Tag="AUX|KELON"/>
+                        <ComboBoxItem Content="Akari (TCL112AC)" Tag="AKARI|TCL112AC"/>
+                        <ComboBoxItem Content="Hitachi (HITACHI_AC)" Tag="HITACHI|HITACHI_AC"/>
+                        <ComboBoxItem Content="Fujitsu (FUJITSU_AC)" Tag="FUJITSU|FUJITSU_AC"/>
+                        <ComboBoxItem Content="Carrier (CARRIER_AC)" Tag="CARRIER|CARRIER_AC"/>
+                        <ComboBoxItem Content="York (YORK)" Tag="YORK|YORK"/>
+                        <ComboBoxItem Content="Whirlpool (WHIRLPOOL_AC)" Tag="WHIRLPOOL|WHIRLPOOL_AC"/>
+                        <ComboBoxItem Content="Daewoo (DAEWOO)" Tag="DAEWOO|DAEWOO"/>
+                        <ComboBoxItem Content="Universal (COOLIX)" Tag="UNIVERSAL|COOLIX"/>
+                    </ComboBox>
+
+                    <Button Grid.Column="4" Content="✕" Width="32" Height="32" Click="BtnClose_Click" Cursor="Hand"
+                            Foreground="#FFFFFF" FontWeight="Black" FontSize="13">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bd" CornerRadius="16" Background="#12264B" BorderBrush="#38C8FF" BorderThickness="1.4">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bd" Property="Background" Value="#E74A3B"/>
+                                        <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+
+                <!-- LAYAR OLED LCD DIGITAL -->
+                <Border Background="#050914" BorderBrush="#284A7D" BorderThickness="2" CornerRadius="22" Padding="7" Margin="0,0,0,14">
+                    <Border x:Name="LcdScreen" CornerRadius="15" Padding="14,12" MinHeight="155" BorderThickness="1" BorderBrush="Transparent">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#0E1729" Offset="0"/>
+                                <GradientStop Color="#09101E" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- LCD TOP -->
+                            <Border Grid.Row="0" Padding="0,0,0,7" BorderBrush="#2670EFFF" BorderThickness="0,0,0,1">
+                                <Grid>
+                                    <Border x:Name="LcdChipBorder" HorizontalAlignment="Left" CornerRadius="6" Padding="7,2" Background="#10FFFFFF">
+                                        <TextBlock x:Name="LcdPowerChip" Text="○ STANDBY" FontSize="10" FontWeight="ExtraBold" Foreground="#5A769E"/>
+                                    </Border>
+                                    <TextBlock x:Name="LcdBrandLabel" Text="DAIKIN (DAIKIN)" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                               FontSize="10" FontWeight="ExtraBold" Foreground="#7AA2D4"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- LCD CENTER -->
+                            <Grid Grid.Row="1" Margin="0,8">
+                                <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="LcdTempVal" Text="--" FontSize="54" FontWeight="Black" Foreground="#4A648C" Margin="0,-6,0,-4"/>
+                                        <TextBlock Text="°C" FontSize="20" FontWeight="ExtraBold" Foreground="#70EFFF" Margin="2,4,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="LcdRoomTemp" Text="Suhu Ruang: 27°C" FontSize="10" FontWeight="Bold" Foreground="#7AA2D4" Margin="0,4,0,0"/>
+                                </StackPanel>
+
+                                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock x:Name="LcdModePill" Text="STANDBY" FontSize="12.5" FontWeight="Black" Foreground="#5A769E" HorizontalAlignment="Right"/>
+                                    <TextBlock x:Name="LcdFanText" Text="FAN: -" FontSize="10.5" FontWeight="ExtraBold" Foreground="#7AA2D4" HorizontalAlignment="Right" Margin="0,3,0,4"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Height="15">
+                                        <Border x:Name="FanBar1" Width="5" Height="5" CornerRadius="1.5" Background="#20FFFFFF" Margin="0,0,3,0" VerticalAlignment="Bottom"/>
+                                        <Border x:Name="FanBar2" Width="5" Height="8" CornerRadius="1.5" Background="#20FFFFFF" Margin="0,0,3,0" VerticalAlignment="Bottom"/>
+                                        <Border x:Name="FanBar3" Width="5" Height="11" CornerRadius="1.5" Background="#20FFFFFF" Margin="0,0,3,0" VerticalAlignment="Bottom"/>
+                                        <Border x:Name="FanBar4" Width="5" Height="15" CornerRadius="1.5" Background="#20FFFFFF" VerticalAlignment="Bottom"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- LCD BOTTOM FLAGS -->
+                            <Border Grid.Row="2" Padding="0,7,0,0" BorderBrush="#2670EFFF" BorderThickness="0,1,0,0">
+                                <WrapPanel Orientation="Horizontal">
+                                    <Border x:Name="TagSwing" CornerRadius="5" Padding="6,2" Margin="0,0,5,3" Background="#0DFFFFFF" BorderThickness="1" BorderBrush="Transparent">
+                                        <TextBlock x:Name="TxtTagSwing" Text="SWING" FontSize="9.5" FontWeight="ExtraBold" Foreground="#50709A"/>
+                                    </Border>
+                                    <Border x:Name="TagTurbo" CornerRadius="5" Padding="6,2" Margin="0,0,5,3" Background="#0DFFFFFF" BorderThickness="1" BorderBrush="Transparent">
+                                        <TextBlock x:Name="TxtTagTurbo" Text="TURBO" FontSize="9.5" FontWeight="ExtraBold" Foreground="#50709A"/>
+                                    </Border>
+                                    <Border x:Name="TagEco" CornerRadius="5" Padding="6,2" Margin="0,0,5,3" Background="#0DFFFFFF" BorderThickness="1" BorderBrush="Transparent">
+                                        <TextBlock x:Name="TxtTagEco" Text="ECO" FontSize="9.5" FontWeight="ExtraBold" Foreground="#50709A"/>
+                                    </Border>
+                                    <Border x:Name="TagSleep" CornerRadius="5" Padding="6,2" Margin="0,0,5,3" Background="#0DFFFFFF" BorderThickness="1" BorderBrush="Transparent">
+                                        <TextBlock x:Name="TxtTagSleep" Text="SLEEP" FontSize="9.5" FontWeight="ExtraBold" Foreground="#50709A"/>
+                                    </Border>
+                                    <Border x:Name="TagQuiet" CornerRadius="5" Padding="6,2" Margin="0,0,5,3" Background="#0DFFFFFF" BorderThickness="1" BorderBrush="Transparent">
+                                        <TextBlock x:Name="TxtTagQuiet" Text="QUIET" FontSize="9.5" FontWeight="ExtraBold" Foreground="#50709A"/>
+                                    </Border>
+                                    <Border x:Name="TagTimer" CornerRadius="5" Padding="6,2" Margin="0,0,0,3" Background="#0DFFFFFF" BorderThickness="1" BorderBrush="Transparent">
+                                        <TextBlock x:Name="TxtTagTimer" Text="TIMER OFF" FontSize="9.5" FontWeight="ExtraBold" Foreground="#50709A"/>
+                                    </Border>
+                                </WrapPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Border>
+
+                <!-- KONTROL UTAMA: POWER & SUHU -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="1.35*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button x:Name="BtnPower" Grid.Column="0" Height="92" Click="BtnPower_Click" Cursor="Hand" Foreground="#FFFFFF" FontWeight="Black" FontSize="11.5">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bd" CornerRadius="24" BorderBrush="#FF4757" BorderThickness="2">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#6B1420" Offset="0"/>
+                                            <GradientStop Color="#380910" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="Tag" Value="ON">
+                                        <Setter TargetName="bd" Property="BorderBrush" Value="#00FF66"/>
+                                        <Setter TargetName="bd" Property="Background">
+                                            <Setter.Value>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#009944" Offset="0"/>
+                                                    <GradientStop Color="#004D22" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <StackPanel HorizontalAlignment="Center">
+                            <Path Data="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"
+                                  Fill="#FFFFFF" Width="30" Height="30" Stretch="Uniform" Margin="0,0,0,6"/>
+                            <TextBlock x:Name="BtnPowerLabel" Text="NYALAKAN AC" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Border Grid.Column="2" Background="#081226" BorderBrush="#2A5088" BorderThickness="1.6" CornerRadius="24" Padding="5">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="5"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Button Grid.Row="0" Click="BtnTempUp_Click" Cursor="Hand" Foreground="#FFFFFF" FontSize="12" FontWeight="Black">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" CornerRadius="17" BorderBrush="#8038C8FF" BorderThickness="1">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#173B75" Offset="0"/>
+                                                    <GradientStop Color="#0D234A" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Path Data="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" Fill="#00F0FF" Width="16" Height="16" Stretch="Uniform" Margin="0,0,6,0"/>
+                                                <TextBlock Text="NAIK (+1°C)" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="#00F0FF"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <Button Grid.Row="2" Click="BtnTempDown_Click" Cursor="Hand" Foreground="#FFFFFF" FontSize="12" FontWeight="Black">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" CornerRadius="17" BorderBrush="#8038C8FF" BorderThickness="1">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#173B75" Offset="0"/>
+                                                    <GradientStop Color="#0D234A" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Path Data="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" Fill="#00F0FF" Width="16" Height="16" Stretch="Uniform" Margin="0,0,6,0"/>
+                                                <TextBlock Text="TURUN (-1°C)" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="#00F0FF"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- QUICK PRESETS -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource PresetBtnStyle}" Content="❄️ 18°C Dingin" Click="BtnPreset18_Click"/>
+                    <Button Grid.Column="2" Style="{StaticResource PresetBtnStyle}" Content="✨ 24°C Ideal" Click="BtnPreset24_Click"/>
+                    <Button Grid.Column="4" Style="{StaticResource PresetBtnStyle}" Content="🌿 26°C Hemat" Click="BtnPreset26_Click"/>
+                </Grid>
+
+                <!-- 9 TOMBOL FITUR SVG -->
+                <UniformGrid Columns="3" Rows="3" Margin="0,0,0,10">
+                    <Button Style="{StaticResource FeatBtnStyle}" Margin="0,0,6,8" Click="BtnMode_Click">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Path Data="M22 11h-4.17l3.24-3.24-1.41-1.42L15 11h-2V9l4.66-4.66-1.42-1.41L13 6.17V2h-2v4.17L7.76 2.93 6.34 4.34 11 9v2H9L4.34 6.34 2.93 7.76 6.17 11H2v2h4.17l-3.24 3.24 1.41 1.42L9 13h2v2l-4.66 4.66 1.42 1.41L11 17.83V22h2v-4.17l3.24 3.24 1.42-1.41L13 15v-2h2l4.66 4.66 1.41-1.42L17.83 13H22z" Fill="#70EFFF" Width="18" Height="18" Stretch="Uniform" Margin="0,0,0,4"/>
+                            <TextBlock Text="MODE" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource FeatBtnStyle}" Margin="3,0,3,8" Click="BtnFan_Click">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Path Data="M12 11a1 1 0 1 0 1 1 1 1 0 0 0-1-1m.5-9C17 2 17.1 5.57 14.73 6.75a3.36 3.36 0 0 0-1.62 2.47 3.17 3.17 0 0 1 1.23.91C18 8.13 22 8.92 22 12.5c0 4.5-3.58 4.6-4.75 2.23a3.44 3.44 0 0 0-2.5-1.62 3.24 3.24 0 0 1-.91 1.23c2 3.69 1.2 7.66-2.34 7.66-4.5 0-4.6-3.58-2.23-4.75a3.36 3.36 0 0 0 1.62-2.47 3.17 3.17 0 0 1-1.23-.91C6 15.87 2 15.08 2 11.5c0-4.5 3.58-4.6 4.75-2.23a3.44 3.44 0 0 0 2.5 1.62 3.24 3.24 0 0 1 .91-1.23C8.13 6 8.92 2 12.5 2Z" Fill="#70EFFF" Width="18" Height="18" Stretch="Uniform" Margin="0,0,0,4"/>
+                            <TextBlock Text="FAN SPEED" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnSwing" Style="{StaticResource FeatBtnStyle}" Margin="6,0,0,8" Click="BtnSwing_Click">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Path Data="M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z" Fill="#70EFFF" Width="18" Height="18" Stretch="Uniform" Margin="0,0,0,4"/>
+                            <TextBlock Text="SWING" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnTurbo" Style="{StaticResource FeatBtnStyle}" Margin="0,0,6,8" Click="BtnTurbo_Click">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Path Data="M7 2v11h3v9l7-12h-4l4-8z" Fill="#70EFFF" Width="18" Height="18" Stretch="Uniform" Margin="0,0,0,4"/>
+                            <TextBlock Text="TURBO" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnEco" Style="{StaticResource FeatBtnStyle}" Margin="3,0,3,8" Click="BtnEco_Click">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Path Data="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z" Fill="#70EFFF" Width="18" Height="18" Stretch="Uniform" Margin="0,0,0,4"/>
+                            <TextBlock Text="ECO" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnSleep" Style="{StaticResource FeatBtnStyle}" Margin="6,0,0,8" Click="BtnSleep_Click">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Path Data="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" Fill="#70EFFF" Width="18" Height="18" Stretch="Uniform" Margin="0,0,0,4"/>
+                            <TextBlock Text="SLEEP" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnQuiet" Style="{StaticResource FeatBtnStyle}" Margin="0,0,6,0" Click="BtnQuiet_Click">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Path Data="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" Fill="#70EFFF" Width="18" Height="18" Stretch="Uniform" Margin="0,0,0,4"/>
+                            <TextBlock Text="QUIET" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnTimer" Style="{StaticResource FeatBtnStyle}" Margin="3,0,3,0" Click="BtnTimer_Click">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Path Data="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" Fill="#70EFFF" Width="18" Height="18" Stretch="Uniform" Margin="0,0,0,4"/>
+                            <TextBlock Text="TIMER" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource FeatBtnStyle}" Margin="6,0,0,0" Click="BtnEspInfo_Click">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Path Data="M9 2v2h6V2h2v2h2a2 2 0 0 1 2 2v2h2v2h-2v4h2v2h-2v2a2 2 0 0 1-2 2h-2v2h-2v-2H9v2H7v-2H5a2 2 0 0 1-2-2v-2H1v-2h2v-4H1V8h2V6a2 2 0 0 1 2-2h2V2h2M6 6v12h12V6H6m2 2h8v8H8V8Z" Fill="#70EFFF" Width="18" Height="18" Stretch="Uniform" Margin="0,0,0,4"/>
+                            <TextBlock Text="ESP32 JSON" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+
+                <!-- FOOTER -->
+                <Border Padding="0,10,0,0" BorderBrush="#3338C8FF" BorderThickness="0,1,0,0">
+                    <Grid>
+                        <TextBlock x:Name="TxtMqttStatus" Text="● Menghubungkan MQTT..." Foreground="#00FF66" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        <Button Content="📡 Cek Topic ESP32" HorizontalAlignment="Center" Click="BtnEspInfo_Click" Cursor="Hand"
+                                Foreground="#70EFFF" FontSize="10" FontWeight="ExtraBold">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="7" Background="#2000E5FF" BorderBrush="#7000E5FF" BorderThickness="1" Padding="8,3">
+                                        <ContentPresenter/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <TextBlock x:Name="TxtAcWatt" Text="Beban: 750 W" Foreground="#FFDE43" FontSize="10.5" FontWeight="ExtraBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- OVERLAY PAYLOAD JSON ESP32 -->
+            <Border x:Name="EspOverlay" Visibility="Collapsed" CornerRadius="36" Background="#F5050B18" Padding="22">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock Text="📡 Payload MQTT ESP32 IR Blaster" Foreground="#00F0FF" FontWeight="Black" FontSize="14" VerticalAlignment="Center"/>
+                        <Button Content="✕" Width="30" Height="30" HorizontalAlignment="Right" Click="BtnCloseEspOverlay_Click" Cursor="Hand" Foreground="#FFFFFF" FontWeight="Black">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="15" Background="#12264B" BorderBrush="#38C8FF" BorderThickness="1.2">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+
+                    <TextBlock Grid.Row="1" Text="ESP32 cukup subscribe topik: dinishome/dini_rahasia_99/cmd/ac_ir_json"
+                               Foreground="#FFDE43" FontSize="11" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                    <Border Grid.Row="2" Background="#0B162C" BorderBrush="#2A528A" BorderThickness="1.5" CornerRadius="14" Padding="12" Margin="0,0,0,12">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <TextBox x:Name="TxtJsonPreview" IsReadOnly="True" Background="Transparent" BorderThickness="0"
+                                     Foreground="#00FF66" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap"/>
+                        </ScrollViewer>
+                    </Border>
+
+                    <Button Grid.Row="3" Height="40" Content="Kembali ke Remote" Click="BtnCloseEspOverlay_Click" Cursor="Hand"
+                            Foreground="#FFFFFF" FontWeight="Black" FontSize="12.5">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="16" Background="#14366E" BorderBrush="#00F0FF" BorderThickness="1.2">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

@@ -265,6 +265,83 @@ namespace SMART_HOME.Services
                 return Results.Ok(new { ok = true });
             });
 
+            // ==================== AUTH LINK TOKEN WHATSAPP ====================
+            _app.MapPost("/api/auth/request-wa", async (HttpRequest req, WaLoginReq body) =>
+            {
+                string baseUrl = !string.IsNullOrWhiteSpace(body.BaseUrl)
+                    ? body.BaseUrl
+                    : $"{req.Scheme}://{req.Host}";
+
+                var res = await WhatsAppAuthService.RequestLoginLinkAsync(
+                    body.Phone, baseUrl, body.AppSource ?? "Smart Home");
+
+                return Results.Ok(new
+                {
+                    success = res.Success,
+                    message = res.Message,
+                    sessionId = res.SessionId,
+                    customerName = res.CustomerName
+                });
+            });
+
+            _app.MapGet("/api/auth/verify", (HttpContext ctx, string token) =>
+            {
+                var res = WhatsAppAuthService.VerifyToken(token);
+                string title = res.Valid ? "✅ Verifikasi Berhasil!" : "❌ Link Tidak Valid";
+                string color = res.Valid ? "#00FF66" : "#FF5252";
+                string sub = res.Valid
+                    ? "Aplikasi Smart Home Anda akan otomatis masuk dalam beberapa detik. Anda boleh menutup halaman ini atau buka dashboard web di bawah."
+                    : res.Message;
+
+                if (res.Valid && res.Session != null)
+                    CreateSessionCookie(ctx, $"WA: +{res.Session.Phone}");
+
+                string html = $@"
+<!DOCTYPE html><html lang='id'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>{title}</title>
+<style>
+body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#051330;color:#fff;font-family:'Segoe UI',sans-serif;padding:20px;}}
+.card{{max-width:420px;width:100%;background:#0C1D38;border:2px solid {color};border-radius:24px;padding:30px;text-align:center;box-shadow:0 0 35px rgba(0,229,255,0.25);}}
+a{{display:inline-block;margin-top:18px;padding:12px 24px;border-radius:12px;background:#0077FF;color:#fff;text-decoration:none;font-weight:bold;}}
+</style></head>
+<body><div class='card'><h2 style='color:{color};'>{title}</h2><p style='color:#BFE8FF;line-height:1.5;'>{sub}</p>
+{(res.Valid && res.Session != null ? $"<a href='/?waSession={res.Session.SessionId}'>Buka Dashboard Web</a>" : "")}
+</div></body></html>";
+
+                return Results.Content(html, "text/html; charset=utf-8");
+            });
+
+            _app.MapGet("/api/auth/status", (HttpContext ctx, string sessionId) =>
+            {
+                var st = WhatsAppAuthService.GetSessionStatus(sessionId);
+                if (st.IsVerified && !st.IsExpired)
+                    CreateSessionCookie(ctx, $"WA: +{st.Phone}");
+
+                return Results.Ok(new
+                {
+                    exists = st.Exists,
+                    verified = st.IsVerified,
+                    expired = st.IsExpired,
+                    customerName = st.CustomerName,
+                    phone = st.Phone
+                });
+            });
+
+            _app.MapPost("/api/auth/verify-code", (HttpContext ctx, WaVerifyCodeReq body) =>
+            {
+                var res = WhatsAppAuthService.VerifyToken(body.Token);
+                if (res.Valid && res.Session != null)
+                    CreateSessionCookie(ctx, $"WA: +{res.Session.Phone}");
+
+                return Results.Ok(new
+                {
+                    success = res.Valid,
+                    message = res.Message,
+                    customerName = res.Session?.CustomerName ?? "",
+                    phone = res.Session?.Phone ?? ""
+                });
+            });
+
             // ==================== 7. AGENDA & LAPORAN WA ====================
             _app.MapPost("/api/agenda/add", (HttpContext ctx, AgendaAddReq req) =>
             {
@@ -294,6 +371,8 @@ namespace SMART_HOME.Services
         public record CctvToggleReq(int Id);
         public record GoogleLoginReq(string IdToken);
         public record WaPhoneReq(string Phone);
+        public record WaLoginReq(string Phone, string? BaseUrl, string? AppSource);
+        public record WaVerifyCodeReq(string Token);
         public record WaVerifyReq(string Phone, string Otp);
         public record DeviceActionReq(string Device);
         public record AppUpdateCheckReq(string CurrentVersion);

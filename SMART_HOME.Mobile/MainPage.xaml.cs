@@ -17,15 +17,15 @@ namespace SMART_HOME.Mobile
     {
         private const string ServerUrlKey = "SmartHome_ServerUrl_v2";
         private const string StandaloneUrl = "http://127.0.0.1:18080/index.html";
-        private const string DefaultLocalUrl = "http://192.168.43.156:5000";
         private const string DefaultTailscaleUrl = "http://100.110.118.47:5000";
 
-        // Link pengecek versi aplikasi (Online 24 jam via GitHub Pages Anda)
-        private const string VersionCheckUrl = "https://dinirosadi1989-design.github.io/smart-home/version.json";
+        // Cek pembaruan APK langsung dari GitHub Releases Anda
+        private const string GitHubReleasesApi = "https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest";
 
         private static TcpListener? _embeddedServer;
         private static CancellationTokenSource? _serverCts;
         private bool _hasCheckedUpdate = false;
+        private string _currentTargetUrl = StandaloneUrl;
 
         public MainPage()
         {
@@ -34,9 +34,9 @@ namespace SMART_HOME.Mobile
             // Nyalakan Mini Server Lokal di dalam HP agar tidak bergantung pada Desktop
             StartEmbeddedMobileServer();
 
-            // Default selalu memakai Mode Mandiri di HP
+            // Default selalu memakai Mode Mandiri di HP (tidak tergantung Server Laptop)
             string savedUrl = Preferences.Get(ServerUrlKey, StandaloneUrl);
-            if (string.IsNullOrWhiteSpace(savedUrl) || savedUrl == DefaultLocalUrl)
+            if (string.IsNullOrWhiteSpace(savedUrl) || savedUrl.Contains("192.168."))
             {
                 savedUrl = StandaloneUrl;
             }
@@ -52,7 +52,6 @@ namespace SMART_HOME.Mobile
             if (!_hasCheckedUpdate)
             {
                 _hasCheckedUpdate = true;
-                // Tunggu UI siap sebentar, lalu cek apakah ada update APK baru
                 await Task.Delay(1500);
                 await CheckAppUpdateAsync();
             }
@@ -62,17 +61,31 @@ namespace SMART_HOME.Mobile
         {
             try
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
-                string json = await http.GetStringAsync($"{VersionCheckUrl}?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
+                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(6) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("SMART-HOME-Mobile");
+                string json = await http.GetStringAsync(GitHubReleasesApi);
 
                 using var doc = JsonDocument.Parse(json);
                 var root = doc.RootElement;
 
-                string latestVerStr = root.GetProperty("version").GetString() ?? "1.0.0";
-                string apkUrl = root.GetProperty("apkUrl").GetString() ?? "";
-                string notes = root.TryGetProperty("notes", out var n) ? (n.GetString() ?? "") : "";
+                string tagName = root.GetProperty("tag_name").GetString() ?? "";
+                string cleanVer = tagName.TrimStart('v', 'V');
 
-                if (Version.TryParse(latestVerStr, out var latestVer) &&
+                string apkUrl = "";
+                if (root.TryGetProperty("assets", out var assets))
+                {
+                    foreach (var asset in assets.EnumerateArray())
+                    {
+                        string name = asset.GetProperty("name").GetString() ?? "";
+                        if (name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                        {
+                            apkUrl = asset.GetProperty("browser_download_url").GetString() ?? "";
+                            break;
+                        }
+                    }
+                }
+
+                if (Version.TryParse(cleanVer, out var latestVer) &&
                     Version.TryParse(AppInfo.Current.VersionString, out var currentVer) &&
                     latestVer > currentVer &&
                     !string.IsNullOrWhiteSpace(apkUrl))
@@ -80,8 +93,8 @@ namespace SMART_HOME.Mobile
                     await MainThread.InvokeOnMainThreadAsync(async () =>
                     {
                         bool mauUpdate = await DisplayAlert(
-                            $"🔔 Pembaruan Tersedia (v{latestVerStr})",
-                            $"Versi di HP: v{AppInfo.Current.VersionString}\nVersi terbaru: v{latestVerStr}\n\nCatatan:\n{notes}\n\nUnduh dan pasang pembaruan sekarang?",
+                            $"🔔 Pembaruan Tersedia ({tagName})",
+                            $"Versi di HP: v{AppInfo.Current.VersionString}\nVersi terbaru: {tagName}\n\nUnduh dan pasang APK terbaru sekarang?",
                             "Update Sekarang",
                             "Nanti");
 
@@ -94,7 +107,7 @@ namespace SMART_HOME.Mobile
             }
             catch
             {
-                // Abaikan diam-diam jika HP sedang offline agar aplikasi tetap jalan lancar
+                // Abaikan jika offline
             }
         }
 
@@ -147,11 +160,13 @@ namespace SMART_HOME.Mobile
                     int qIdx = rawPath.IndexOf('?');
                     if (qIdx >= 0) rawPath = rawPath[..qIdx];
 
-                    // Endpoint API lokal dilewati saat Mode Mandiri (balas 204)
+                    // Beritahu index.html bahwa aplikasi berjalan dalam Mode Standalone (tanpa server laptop)
                     if (rawPath.StartsWith("/api/", StringComparison.OrdinalIgnoreCase))
                     {
-                        byte[] resp = Encoding.ASCII.GetBytes("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n");
-                        await stream.WriteAsync(resp);
+                        byte[] jsonBody = Encoding.UTF8.GetBytes("{\"standalone\":true}");
+                        string hdr = $"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {jsonBody.Length}\r\nConnection: close\r\n\r\n";
+                        await stream.WriteAsync(Encoding.ASCII.GetBytes(hdr));
+                        await stream.WriteAsync(jsonBody);
                         await stream.FlushAsync();
                         return;
                     }
@@ -234,8 +249,6 @@ namespace SMART_HOME.Mobile
                 settings.DomStorageEnabled = true;
                 settings.DatabaseEnabled = true;
                 settings.MediaPlaybackRequiresUserGesture = false;
-
-                // WAJIB: Izinkan koneksi HTTP + WSS/HTTPS (Mixed Content) agar MQTT Cloud jalan lancar di HP
                 settings.MixedContentMode = Android.Webkit.MixedContentHandling.AlwaysAllow;
                 settings.AllowFileAccess = true;
                 settings.AllowContentAccess = true;
@@ -252,6 +265,7 @@ namespace SMART_HOME.Mobile
                 url = "http://" + url;
             }
 
+            _currentTargetUrl = url;
             LblConnectingUrl.Text = url == StandaloneUrl
                 ? "Mode Mandiri (Tanpa Server Laptop)"
                 : url;
@@ -263,7 +277,7 @@ namespace SMART_HOME.Mobile
 
         private void OnWebNavigating(object sender, WebNavigatingEventArgs e)
         {
-            if (e.Url == EntryServerUrl.Text?.Trim())
+            if (e.Url == _currentTargetUrl)
                 LoadingOverlay.IsVisible = true;
         }
 
@@ -271,10 +285,12 @@ namespace SMART_HOME.Mobile
         {
             LoadingOverlay.IsVisible = false;
 
-            if (e.Result != WebNavigationResult.Success)
+            // Jika gagal terhubung ke Server Laptop (laptop mati), otomatis pindah ke Mode Mandiri Standalone!
+            if (e.Result != WebNavigationResult.Success && _currentTargetUrl != StandaloneUrl)
             {
-                LblErrorNote.Text = $"⚠️ Tidak dapat terhubung ke {e.Url}.\nKlik Preset Lokal untuk kembali ke Mode Mandiri ({StandaloneUrl}).";
-                ServerSettingsOverlay.IsVisible = true;
+                Preferences.Set(ServerUrlKey, StandaloneUrl);
+                EntryServerUrl.Text = StandaloneUrl;
+                LoadServerUrl(StandaloneUrl);
             }
         }
 

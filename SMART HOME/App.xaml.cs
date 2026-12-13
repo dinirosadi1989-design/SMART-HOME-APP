@@ -1,6 +1,7 @@
 ﻿using Microsoft.Win32;
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
@@ -16,19 +17,16 @@ namespace SMART_HOME
         private const string GITHUB_USER = "dinirosadi1989-design";
         private const string GITHUB_REPO = "SMART-HOME-APP";
 
-        protected override async void OnStartup(StartupEventArgs e)
+        protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
             // 1. Paksa WebBrowser WPF menggunakan Engine Edge/IE11 Modern
             SetWebBrowserEmulation();
 
-            // 2. Jalankan form utama
+            // 2. Jalankan AdminMasterView (tanpa login WA & tanpa notif update)
             var window = new Views.AdminMasterView();
             window.Show();
-
-            // 3. Cek pembaharuan GitHub di background (tanpa membuat window hang)
-            await CheckForUpdatesAsync();
         }
 
         private static void SetWebBrowserEmulation()
@@ -48,7 +46,8 @@ namespace SMART_HOME
             }
         }
 
-        private async Task CheckForUpdatesAsync()
+        // Dipanggil oleh MainWindow saat masuk ke Aplikasi Desktop
+        public static async Task CheckForUpdatesAsync(Window owner)
         {
             try
             {
@@ -72,46 +71,55 @@ namespace SMART_HOME
 
                     if (latestVersion > currentVersion)
                     {
-                        var confirm = MessageBox.Show(
-                            $"Versi baru ({tagName}) telah tersedia!\nVersi Anda saat ini: v{currentVersion.ToString(3)}\n\nApakah Anda ingin memperbarui sekarang?",
-                            "Pembaruan Ditemukan",
-                            MessageBoxButton.YesNo,
-                            MessageBoxImage.Information);
+                        string? downloadUrl = null;
+                        string? fileName = null;
+                        long assetSize = 0;
 
-                        if (confirm == MessageBoxResult.Yes)
+                        if (root.TryGetProperty("assets", out var assets))
                         {
-                            string? downloadUrl = null;
-                            string? fileName = null;
-
-                            // Cari asset: prioritas file Desktop (.zip, .exe, .msi) dan bukan .apk
-                            if (root.TryGetProperty("assets", out var assets))
+                            foreach (var asset in assets.EnumerateArray())
                             {
-                                foreach (var asset in assets.EnumerateArray())
+                                string? name = asset.GetProperty("name").GetString();
+                                if (name != null && !name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
                                 {
-                                    string? name = asset.GetProperty("name").GetString();
-                                    if (name != null && !name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                                    if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
+                                        name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
+                                        name.EndsWith(".msi", StringComparison.OrdinalIgnoreCase))
                                     {
-                                        if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
-                                            name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
-                                            name.EndsWith(".msi", StringComparison.OrdinalIgnoreCase))
-                                        {
-                                            downloadUrl = asset.GetProperty("browser_download_url").GetString();
-                                            fileName = name;
-                                            break;
-                                        }
+                                        downloadUrl = asset.GetProperty("browser_download_url").GetString();
+                                        fileName = name;
+                                        if (asset.TryGetProperty("size", out var sizeProp))
+                                            assetSize = sizeProp.GetInt64();
+                                        break;
                                     }
                                 }
                             }
-
-                            if (!string.IsNullOrEmpty(downloadUrl) && !string.IsNullOrEmpty(fileName))
-                            {
-                                await DownloadAndInstallUpdate(client, downloadUrl, fileName);
-                            }
-                            else
-                            {
-                                MessageBox.Show("File pembaruan Desktop tidak ditemukan di rilis GitHub.", "Info", MessageBoxButton.OK, MessageBoxImage.Warning);
-                            }
                         }
+
+                        if (string.IsNullOrEmpty(downloadUrl) || string.IsNullOrEmpty(fileName))
+                            return;
+
+                        string dateText = "-";
+                        if (root.TryGetProperty("published_at", out var pubProp) &&
+                            DateTimeOffset.TryParse(pubProp.GetString(), out DateTimeOffset pubDt))
+                        {
+                            dateText = pubDt.ToLocalTime().ToString("dd MMM yyyy, HH:mm", new CultureInfo("id-ID")) + " WIB";
+                        }
+
+                        string sizeText = assetSize > 0 ? $"{assetSize / (1024.0 * 1024.0):0.0} MB" : "-";
+                        string releaseMeta = $"Dirilis: {dateText}  •  Ukuran: {sizeText}";
+                        string currentVerText = $"v{currentVersion.ToString(3)}";
+
+                        var updateDialog = new Views.UpdateNotificationWindow(
+                            currentVerText,
+                            tagName,
+                            releaseMeta,
+                            async (win) => await DownloadAndInstallUpdate(downloadUrl, fileName, assetSize, win));
+
+                        if (owner != null && owner.IsVisible)
+                            updateDialog.Owner = owner;
+
+                        updateDialog.ShowDialog();
                     }
                 }
             }
@@ -121,30 +129,62 @@ namespace SMART_HOME
             }
         }
 
-        private async Task DownloadAndInstallUpdate(HttpClient client, string url, string fileName)
+        private static async Task DownloadAndInstallUpdate(string url, string fileName, long expectedSize, Views.UpdateNotificationWindow win)
         {
             try
             {
+                using var downloadClient = new HttpClient();
+                downloadClient.DefaultRequestHeaders.UserAgent.ParseAdd("SMART-HOME-App");
+
                 string tempDir = Path.Combine(Path.GetTempPath(), "SmartHomeUpdate");
                 if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
                 Directory.CreateDirectory(tempDir);
 
                 string tempFile = Path.Combine(tempDir, fileName);
 
-                // Download file rilis
-                byte[] fileBytes = await client.GetByteArrayAsync(url);
-                await File.WriteAllBytesAsync(tempFile, fileBytes);
+                win.UpdateProgress(0, "Menghubungkan ke server GitHub...", "0%");
+
+                using (var response = await downloadClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
+                {
+                    response.EnsureSuccessStatusCode();
+
+                    long totalBytes = response.Content.Headers.ContentLength ?? (expectedSize > 0 ? expectedSize : -1);
+                    using var contentStream = await response.Content.ReadAsStreamAsync();
+                    using var fileStream = new FileStream(tempFile, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
+
+                    var buffer = new byte[81920];
+                    long totalRead = 0;
+                    int bytesRead;
+
+                    while ((bytesRead = await contentStream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                    {
+                        await fileStream.WriteAsync(buffer, 0, bytesRead);
+                        totalRead += bytesRead;
+
+                        double mbRead = totalRead / (1024.0 * 1024.0);
+                        if (totalBytes > 0)
+                        {
+                            double pct = (double)totalRead / totalBytes * 100.0;
+                            double mbTotal = totalBytes / (1024.0 * 1024.0);
+                            win.UpdateProgress(pct, $"Mengunduh {fileName}...", $"{pct:0}%  ({mbRead:0.0} / {mbTotal:0.0} MB)");
+                        }
+                        else
+                        {
+                            win.UpdateProgress(50, $"Mengunduh {fileName}...", $"{mbRead:0.0} MB");
+                        }
+                    }
+                }
 
                 string appDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
                 string currentExePath = Process.GetCurrentProcess().MainModule?.FileName ?? "";
 
                 if (fileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                 {
-                    // Ekstrak isi ZIP ke folder temp
-                    string extractFolder = Path.Combine(tempDir, "extracted");
-                    ZipFile.ExtractToDirectory(tempFile, extractFolder);
+                    win.UpdateProgress(100, "Mengekstrak file pembaruan...", "100%");
 
-                    // Buat file batch untuk menimpa file aplikasi saat proses WPF dimatikan
+                    string extractFolder = Path.Combine(tempDir, "extracted");
+                    await Task.Run(() => ZipFile.ExtractToDirectory(tempFile, extractFolder));
+
                     string batPath = Path.Combine(tempDir, "update.bat");
                     string batScript = $@"
 @echo off
@@ -155,9 +195,9 @@ exit
 ";
                     await File.WriteAllTextAsync(batPath, batScript);
 
-                    MessageBox.Show("Pembaruan berhasil diunduh. Aplikasi akan restart otomatis untuk memperbarui file.", "Pembaruan", MessageBoxButton.OK, MessageBoxImage.Information);
+                    win.UpdateProgress(100, "✓ Selesai! Memulai ulang aplikasi...", "100%");
+                    await Task.Delay(900);
 
-                    // Jalankan batch script di background
                     Process.Start(new ProcessStartInfo
                     {
                         FileName = batPath,
@@ -169,8 +209,8 @@ exit
                 }
                 else
                 {
-                    // Jika filenya Installer (.exe atau .msi)
-                    MessageBox.Show("Pembaruan berhasil diunduh. Aplikasi akan ditutup untuk instalasi.", "Pembaruan", MessageBoxButton.OK, MessageBoxImage.Information);
+                    win.UpdateProgress(100, "✓ Selesai! Membuka installer...", "100%");
+                    await Task.Delay(700);
 
                     Process.Start(new ProcessStartInfo
                     {
@@ -183,7 +223,7 @@ exit
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Gagal mendownload pembaruan: {ex.Message}", "Error Pembaruan", MessageBoxButton.OK, MessageBoxImage.Error);
+                win.ShowError($"Gagal mengunduh pembaruan: {ex.Message}");
             }
         }
     }

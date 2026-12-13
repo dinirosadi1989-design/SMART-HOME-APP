@@ -24,5 +24,14 @@ namespace SMART_HOME.Views.Controls.Devices
         {
             InitializeComponent();
         }
+
+        private void BtnOpenAcRemote_Click(object sender, RoutedEventArgs e)
+        {
+            var remote = new SMART_HOME.Views.AcRemoteWindow(this.DataContext)
+            {
+                Owner = Window.GetWindow(this)
+            };
+            remote.ShowDialog();
+        }
     }
 }
