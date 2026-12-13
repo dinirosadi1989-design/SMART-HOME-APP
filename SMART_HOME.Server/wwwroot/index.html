@@ -1217,12 +1217,21 @@
             margin-top: 10px;
         }
 
+        .pill-version {
+            border-color: rgba(56, 200, 255, 0.85);
+            background: rgba(8, 27, 62, 0.88);
+            font-size: 11.5px;
+            gap: 6px;
+        }
+
         /* RESPONSIVE KHUSUS MOBILE */
         @media (max-width: 1200px) {
             #dashboardScreen {
                 grid-template-rows: auto;
                 min-height: auto;
             }
+
+           
 
             .row-1, .row-3 {
                 grid-template-columns: 1fr;
@@ -1326,6 +1335,11 @@
             .btn-header {
                 justify-content: center !important;
                 padding: 8px !important;
+            }
+
+            .pill-version {
+                grid-column: span 2 !important;
+                justify-content: center !important;
             }
 
             .widget-pad {
@@ -1524,6 +1538,14 @@
                     <span id="mqttDot" class="dot-pulse dot-off"></span>
                     <span id="mqttStatusTxt">Menghubungkan...</span>
                 </div>
+
+                <div class="pill-status pill-version" title="Versi aplikasi terbaru dari GitHub">
+                    <span class="dot-pulse" style="background:#00E5FF; box-shadow:0 0 8px #00E5FF;"></span>
+                    <span id="webAppVersionTxt" style="color:#00F0FF; font-weight:900;">v1.0.5</span>
+                    <span style="color:#4D7EB8;">•</span>
+                    <span id="webLastUpdatedTxt" style="color:#E2EFFF; font-weight:700; font-size:11px;">Memuat...</span>
+                </div>
+
                 <div class="pill-status" style="border-color:#00FF66; background:rgba(0,100,50,0.25);">
                     <span class="dot-pulse"></span>
                     <span id="headerWaNumberTxt" style="color:#90F5B5; font-size:12px;">WA: Belum Diatur</span>
@@ -2742,8 +2764,51 @@
             } catch { }
         }
 
+        async function loadDynamicWebVersion() {
+            const verEl = document.getElementById("webAppVersionTxt");
+            const dateEl = document.getElementById("webLastUpdatedTxt");
+            if (!verEl || !dateEl) return;
+
+            // Tampilkan cache terakhir dulu (tetap tampil saat offline)
+            if (appData.webVersion) verEl.textContent = appData.webVersion;
+            if (appData.webUpdatedAt) dateEl.textContent = `Diperbarui: ${appData.webUpdatedAt}`;
+
+            // Ambil versi & waktu rilis terbaru secara dinamis dari GitHub Releases
+            try {
+                const res = await fetch("https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest");
+                if (!res.ok) return;
+                const release = await res.json();
+
+                if (release.tag_name) {
+                    appData.webVersion = release.tag_name;
+                    verEl.textContent = release.tag_name;
+                }
+                if (release.published_at) {
+                    const dt = new Date(release.published_at);
+                    const formatted = dt.toLocaleString("id-ID", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: false
+                    });
+                    appData.webUpdatedAt = `${formatted} WIB`;
+                    dateEl.textContent = `Diperbarui: ${appData.webUpdatedAt}`;
+                }
+                localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+            } catch {
+                if (!appData.webUpdatedAt) {
+                    dateEl.textContent = "Mode Offline";
+                }
+            }
+        }
+
         window.addEventListener("DOMContentLoaded", () => {
             updateClock();
+
+            loadDynamicWebVersion();
+            setInterval(loadDynamicWebVersion, 300000); // Cek otomatis tiap 5 menit
             applyDynamicTitle();
 
             if (appData.houseTitle) {
