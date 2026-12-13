@@ -1,4 +1,6 @@
 ﻿using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -47,6 +49,47 @@ const string SessionCookie = "SH_SECURE_SESSION";
     }
 }
 
+// Fungsi Lokal Pembaca Versi SMART HOME.dll Desktop
+static (string Version, string LastUpdated) GetDesktopVersionInfo()
+{
+    try
+    {
+        string baseDir = AppContext.BaseDirectory;
+        string directDll = Path.Combine(baseDir, "SMART HOME.dll");
+        string? targetDll = File.Exists(directDll) ? directDll : null;
+
+        if (targetDll == null)
+        {
+            var cur = new DirectoryInfo(baseDir);
+            for (int i = 0; i < 6 && cur != null; i++)
+            {
+                string wpfBin = Path.Combine(cur.FullName, "SMART HOME", "bin");
+                if (Directory.Exists(wpfBin))
+                {
+                    targetDll = Directory.GetFiles(wpfBin, "SMART HOME.dll", SearchOption.AllDirectories)
+                        .Where(f => !f.Contains("\\ref\\", StringComparison.OrdinalIgnoreCase) &&
+                                    !f.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase))
+                        .OrderByDescending(File.GetLastWriteTimeUtc)
+                        .FirstOrDefault();
+                    if (targetDll != null) break;
+                }
+                cur = cur.Parent;
+            }
+        }
+
+        if (targetDll != null && File.Exists(targetDll))
+        {
+            var fvi = FileVersionInfo.GetVersionInfo(targetDll);
+            string ver = $"v{fvi.FileMajorPart}.{fvi.FileMinorPart}.{fvi.FileBuildPart}";
+            string updated = File.GetLastWriteTime(targetDll).ToString("dd MMM yyyy, HH:mm", new CultureInfo("id-ID"));
+            return (ver, updated);
+        }
+    }
+    catch { }
+
+    return ("v1.0.0", "-");
+}
+
 // ==================== KONEKSI MQTT BROKER ====================
 var mqttFactory = new MqttClientFactory();
 var mqttClient = mqttFactory.CreateMqttClient();
@@ -60,7 +103,7 @@ async Task PublishMqttStateAsync(string subTopic, string value)
             .WithTopic($"{topicPrefix}/state/{subTopic}")
             .WithPayload(value)
             .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
-            .WithRetainFlag(true)
+            .WithRetainFlag(true) // Retain: tersimpan di cloud agar HP Android langsung terima saat buka
             .Build();
         await mqttClient.PublishAsync(msg);
     }
@@ -82,7 +125,7 @@ async Task PublishMqttCommandAsync(string subTopic, string value)
     catch { }
 }
 
-// Terima update status/sensor dari ESP32 atau Desktop WPF lewat MQTT
+// Terima update status & perintah dari ESP32, Android, atau Desktop lewat MQTT
 mqttClient.ApplicationMessageReceivedAsync += args =>
 {
     try
@@ -94,21 +137,28 @@ mqttClient.ApplicationMessageReceivedAsync += args =>
 
         if (string.IsNullOrEmpty(topic)) return Task.CompletedTask;
 
+        // Jembatan otomatis: jika ada 'cmd/', teruskan statusnya ke 'state/'
+        if (topic.StartsWith($"{topicPrefix}/cmd/"))
+        {
+            string sub = topic.Substring($"{topicPrefix}/cmd/".Length);
+            _ = PublishMqttStateAsync(sub, val);
+        }
+
         lock (stateLock)
         {
             bool stateChanged = false;
 
-            if (topic == $"{topicPrefix}/state/suhu" && double.TryParse(val, out double s)) { houseState.Suhu = s; stateChanged = true; }
-            else if (topic == $"{topicPrefix}/state/kelembapan" && int.TryParse(val, out int h)) { houseState.Kelembapan = h; stateChanged = true; }
-            else if (topic == $"{topicPrefix}/state/lamp") { houseState.IsLampOn = val == "ON"; stateChanged = true; }
-            else if (topic == $"{topicPrefix}/state/pump") { houseState.IsPumpOn = val == "ON"; stateChanged = true; }
-            else if (topic == $"{topicPrefix}/state/fan") { houseState.IsFanOn = val == "ON"; stateChanged = true; }
-            else if (topic == $"{topicPrefix}/state/ac") { houseState.IsAcOn = val == "ON"; stateChanged = true; }
-            else if (topic == $"{topicPrefix}/state/ac_temp" && int.TryParse(val, out int t)) { houseState.AcTemp = Math.Clamp(t, 16, 30); stateChanged = true; }
-            else if (topic == $"{topicPrefix}/state/lock") { houseState.IsDoorLocked = val == "LOCK"; stateChanged = true; }
-            else if (topic == $"{topicPrefix}/state/pln_watt" && int.TryParse(val, out int pln)) { houseState.HouseCapacityWatt = pln; stateChanged = true; }
-            else if (topic == $"{topicPrefix}/state/total_watt" && int.TryParse(val, out int tw)) { houseState.CurrentTotalWatt = tw; stateChanged = true; }
-            else if (topic == $"{topicPrefix}/state/schedules_json")
+            if (topic.EndsWith("/suhu") && double.TryParse(val, out double s)) { houseState.Suhu = s; stateChanged = true; }
+            else if (topic.EndsWith("/kelembapan") && int.TryParse(val, out int h)) { houseState.Kelembapan = h; stateChanged = true; }
+            else if (topic.EndsWith("/lamp")) { houseState.IsLampOn = val == "ON"; stateChanged = true; }
+            else if (topic.EndsWith("/pump")) { houseState.IsPumpOn = val == "ON"; stateChanged = true; }
+            else if (topic.EndsWith("/fan")) { houseState.IsFanOn = val == "ON"; stateChanged = true; }
+            else if (topic.EndsWith("/ac")) { houseState.IsAcOn = val == "ON"; stateChanged = true; }
+            else if (topic.EndsWith("/ac_temp") && int.TryParse(val, out int t)) { houseState.AcTemp = Math.Clamp(t, 16, 30); stateChanged = true; }
+            else if (topic.EndsWith("/lock")) { houseState.IsDoorLocked = val == "LOCK"; stateChanged = true; }
+            else if (topic.EndsWith("/pln_watt") && int.TryParse(val, out int pln)) { houseState.HouseCapacityWatt = pln; stateChanged = true; }
+            else if (topic.EndsWith("/total_watt") && int.TryParse(val, out int tw)) { houseState.CurrentTotalWatt = tw; stateChanged = true; }
+            else if (topic.EndsWith("/schedules_json"))
             {
                 try
                 {
@@ -120,7 +170,7 @@ mqttClient.ApplicationMessageReceivedAsync += args =>
 
             if (stateChanged)
             {
-                if (topic != $"{topicPrefix}/state/total_watt")
+                if (!topic.EndsWith("/total_watt"))
                     RecalculateWatt(houseState);
 
                 SaveState(stateFilePath, houseState);
@@ -149,9 +199,21 @@ _ = Task.Run(async () =>
                     .WithCleanStart(true)
                     .Build();
                 await mqttClient.ConnectAsync(opts);
+
                 await mqttClient.SubscribeAsync(new MqttClientSubscribeOptionsBuilder()
                     .WithTopicFilter(f => f.WithTopic($"{topicPrefix}/state/#"))
+                    .WithTopicFilter(f => f.WithTopic($"{topicPrefix}/cmd/#"))
                     .Build());
+
+                // KUNCI PENTING: Begitu tersambung, langsung tanam nama rumah ke Cloud MQTT agar Android langsung tahu
+                var (bTitle, bTagline) = GetEffectiveBranding();
+                await PublishMqttStateAsync("house_title", bTitle);
+                await PublishMqttStateAsync("house_tagline", bTagline);
+                await PublishMqttStateAsync("branding_json", JsonSerializer.Serialize(new
+                {
+                    houseTitle = bTitle,
+                    houseTagline = bTagline
+                }));
             }
         }
         catch { }
@@ -185,18 +247,31 @@ app.MapGet("/", async () =>
 app.MapGet("/api/branding", () =>
 {
     var (title, tagline) = GetEffectiveBranding();
-    return Results.Ok(new
+    var (dllVer, dllUpdated) = GetDesktopVersionInfo();
+    lock (stateLock)
     {
-        houseTitle = title,
-        houseTagline = tagline
-    });
+        string ver = !string.IsNullOrWhiteSpace(houseState.AppVersion) ? houseState.AppVersion : dllVer;
+        string upd = !string.IsNullOrWhiteSpace(houseState.LastUpdated) ? houseState.LastUpdated : dllUpdated;
+
+        if (!string.IsNullOrWhiteSpace(dllVer) && dllVer != "v1.0.0" || string.IsNullOrWhiteSpace(houseState.AppVersion))
+        {
+            ver = dllVer;
+            upd = dllUpdated;
+        }
+
+        return Results.Ok(new
+        {
+            houseTitle = title,
+            houseTagline = tagline,
+            appVersion = ver,
+            lastUpdated = upd
+        });
+    }
 });
 
 app.MapPost("/api/branding", async (HttpContext ctx, BrandingReq req) =>
 {
-    bool isLocal = ctx.Connection.RemoteIpAddress != null &&
-                   IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress);
-    if (!isLocal && !IsAuthorized(ctx, out _))
+    if (!IsAuthorized(ctx, out _))
         return Results.Unauthorized();
 
     lock (stateLock)
@@ -205,10 +280,17 @@ app.MapPost("/api/branding", async (HttpContext ctx, BrandingReq req) =>
             houseState.HouseTitle = req.HouseTitle.Trim();
         if (!string.IsNullOrWhiteSpace(req.HouseTagline))
             houseState.HouseTagline = req.HouseTagline.Trim();
+        if (!string.IsNullOrWhiteSpace(req.AppVersion))
+            houseState.AppVersion = req.AppVersion.Trim();
+        if (!string.IsNullOrWhiteSpace(req.LastUpdated))
+            houseState.LastUpdated = req.LastUpdated.Trim();
 
         SaveState(stateFilePath, houseState);
     }
 
+    // Tanam ke MQTT dengan Retain Flag agar HP Android & Web langsung menerima
+    await PublishMqttStateAsync("house_title", houseState.HouseTitle);
+    await PublishMqttStateAsync("house_tagline", houseState.HouseTagline);
     await PublishMqttStateAsync("branding_json", JsonSerializer.Serialize(new
     {
         houseTitle = houseState.HouseTitle,
@@ -219,7 +301,9 @@ app.MapPost("/api/branding", async (HttpContext ctx, BrandingReq req) =>
     {
         ok = true,
         houseTitle = houseState.HouseTitle,
-        houseTagline = houseState.HouseTagline
+        houseTagline = houseState.HouseTagline,
+        appVersion = houseState.AppVersion,
+        lastUpdated = houseState.LastUpdated
     });
 });
 
@@ -556,12 +640,29 @@ app.Run();
 bool IsAuthorized(HttpContext ctx, out string user)
 {
     user = "";
+
+    // 1. Kunci Rahasia Desktop WPF
     if (ctx.Request.Headers.TryGetValue("X-Desktop-Key", out var dk) && dk == desktopApiKey)
     {
         user = "Desktop WPF";
         return true;
     }
 
+    // 2. BEBAS AKSES UNTUK JARINGAN SENDIRI: Localhost, Wi-Fi 192.168.x.x, dan Tailscale 100.110.x.x
+    string clientIp = ctx.Connection.RemoteIpAddress?.ToString() ?? "";
+    bool isLocal = ctx.Connection.RemoteIpAddress != null &&
+                   (IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress) ||
+                    clientIp.StartsWith("192.168.") ||
+                    clientIp.StartsWith("100.110.") ||
+                    clientIp.StartsWith("127.0.0.1") ||
+                    clientIp == "::1");
+    if (isLocal)
+    {
+        user = "Local / Smart Home Client";
+        return true;
+    }
+
+    // 3. Token Session untuk klien luar
     string? token = null;
     if (ctx.Request.Headers.Authorization.ToString().StartsWith("Bearer "))
         token = ctx.Request.Headers.Authorization.ToString()["Bearer ".Length..].Trim();
@@ -638,6 +739,8 @@ class ServerState
 {
     public string HouseTitle { get; set; } = "Dini's Home";
     public string HouseTagline { get; set; } = "Rumahku Surgaku";
+    public string AppVersion { get; set; } = "";
+    public string LastUpdated { get; set; } = "";
 
     public string WaToken { get; set; } = "wtBZywgFq6zV2C5JbNCc";
     public string WaTargetPhone { get; set; } = "083816514500, 087726211813";
@@ -674,7 +777,7 @@ class ScheduleDto
     public bool IsActive { get; set; }
 }
 
-record BrandingReq(string HouseTitle, string HouseTagline);
+record BrandingReq(string HouseTitle, string HouseTagline, string? AppVersion = null, string? LastUpdated = null);
 record OtpRecord(string Hash, DateTime ExpiresAt);
 record AttemptRecord(int FailCount, DateTime LockUntil);
 record SessionRecord(string Identity, DateTime ExpiresAt);

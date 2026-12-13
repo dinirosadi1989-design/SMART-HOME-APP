@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title id="pageTitle">Dini's Home - Smart Home Automation</title>
+    <title id="pageTitle">Smart Control Home - Smart Home Automation</title>
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <link rel="icon" href="data:," />
     <style>
@@ -1659,7 +1659,7 @@
                 </svg>
             </div>
 
-            <div id="setupTitlePreview" class="brand-title">Dini's Home</div>
+            <div id="setupTitlePreview" class="brand-title">Smart Control Home</div>
             <div id="setupSubPreview" class="brand-sub" style="margin-bottom: 12px;">Rumahku Surgaku <span style="color:#FFDE43;">♡</span></div>
 
             <!-- Pilihan Mode Login -->
@@ -1784,7 +1784,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div id="dashBrandTitle" class="brand-title">Dini's Home</div>
+                    <div id="dashBrandTitle" class="brand-title">Smart Control Home</div>
                     <div id="dashBrandSub" class="brand-sub" style="margin-bottom:0;">Rumahku Surgaku <span style="color:#FFDE43;">♡</span></div>
                 </div>
             </div>
@@ -1836,7 +1836,7 @@
             <div class="marquee-track-wrap">
                 <div class="marquee-track">
                     <span style="color:#fff;">🏡 Selamat Datang di </span>
-                    <span id="marqueeTitle" style="color:#FFDE43; font-weight:800;">Dini's Home — Rumahku Surgaku ♡</span>
+                    <span id="marqueeTitle" style="color:#FFDE43; font-weight:800;">Smart Control Home — Rumahku Surgaku ♡</span>
                     <span style="color:#00F0FF;"> &nbsp;✦&nbsp; </span>
                     <span style="color:#BFE8FF;">⚡ Aplikasi Berjalan Mandiri &amp; Sinkron Real-Time via Cloud MQTT</span>
                     <span style="color:#00F0FF;"> &nbsp;✦&nbsp; </span>
@@ -2333,8 +2333,9 @@
         let standaloneWaOtp = "";
         let pendingAuthUser = null;
 
+        // NILAI DEFAULT DINAMIS: SMART CONTROL HOME
         let appData = {
-            houseTitle: "Dini's Home",
+            houseTitle: "Smart Control Home",
             houseTagline: "Rumahku Surgaku",
             waTargetPhone: "",
             waToken: "",
@@ -2362,6 +2363,8 @@
             const savedData = localStorage.getItem("dinis_home_app_data");
             if (savedData) {
                 const parsed = JSON.parse(savedData);
+                // Jika masih tersimpan nama lama "Dini's Home", paksa migrasi ke "Smart Control Home"
+                if (parsed.houseTitle === "Dini's Home") parsed.houseTitle = "Smart Control Home";
                 appData = { ...appData, ...parsed };
                 if (!Array.isArray(appData.devices)) appData.devices = [];
                 if (!Array.isArray(appData.schedules)) appData.schedules = [];
@@ -2425,7 +2428,6 @@
             standaloneWaOtp = "";
 
             try {
-                // 1. Coba kirim lewat Server Laptop jika sedang online
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), 3000);
                 const res = await fetch("/api/auth/request-wa", {
@@ -2454,7 +2456,7 @@
                 showWaWaitingUI(`Halo ${data.customerName}, link verifikasi telah dikirim ke WA Anda. Klik link tersebut untuk masuk otomatis (atau masukkan Kode Token):`);
                 startPollingWaSession(currentWaSessionId);
             } catch {
-                // 2. MODE STANDALONE (Server Laptop Mati): Kirim Kode Token langsung via Fonnte Internet
+                // Standalone fallback: kirim langsung via internet HP lewat Fonnte
                 const cleanNum = phone.replace(/[^0-9]/g, '').replace(/^0/, '62').replace(/^8/, '628');
                 const tokenFonnte = appData.waToken || "wtBZywgFq6zV2C5JbNCc";
                 const otpCode = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -2473,9 +2475,9 @@
                     });
                     const fData = await fRes.json();
                     if (fData.status) {
-                        showWaWaitingUI(`Mode Standalone aktif (Server laptop mati). Kode Token telah dikirim langsung ke WA (${cleanNum}). Masukkan kode tersebut di bawah:`);
+                        showWaWaitingUI(`Mode Standalone aktif (Server laptop mati). Kode Token telah dikirim ke WA (${cleanNum}). Masukkan kode di bawah:`);
                     } else {
-                        err.textContent = "Server mati & gagal kirim WA mandiri. Silakan masuk lewat tab Password Biasa.";
+                        err.textContent = "Server laptop mati & gagal kirim WA mandiri. Silakan masuk via tab Password Biasa.";
                         err.classList.remove("hidden");
                     }
                 } catch {
@@ -2606,7 +2608,6 @@
 
             recalculateLocalWatt();
             renderUI();
-            initCloudMqtt();
             showToast(`✓ Selamat datang, ${customerName}!`);
         }
 
@@ -2640,13 +2641,32 @@
             }
         });
 
+        // FUNGSI INI SEKARANG MEMPERBARUI JUDUL LOGIN DAN DASHBOARD SEKALIGUS
         function applyDynamicTitle() {
             const tagline = appData.houseTagline || "Rumahku Surgaku";
-            document.getElementById("pageTitle").textContent = `${appData.houseTitle} - Smart Home`;
-            document.getElementById("dashBrandTitle").textContent = appData.houseTitle;
-            document.getElementById("dashBrandSub").innerHTML = `${tagline} <span style="color:#FFDE43;">♡</span>`;
-            document.getElementById("marqueeTitle").textContent = `${appData.houseTitle} — ${tagline} ♡`;
-            document.getElementById("marqueeWaTxt").textContent = appData.waTargetPhone || "Belum diatur";
+            const title = appData.houseTitle || "Smart Control Home";
+
+            const pageTitle = document.getElementById("pageTitle");
+            if (pageTitle) pageTitle.textContent = `${title} - Smart Home`;
+
+            const dashTitle = document.getElementById("dashBrandTitle");
+            if (dashTitle) dashTitle.textContent = title;
+
+            const dashSub = document.getElementById("dashBrandSub");
+            if (dashSub) dashSub.innerHTML = `${tagline} <span style="color:#FFDE43;">♡</span>`;
+
+            // UPDATE JUDUL & TAGLINE DI FORM LOGIN
+            const setupTitle = document.getElementById("setupTitlePreview");
+            if (setupTitle) setupTitle.textContent = title;
+
+            const setupSub = document.getElementById("setupSubPreview");
+            if (setupSub) setupSub.innerHTML = `${tagline} <span style="color:#FFDE43;">♡</span>`;
+
+            const marqueeTitle = document.getElementById("marqueeTitle");
+            if (marqueeTitle) marqueeTitle.textContent = `${title} — ${tagline} ♡`;
+
+            const marqueeWa = document.getElementById("marqueeWaTxt");
+            if (marqueeWa) marqueeWa.textContent = appData.waTargetPhone || "Belum diatur";
 
             const formattedPill = (appData.waTargetPhone || "")
                 .split(/[,;\n\r]+/)
@@ -2655,8 +2675,11 @@
                 .map(n => '+62' + (n.startsWith('0') ? n.slice(1) : (n.startsWith('62') ? n.slice(2) : n)))
                 .join(', ');
 
-            document.getElementById("headerWaNumberTxt").textContent = formattedPill ? `WA: ${formattedPill}` : "WA: Belum Diatur";
-            document.getElementById("currentWaTargetDisplay").textContent = appData.waTargetPhone ? `Penerima: ${appData.waTargetPhone}` : "Nomor WA belum diatur";
+            const waPill = document.getElementById("headerWaNumberTxt");
+            if (waPill) waPill.textContent = formattedPill ? `WA: ${formattedPill}` : "WA: Belum Diatur";
+
+            const waTarget = document.getElementById("currentWaTargetDisplay");
+            if (waTarget) waTarget.textContent = appData.waTargetPhone ? `Penerima: ${appData.waTargetPhone}` : "Nomor WA belum diatur";
 
             const inWinTarget = document.getElementById("inWinWaTarget");
             if (inWinTarget && document.activeElement !== inWinTarget) inWinTarget.value = appData.waTargetPhone || "";
@@ -2676,15 +2699,17 @@
             }
         }
 
+        // MQTT AKTIF SEJAK AWAL (AGAR HP BISA AMBIL JUDUL RUMAH & STATUS SEBELUM LOGIN)
         function initCloudMqtt() {
             if (client) { try { client.end(true); } catch { } }
             const opts = { clientId: "dini_web_" + Math.random().toString(16).slice(2, 8), clean: true };
             client = mqtt.connect(MQTT_BROKER, opts);
 
             client.on("connect", () => {
-                document.getElementById("mqttDot").classList.remove("dot-off");
-                document.getElementById("mqttStatusTxt").textContent = "Cloud Aktif";
-                showToast("✓ Terhubung ke Cloud MQTT!");
+                const dot = document.getElementById("mqttDot");
+                if (dot) dot.classList.remove("dot-off");
+                const txt = document.getElementById("mqttStatusTxt");
+                if (txt) txt.textContent = "Cloud Aktif";
 
                 client.subscribe(`${TOPIC_PREFIX}/state/#`);
                 client.publish(`${TOPIC_PREFIX}/cmd/request_sync`, "SYNC", { retain: false });
@@ -2692,19 +2717,23 @@
             });
 
             client.on("reconnect", () => {
-                document.getElementById("mqttDot").classList.add("dot-off");
-                document.getElementById("mqttStatusTxt").textContent = "Menghubungkan...";
+                const dot = document.getElementById("mqttDot");
+                if (dot) dot.classList.add("dot-off");
+                const txt = document.getElementById("mqttStatusTxt");
+                if (txt) txt.textContent = "Menghubungkan...";
                 renderUI();
             });
 
             client.on("offline", () => {
-                document.getElementById("mqttDot").classList.add("dot-off");
-                document.getElementById("mqttStatusTxt").textContent = "Mode Offline (Mandiri)";
+                const dot = document.getElementById("mqttDot");
+                if (dot) dot.classList.add("dot-off");
+                const txt = document.getElementById("mqttStatusTxt");
+                if (txt) txt.textContent = "Mode Offline";
                 renderUI();
             });
 
             client.on("message", (topic, payload) => {
-                const val = payload.toString();
+                const val = payload.toString().trim();
 
                 if (topic.startsWith(`${TOPIC_PREFIX}/state/cam_frame/`)) {
                     const img = document.getElementById("mainCctvStreamImg");
@@ -2717,7 +2746,17 @@
                     return;
                 }
 
-                if (topic === `${TOPIC_PREFIX}/state/devices_json`) {
+                // TANGKAP NAMA RUMAH DARI CLOUD MQTT
+                if (topic === `${TOPIC_PREFIX}/state/house_title` && val) {
+                    window.setDynamicBranding(val, appData.houseTagline);
+                } else if (topic === `${TOPIC_PREFIX}/state/house_tagline` && val) {
+                    window.setDynamicBranding(appData.houseTitle, val);
+                } else if (topic === `${TOPIC_PREFIX}/state/branding_json`) {
+                    try {
+                        const b = JSON.parse(val);
+                        window.setDynamicBranding(b.houseTitle, b.houseTagline);
+                    } catch { }
+                } else if (topic === `${TOPIC_PREFIX}/state/devices_json`) {
                     try {
                         const list = JSON.parse(val);
                         if (Array.isArray(list)) appData.devices = list;
@@ -2758,24 +2797,11 @@
                 } else if (topic === `${TOPIC_PREFIX}/state/wa_target`) {
                     appData.waTargetPhone = val;
                     applyDynamicTitle();
-                } else if (topic === `${TOPIC_PREFIX}/state/house_title` && val) {
-                    window.setDynamicBranding(val, appData.houseTagline);
-                } else if (topic === `${TOPIC_PREFIX}/state/house_tagline` && val) {
-                    window.setDynamicBranding(appData.houseTitle, val);
-                } else if (topic === `${TOPIC_PREFIX}/state/notif_config`) {
-                    try {
-                        const cfg = JSON.parse(val);
-                        if (cfg.WaTargetPhone !== undefined) appData.waTargetPhone = cfg.WaTargetPhone;
-                        if (cfg.WaToken !== undefined) appData.waToken = cfg.WaToken;
-                        if (cfg.IsWaEnabled !== undefined) appData.isWaEnabled = cfg.IsWaEnabled;
-                        if (cfg.EmailReceiver !== undefined) appData.emailReceiver = cfg.EmailReceiver;
-                        if (cfg.EmailSender !== undefined) appData.emailSender = cfg.EmailSender;
-                        applyDynamicTitle();
-                    } catch { }
                 }
 
                 saveAndRender();
-                if (!document.getElementById("modalLamps").classList.contains("hidden")) renderLampWindow();
+                const modalLamps = document.getElementById("modalLamps");
+                if (modalLamps && !modalLamps.classList.contains("hidden")) renderLampWindow();
             });
         }
 
@@ -2791,6 +2817,7 @@
             appData.currentTotalWatt = total;
         }
 
+        // SETIAP TOMBOL DIKLIK, KIRIM STATUS RETAINED KE MQTT AGAR WEB & HP SINKRON INSTAN
         function toggleDevice(cat) {
             if (cat === "lamp") {
                 appData.isLampOn = !appData.isLampOn;
@@ -2805,24 +2832,41 @@
                 }
                 appData.lampBadgeText = appData.isLampOn ? "Semua Nyala" : "Padam";
                 if (client?.connected) {
-                    client.publish(`${TOPIC_PREFIX}/cmd/lamp`, appData.isLampOn ? "ON" : "OFF");
-                    client.publish(`${TOPIC_PREFIX}/cmd/all_lamps`, appData.isLampOn ? "ON" : "OFF");
+                    const st = appData.isLampOn ? "ON" : "OFF";
+                    client.publish(`${TOPIC_PREFIX}/cmd/lamp`, st);
+                    client.publish(`${TOPIC_PREFIX}/cmd/all_lamps`, st);
+                    client.publish(`${TOPIC_PREFIX}/state/lamp`, st, { retain: true });
                 }
             } else if (cat === "fan") {
                 appData.isFanOn = !appData.isFanOn;
                 syncDeviceStateByCategory("Kipas", appData.isFanOn);
-                if (client?.connected) client.publish(`${TOPIC_PREFIX}/cmd/fan`, appData.isFanOn ? "ON" : "OFF");
+                if (client?.connected) {
+                    const st = appData.isFanOn ? "ON" : "OFF";
+                    client.publish(`${TOPIC_PREFIX}/cmd/fan`, st);
+                    client.publish(`${TOPIC_PREFIX}/state/fan`, st, { retain: true });
+                }
             } else if (cat === "pump") {
                 appData.isPumpOn = !appData.isPumpOn;
                 syncDeviceStateByCategory("Pompa Air", appData.isPumpOn);
-                if (client?.connected) client.publish(`${TOPIC_PREFIX}/cmd/pump`, appData.isPumpOn ? "ON" : "OFF");
+                if (client?.connected) {
+                    const st = appData.isPumpOn ? "ON" : "OFF";
+                    client.publish(`${TOPIC_PREFIX}/cmd/pump`, st);
+                    client.publish(`${TOPIC_PREFIX}/state/pump`, st, { retain: true });
+                }
             } else if (cat === "ac") {
                 appData.isAcOn = !appData.isAcOn;
                 syncDeviceStateByCategory("AC", appData.isAcOn);
-                if (client?.connected) client.publish(`${TOPIC_PREFIX}/cmd/ac`, appData.isAcOn ? "ON" : "OFF");
+                if (client?.connected) {
+                    const st = appData.isAcOn ? "ON" : "OFF";
+                    client.publish(`${TOPIC_PREFIX}/cmd/ac`, st);
+                    client.publish(`${TOPIC_PREFIX}/state/ac`, st, { retain: true });
+                }
             }
 
             recalculateLocalWatt();
+            if (client?.connected) {
+                client.publish(`${TOPIC_PREFIX}/state/total_watt`, String(appData.currentTotalWatt), { retain: true });
+            }
             saveAndRender();
         }
 
@@ -2853,6 +2897,7 @@
                 appData.lampBadgeText = countOn > 0 ? `${countOn} Titik Nyala` : "Padam";
 
                 if (client?.connected) {
+                    client.publish(`${TOPIC_PREFIX}/state/lamp`, anyOn ? "ON" : "OFF", { retain: true });
                     client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
                 }
 
@@ -2876,8 +2921,10 @@
             appData.lampBadgeText = state ? "Semua Nyala" : "Padam";
 
             if (client?.connected) {
-                client.publish(`${TOPIC_PREFIX}/cmd/lamp`, state ? "ON" : "OFF");
-                client.publish(`${TOPIC_PREFIX}/cmd/all_lamps`, state ? "ON" : "OFF");
+                const st = state ? "ON" : "OFF";
+                client.publish(`${TOPIC_PREFIX}/cmd/lamp`, st);
+                client.publish(`${TOPIC_PREFIX}/cmd/all_lamps`, st);
+                client.publish(`${TOPIC_PREFIX}/state/lamp`, st, { retain: true });
                 client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
             }
 
@@ -2888,14 +2935,21 @@
 
         function changeAcTemp(delta) {
             appData.acTemp = Math.max(16, Math.min(30, (appData.acTemp || 24) + delta));
-            if (client?.connected) client.publish(`${TOPIC_PREFIX}/cmd/ac_temp`, String(appData.acTemp));
+            if (client?.connected) {
+                client.publish(`${TOPIC_PREFIX}/cmd/ac_temp`, String(appData.acTemp));
+                client.publish(`${TOPIC_PREFIX}/state/ac_temp`, String(appData.acTemp), { retain: true });
+            }
             saveAndRender();
         }
 
         function toggleLock() {
             if (appData.isDoorLocked && !confirm("🛡️ Buka Kunci Pintu Utama?")) return;
             appData.isDoorLocked = !appData.isDoorLocked;
-            if (client?.connected) client.publish(`${TOPIC_PREFIX}/cmd/lock`, appData.isDoorLocked ? "LOCK" : "UNLOCK");
+            if (client?.connected) {
+                const st = appData.isDoorLocked ? "LOCK" : "UNLOCK";
+                client.publish(`${TOPIC_PREFIX}/cmd/lock`, st);
+                client.publish(`${TOPIC_PREFIX}/state/lock`, st, { retain: true });
+            }
             saveAndRender();
         }
 
@@ -2998,17 +3052,17 @@
                 const active = l.IsActive !== undefined ? l.IsActive : (l.active || false);
                 const id = l.Id !== undefined ? l.Id : l.id;
                 return `
-                            <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                                <div style="font-size:22px;">💡</div>
-                                <div style="flex:2;">
-                                    <div style="font-weight:bold; font-size:14.5px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
-                                    <div style="font-size:11.5px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
-                                </div>
-                                <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
-                                <button class="toggle-pill ${active ? 'on' : ''}" style="width:84px; height:34px;" onclick="toggleLampItem(${id})">
-                                    <span class="knob" style="width:20px; height:20px;"></span><span>${active ? 'ON' : 'OFF'}</span>
-                                </button>
-                            </div>`;
+                                <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                                    <div style="font-size:22px;">💡</div>
+                                    <div style="flex:2;">
+                                        <div style="font-weight:bold; font-size:14.5px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
+                                        <div style="font-size:11.5px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
+                                    </div>
+                                    <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
+                                    <button class="toggle-pill ${active ? 'on' : ''}" style="width:84px; height:34px;" onclick="toggleLampItem(${id})">
+                                        <span class="knob" style="width:20px; height:20px;"></span><span>${active ? 'ON' : 'OFF'}</span>
+                                    </button>
+                                </div>`;
             }).join("");
         }
 
@@ -3165,12 +3219,12 @@
                     const title = s.Title || s.title || "Agenda";
                     const category = s.Category || s.category || "Umum";
                     return `
-                                <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
-                                    <div style="font-size:19px;">${catIcon(category)}</div>
-                                    <div class="agenda-time">${time} WIB</div>
-                                    <div class="agenda-title">${title}</div>
-                                    <div class="agenda-cat">${category}</div>
-                                </div>`;
+                                    <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
+                                        <div style="font-size:19px;">${catIcon(category)}</div>
+                                        <div class="agenda-time">${time} WIB</div>
+                                        <div class="agenda-title">${title}</div>
+                                        <div class="agenda-cat">${category}</div>
+                                    </div>`;
                 }).join("");
             }
         }
@@ -3190,24 +3244,7 @@
             appData.houseTitle = title;
             appData.houseTagline = tagline;
 
-            const titleElem = document.getElementById("dashBrandTitle");
-            if (titleElem) titleElem.textContent = title;
-
-            const subElem = document.getElementById("dashBrandSub");
-            if (subElem) subElem.innerHTML = `${tagline} <span style="color:#FFDE43;">♡</span>`;
-
-            const setupPreview = document.getElementById("setupTitlePreview");
-            if (setupPreview) setupPreview.textContent = title;
-
-            const setupSub = document.getElementById("setupSubPreview");
-            if (setupSub) setupSub.innerHTML = `${tagline} <span style="color:#FFDE43;">♡</span>`;
-
-            const marqueeTitle = document.getElementById("marqueeTitle");
-            if (marqueeTitle) marqueeTitle.textContent = `${title} — ${tagline} ♡`;
-
-            const pageTitle = document.getElementById("pageTitle");
-            if (pageTitle) pageTitle.textContent = `${title} - Smart Home`;
-
+            applyDynamicTitle();
             localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
         };
 
@@ -3300,6 +3337,7 @@
         window.addEventListener("DOMContentLoaded", () => {
             updateClock();
             applyDynamicTitle();
+            initCloudMqtt(); // NYALAKAN MQTT SEJAK AWAL AGAR HP ANDROID BISA DAPAT NAMA RUMAH VIA INTERNET
             loadDynamicWebVersion();
             setInterval(loadDynamicWebVersion, 300000);
 
