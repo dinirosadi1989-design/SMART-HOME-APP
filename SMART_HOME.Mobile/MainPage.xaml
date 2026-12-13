@@ -7,13 +7,13 @@
              BackgroundColor="#051330">
 
     <Grid>
-        <!-- 1. WEBVIEW FULL SCREEN (TAMPILAN 100% SAMA DENGAN WEB) -->
+        <!-- 1. WEBVIEW FULL SCREEN -->
         <WebView x:Name="SmartHomeWebView"
                  android:WebView.MixedContentMode="AlwaysAllow"
                  Navigating="OnWebNavigating"
                  Navigated="OnWebNavigated" />
 
-        <!-- 2. TOMBOL KECIL MENGAMBANG UNTUK GANTI IP SERVER / RELOAD -->
+        <!-- 2. TOMBOL KECIL MENGAMBANG UNTUK GANTI IP SERVER -->
         <Border x:Name="FloatingMenuBtn"
                 HorizontalOptions="End"
                 VerticalOptions="End"
@@ -22,7 +22,7 @@
                 StrokeThickness="1.2"
                 BackgroundColor="#CC0B1E3D"
                 Padding="10,6"
-                Opacity="0.75">
+                Opacity="0.85">
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="14" />
             </Border.StrokeShape>
@@ -35,7 +35,7 @@
                    FontAttributes="Bold" />
         </Border>
 
-        <!-- 3. LOADING OVERLAY SAAT MEMBUKA APLIKASI -->
+        <!-- 3. LOADING OVERLAY (LENGKAP DENGAN TOMBOL BATAL KE STANDALONE) -->
         <Grid x:Name="LoadingOverlay"
               BackgroundColor="#051330"
               IsVisible="True">
@@ -53,14 +53,27 @@
                        FontAttributes="Bold"
                        HorizontalTextAlignment="Center" />
                 <Label x:Name="LblConnectingUrl"
-                       Text="http://192.168.43.156:5000"
+                       Text="Mode Mandiri (Internal HP)"
                        TextColor="#70EFFF"
                        FontSize="12"
                        HorizontalTextAlignment="Center" />
+
+                <!-- Tombol darurat jika IP laptop tidak terjangkau -->
+                <Button Text="⚡ Masuk Mode Mandiri (Tanpa Laptop)"
+                        TextColor="#00F0FF"
+                        BackgroundColor="#142B4E"
+                        BorderColor="#00F0FF"
+                        BorderWidth="1.2"
+                        CornerRadius="12"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        Padding="16,8"
+                        Margin="0,10,0,0"
+                        Clicked="OnCancelLoadingClicked" />
             </VerticalStackLayout>
         </Grid>
 
-        <!-- 4. PANEL PENGATURAN ALAMAT SERVER / JIKA KONEKSI GAGAL -->
+        <!-- 4. PANEL PENGATURAN ALAMAT SERVER -->
         <Grid x:Name="ServerSettingsOverlay"
               BackgroundColor="#E6030B1C"
               IsVisible="False"
@@ -81,7 +94,7 @@
                            FontAttributes="Bold" />
 
                     <Label x:Name="LblErrorNote"
-                           Text="Masukkan alamat Server IP Wi-Fi Lokal atau Tailscale Anda:"
+                           Text="Gunakan Mode Mandiri agar HP dapat mengontrol rumah tanpa menyalakan laptop:"
                            TextColor="#9ADFFF"
                            FontSize="12" />
 
@@ -93,26 +106,26 @@
                             <RoundRectangle CornerRadius="12" />
                         </Border.StrokeShape>
                         <Entry x:Name="EntryServerUrl"
-                               Text="http://192.168.43.156:5000"
+                               Text="http://127.0.0.1:18080/index.html"
                                TextColor="#00FF66"
                                FontSize="14"
                                Keyboard="Url"
-                               Placeholder="http://192.168.x.x:5000"
+                               Placeholder="http://127.0.0.1:18080/index.html"
                                PlaceholderColor="#5678A3" />
                     </Border>
 
-                    <!-- Tombol Preset Cepat IP Anda -->
+                    <!-- Tombol Preset Cepat -->
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                         <Button Grid.Column="0"
-                                Text="📶 Wi-Fi Lokal"
-                                BackgroundColor="#16376B"
+                                Text="📱 Mode Mandiri"
+                                BackgroundColor="#0077FF"
                                 TextColor="#FFFFFF"
                                 FontSize="12"
                                 FontAttributes="Bold"
                                 CornerRadius="10"
                                 Clicked="OnPresetLocalClicked" />
                         <Button Grid.Column="1"
-                                Text="🌐 Tailscale VPN"
+                                Text="🌐 Tailscale Laptop"
                                 BackgroundColor="#16376B"
                                 TextColor="#FFFFFF"
                                 FontSize="12"

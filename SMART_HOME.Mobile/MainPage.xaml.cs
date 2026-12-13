@@ -15,30 +15,35 @@ namespace SMART_HOME.Mobile
 {
     public partial class MainPage : ContentPage
     {
-        private const string ServerUrlKey = "SmartHome_ServerUrl_v2";
+        private const string ServerUrlKey = "SmartHome_ServerUrl_v4";
         private const string StandaloneUrl = "http://127.0.0.1:18080/index.html";
         private const string DefaultTailscaleUrl = "http://100.110.118.47:5000";
-
-        // Cek pembaruan APK langsung dari GitHub Releases Anda
         private const string GitHubReleasesApi = "https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest";
 
         private static TcpListener? _embeddedServer;
         private static CancellationTokenSource? _serverCts;
         private bool _hasCheckedUpdate = false;
-        private string _currentTargetUrl = StandaloneUrl;
+        private CancellationTokenSource? _navTimeoutCts;
 
         public MainPage()
         {
             InitializeComponent();
 
-            // Nyalakan Mini Server Lokal di dalam HP agar tidak bergantung pada Desktop
+            // 1. Jalankan server internal mandiri di HP
             StartEmbeddedMobileServer();
 
-            // Default selalu memakai Mode Mandiri di HP (tidak tergantung Server Laptop)
+            // 2. Bersihkan paksa sisa IP 100.110. dan 192.168. agar HP tidak pernah tertahan ke laptop
+            Preferences.Remove("SmartHome_ServerUrl_v2");
+            Preferences.Remove("SmartHome_ServerUrl_v3");
+
             string savedUrl = Preferences.Get(ServerUrlKey, StandaloneUrl);
-            if (string.IsNullOrWhiteSpace(savedUrl) || savedUrl.Contains("192.168."))
+            if (string.IsNullOrWhiteSpace(savedUrl) ||
+                savedUrl.Contains("100.110.") ||
+                savedUrl.Contains("192.168.") ||
+                savedUrl.Contains(":5000"))
             {
                 savedUrl = StandaloneUrl;
+                Preferences.Set(ServerUrlKey, StandaloneUrl);
             }
 
             EntryServerUrl.Text = savedUrl;
@@ -52,7 +57,7 @@ namespace SMART_HOME.Mobile
             if (!_hasCheckedUpdate)
             {
                 _hasCheckedUpdate = true;
-                await Task.Delay(1500);
+                await Task.Delay(2000);
                 await CheckAppUpdateAsync();
             }
         }
@@ -61,7 +66,7 @@ namespace SMART_HOME.Mobile
         {
             try
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(6) };
+                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("SMART-HOME-Mobile");
                 string json = await http.GetStringAsync(GitHubReleasesApi);
 
@@ -94,7 +99,7 @@ namespace SMART_HOME.Mobile
                     {
                         bool mauUpdate = await DisplayAlert(
                             $"🔔 Pembaruan Tersedia ({tagName})",
-                            $"Versi di HP: v{AppInfo.Current.VersionString}\nVersi terbaru: {tagName}\n\nUnduh dan pasang APK terbaru sekarang?",
+                            $"Versi di HP: v{AppInfo.Current.VersionString}\nVersi terbaru: {tagName}\n\nUnduh APK terbaru sekarang?",
                             "Update Sekarang",
                             "Nanti");
 
@@ -105,10 +110,7 @@ namespace SMART_HOME.Mobile
                     });
                 }
             }
-            catch
-            {
-                // Abaikan jika offline
-            }
+            catch { }
         }
 
         private static void StartEmbeddedMobileServer()
@@ -160,7 +162,6 @@ namespace SMART_HOME.Mobile
                     int qIdx = rawPath.IndexOf('?');
                     if (qIdx >= 0) rawPath = rawPath[..qIdx];
 
-                    // Beritahu index.html bahwa aplikasi berjalan dalam Mode Standalone (tanpa server laptop)
                     if (rawPath.StartsWith("/api/", StringComparison.OrdinalIgnoreCase))
                     {
                         byte[] jsonBody = Encoding.UTF8.GetBytes("{\"standalone\":true}");
@@ -185,15 +186,13 @@ namespace SMART_HOME.Mobile
 
                         string contentType = GetMimeType(assetPath);
                         string header = $"HTTP/1.1 200 OK\r\nContent-Type: {contentType}\r\nContent-Length: {body.Length}\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n";
-                        byte[] headerBytes = Encoding.ASCII.GetBytes(header);
-
-                        await stream.WriteAsync(headerBytes);
+                        await stream.WriteAsync(Encoding.ASCII.GetBytes(header));
                         await stream.WriteAsync(body);
                         await stream.FlushAsync();
                     }
                     catch
                     {
-                        string errHtml = "<h3>File tidak ditemukan di dalam paket APK (" + assetPath + ")</h3>";
+                        string errHtml = "<h3>Memuat Smart Home...</h3>";
                         byte[] errBytes = Encoding.UTF8.GetBytes(errHtml);
                         string header = $"HTTP/1.1 404 Not Found\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {errBytes.Length}\r\nConnection: close\r\n\r\n";
                         await stream.WriteAsync(Encoding.ASCII.GetBytes(header));
@@ -217,7 +216,6 @@ namespace SMART_HOME.Mobile
                 ".png" => "image/png",
                 ".jpg" or ".jpeg" => "image/jpeg",
                 ".svg" => "image/svg+xml",
-                ".ico" => "image/x-icon",
                 _ => "application/octet-stream"
             };
         }
@@ -225,17 +223,9 @@ namespace SMART_HOME.Mobile
         protected override void OnHandlerChanged()
         {
             base.OnHandlerChanged();
-
 #if ANDROID
             ConfigureAndroidWebView();
             SmartHomeWebView.HandlerChanged += (s, e) => ConfigureAndroidWebView();
-#endif
-
-#if IOS
-            if (SmartHomeWebView.Handler?.PlatformView is WebKit.WKWebView iosWeb)
-            {
-                iosWeb.AllowsBackForwardNavigationGestures = true;
-            }
 #endif
         }
 
@@ -265,28 +255,39 @@ namespace SMART_HOME.Mobile
                 url = "http://" + url;
             }
 
-            _currentTargetUrl = url;
-            LblConnectingUrl.Text = url == StandaloneUrl
-                ? "Mode Mandiri (Tanpa Server Laptop)"
-                : url;
-
+            LblConnectingUrl.Text = (url == StandaloneUrl) ? "Mode Mandiri (Internet Cloud)" : url;
             LoadingOverlay.IsVisible = true;
             ServerSettingsOverlay.IsVisible = false;
+
+            // Batas waktu: jika dalam 3 detik belum tembus, otomatis sembunyikan layar loading!
+            _navTimeoutCts?.Cancel();
+            _navTimeoutCts = new CancellationTokenSource();
+            var token = _navTimeoutCts.Token;
+            Task.Delay(3000, token).ContinueWith(t =>
+            {
+                if (!t.IsCanceled)
+                {
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        LoadingOverlay.IsVisible = false;
+                    });
+                }
+            });
+
             SmartHomeWebView.Source = url;
         }
 
         private void OnWebNavigating(object sender, WebNavigatingEventArgs e)
         {
-            if (e.Url == _currentTargetUrl)
-                LoadingOverlay.IsVisible = true;
+            LoadingOverlay.IsVisible = true;
         }
 
         private void OnWebNavigated(object sender, WebNavigatedEventArgs e)
         {
+            _navTimeoutCts?.Cancel();
             LoadingOverlay.IsVisible = false;
 
-            // Jika gagal terhubung ke Server Laptop (laptop mati), otomatis pindah ke Mode Mandiri Standalone!
-            if (e.Result != WebNavigationResult.Success && _currentTargetUrl != StandaloneUrl)
+            if (e.Result != WebNavigationResult.Success && EntryServerUrl.Text != StandaloneUrl)
             {
                 Preferences.Set(ServerUrlKey, StandaloneUrl);
                 EntryServerUrl.Text = StandaloneUrl;
@@ -294,9 +295,18 @@ namespace SMART_HOME.Mobile
             }
         }
 
+        private void OnCancelLoadingClicked(object sender, EventArgs e)
+        {
+            _navTimeoutCts?.Cancel();
+            LoadingOverlay.IsVisible = false;
+            Preferences.Set(ServerUrlKey, StandaloneUrl);
+            EntryServerUrl.Text = StandaloneUrl;
+            SmartHomeWebView.Source = StandaloneUrl;
+        }
+
         private void OnOpenServerSettingsTapped(object sender, TappedEventArgs e)
         {
-            LblErrorNote.Text = $"Mode Mandiri (tanpa laptop): {StandaloneUrl}\nAtau isi IP Server Desktop untuk mode test:";
+            LblErrorNote.Text = $"Mode Mandiri (Internal HP): {StandaloneUrl}";
             ServerSettingsOverlay.IsVisible = true;
         }
 
