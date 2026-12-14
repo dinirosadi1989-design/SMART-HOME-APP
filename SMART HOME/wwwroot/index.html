@@ -1755,7 +1755,7 @@
 
             <div class="auth-footer-trust">
                 <span>🛡️ Standalone Cloud MQTT Siap</span>
-                <span id="authVersionTxt" style="color:#00E5FF; font-weight:800;">● v1.0.25</span>
+                <span id="authVersionTxt" style="color:#00E5FF; font-weight:800;">● v1.0.20</span>
             </div>
         </div>
     </section>
@@ -1777,7 +1777,7 @@
             <div style="background:#0A142B; border:1.2px solid #1E3B6E; border-radius:14px; padding:14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-around;">
                 <div style="text-align:center;">
                     <div style="font-size:10px; font-weight:bold; color:#7A9CC9;">VERSI HP SAAT INI</div>
-                    <div id="webCurrVerLbl" style="font-size:18px; font-weight:900; color:#B7CEEE; margin-top:2px;">v1.0.25</div>
+                    <div id="webCurrVerLbl" style="font-size:18px; font-weight:900; color:#B7CEEE; margin-top:2px;">v1.0.20</div>
                 </div>
                 <div style="font-size:18px; color:#00F0FF; font-weight:bold;">➜</div>
                 <div style="text-align:center;">
@@ -1790,7 +1790,7 @@
                 <button class="btn-wa-neon" style="margin:0;" onclick="handleDownloadApk(event)">
                     <span>⚡ Unduh &amp; Pasang APK Baru</span>
                 </button>
-                <a id="btnDownloadApkLink" href="#" target="_blank" rel="noopener noreferrer"
+                <a id="btnDownloadApkLink" href="#" onclick="handleDownloadApk(event)"
                    style="text-align:center; font-size:11.5px; color:#00E5FF; text-decoration:underline; padding:4px;">
                     Klik di sini jika tidak otomatis mengunduh (Buka Browser)
                 </a>
@@ -1858,7 +1858,7 @@
 
                 <div class="pill-status pill-version" title="Versi aplikasi">
                     <span class="dot-pulse" style="background:#00E5FF; box-shadow:0 0 8px #00E5FF;"></span>
-                    <span id="webAppVersionTxt" style="color:#00F0FF; font-weight:900;">v1.0.26</span>
+                    <span id="webAppVersionTxt" style="color:#00F0FF; font-weight:900;">v1.0.20</span>
                     <span style="color:#4D7EB8;">•</span>
                     <span id="webLastUpdatedTxt" style="color:#E2EFFF; font-weight:700; font-size:11px;">Android</span>
                 </div>
@@ -2366,9 +2366,20 @@
 
     <!-- ================= JAVASCRIPT ================= -->
     <script>
-        // === VERSI TERPASANG SAAT INI KHUSUS APK ANDROID ===
-        // Catatan: Set ke versi yang LEBIH RENDAH dari rilis GitHub jika ingin mengetes munculnya modal (misal "v1.0.20")
-        const INSTALLED_APP_VERSION = "v1.0.25";
+        let INSTALLED_APP_VERSION = "v1.0.25";
+
+        // Dipanggil otomatis oleh MainPage.xaml.cs (.csproj)
+        window.setNativeAndroidVersion = function (nativeVer) {
+            if (!nativeVer) return;
+            window.IS_NATIVE_ANDROID = true;
+            INSTALLED_APP_VERSION = nativeVer.startsWith("v") ? nativeVer : "v" + nativeVer;
+
+            // Update tulisan versi di Header, Footer Login, dan Modal
+            applyVersionToWeb(INSTALLED_APP_VERSION, "Android");
+
+            // Cek ulang update dengan versi asli dari .csproj
+            checkWebAndAndroidUpdate();
+        };
 
         const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
         const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
@@ -2406,8 +2417,8 @@
             schedules: []
         };
 
-        // Fungsi Deteksi Perangkat Android (Akurat pada WebView maupun Browser HP)
         function isAndroidDevice() {
+            if (window.IS_NATIVE_ANDROID) return true;
             const ua = navigator.userAgent.toLowerCase();
             return ua.includes("android") ||
                 ua.includes("mobile") ||
@@ -2448,6 +2459,25 @@
 
         async function checkWebAndAndroidUpdate() {
             try {
+                const isAndroid = isAndroidDevice();
+
+                // 1. Tentukan versi saat ini sesuai platform
+                let currentVer = window.NATIVE_APP_VERSION || INSTALLED_APP_VERSION || "v1.0.0";
+
+                if (!isAndroid) {
+                    // Jika di Desktop / Browser PC, baca versi asli dari .csproj via /api/branding
+                    try {
+                        const bRes = await fetch("/api/branding?t=" + Date.now());
+                        if (bRes.ok) {
+                            const bData = await bRes.json();
+                            if (!bData.standalone && bData.appVersion) {
+                                currentVer = bData.appVersion;
+                            }
+                        }
+                    } catch { }
+                }
+
+                // 2. Cek rilis terbaru dari GitHub (anti-cache)
                 const res = await fetch("https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest?t=" + Date.now(), {
                     headers: { "Accept": "application/vnd.github.v3+json" }
                 });
@@ -2457,16 +2487,21 @@
                 const latestTag = (release.tag_name || "").trim();
                 if (!latestTag) return;
 
-                const currentVer = INSTALLED_APP_VERSION;
+                // 3. Bandingkan versi secara numerik (SemVer)
                 const isNewer = compareVersions(latestTag, currentVer) > 0;
+                const updateModal = document.getElementById("modalWebUpdate");
 
                 if (isNewer) {
                     let dlUrl = "";
-                    // Selalu prioritaskan mencari file APK Android
+
+                    // Pilih asset sesuai perangkat: Android (.apk) atau Windows (.zip/.exe)
                     if (release.assets && Array.isArray(release.assets)) {
                         for (let a of release.assets) {
                             const name = (a.name || "").toLowerCase();
-                            if (name.endsWith(".apk")) {
+                            if (isAndroid && name.endsWith(".apk")) {
+                                dlUrl = a.browser_download_url;
+                                break;
+                            } else if (!isAndroid && (name.endsWith(".zip") || name.endsWith(".exe"))) {
                                 dlUrl = a.browser_download_url;
                                 break;
                             }
@@ -2479,17 +2514,27 @@
 
                     globalApkDownloadUrl = dlUrl;
 
+                    // Update tombol, versi, dan judul modal sesuai platform
                     const btnLink = document.getElementById("btnDownloadApkLink");
                     if (btnLink) btnLink.href = dlUrl;
 
                     const curLbl = document.getElementById("webCurrVerLbl");
                     const newLbl = document.getElementById("webNewVerLbl");
-                    if (curLbl) curLbl.textContent = currentVer;
-                    if (newLbl) newLbl.textContent = latestTag;
+                    const titleLbl = document.getElementById("updatePlatformTitle");
+                    const subLbl = document.getElementById("updatePlatformSub");
 
-                    const updateModal = document.getElementById("modalWebUpdate");
+                    if (curLbl) curLbl.textContent = currentVer.startsWith("v") ? currentVer : "v" + currentVer;
+                    if (newLbl) newLbl.textContent = latestTag.startsWith("v") ? latestTag : "v" + latestTag;
+                    if (titleLbl) titleLbl.textContent = isAndroid ? "Update APK Android Tersedia!" : "Update Aplikasi Desktop Tersedia!";
+                    if (subLbl) subLbl.textContent = isAndroid ? "Versi APK baru siap diunduh & dipasang di HP Anda" : "Versi Windows terbaru siap diunduh";
+
                     if (updateModal) {
                         updateModal.classList.remove("hidden");
+                    }
+                } else {
+                    // Tutup paksa modal jika versi sudah sama / paling baru
+                    if (updateModal) {
+                        updateModal.classList.add("hidden");
                     }
                 }
             } catch (err) {
@@ -2502,26 +2547,23 @@
             if (updateModal) updateModal.classList.add("hidden");
         }
 
-        // FUNGSI UNDUH APK AMAN: Membuka di tab/browser sistem tanpa me-reload WebView
         function handleDownloadApk(e) {
             if (e) e.preventDefault();
             if (!globalApkDownloadUrl) return;
 
-            // 1. Jika ada Interface native Android (APK Bridge)
-            if (window.Android && typeof window.Android.downloadApk === "function") {
-                window.Android.downloadApk(globalApkDownloadUrl);
-                showToast("✓ Mengunduh pembaruan APK...");
+            // Jika berjalan di dalam Aplikasi APK (.NET MAUI WebView)
+            if (window.IS_NATIVE_ANDROID) {
+                // Pakai HTTPS murni -> langsung dicegat OnWebNavigating C# & dibuka ke Chrome tanpa menutup aplikasi!
+                window.location.href = globalApkDownloadUrl;
+                showToast("✓ Membuka Chrome HP untuk mengunduh APK...");
                 closeWebUpdateModal();
                 return;
             }
 
-            // 2. Buka jendela sistem / tab baru (tidak menimpa halaman WebView saat ini)
-            const opened = window.open(globalApkDownloadUrl, '_system');
-            if (!opened) {
-                window.open(globalApkDownloadUrl, '_blank', 'noopener,noreferrer');
-            }
-
-            showToast("✓ Membuka pengunduh APK di browser HP...");
+            // Jika dibuka dari browser HP/PC biasa
+            window.open(globalApkDownloadUrl, '_blank', 'noopener,noreferrer');
+            showToast("✓ Mengunduh file pembaruan...");
+            closeWebUpdateModal();
         }
 
         function applyVersionToWeb(ver, updatedText) {
@@ -3249,17 +3291,17 @@
                 const active = l.IsActive !== undefined ? l.IsActive : (l.active || false);
                 const id = l.Id !== undefined ? l.Id : l.id;
                 return `
-                        <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                            <div style="font-size:22px;">💡</div>
-                            <div style="flex:2;">
-                                <div style="font-weight:bold; font-size:14.5px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
-                                <div style="font-size:11.5px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
-                            </div>
-                            <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
-                            <button class="toggle-pill ${active ? 'on' : ''}" style="width:84px; height:34px;" onclick="toggleLampItem(${id})">
-                                <span class="knob" style="width:20px; height:20px;"></span><span>${active ? 'ON' : 'OFF'}</span>
-                            </button>
-                        </div>`;
+                            <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                                <div style="font-size:22px;">💡</div>
+                                <div style="flex:2;">
+                                    <div style="font-weight:bold; font-size:14.5px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
+                                    <div style="font-size:11.5px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
+                                </div>
+                                <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
+                                <button class="toggle-pill ${active ? 'on' : ''}" style="width:84px; height:34px;" onclick="toggleLampItem(${id})">
+                                    <span class="knob" style="width:20px; height:20px;"></span><span>${active ? 'ON' : 'OFF'}</span>
+                                </button>
+                            </div>`;
             }).join("");
         }
 
@@ -3416,12 +3458,12 @@
                     const title = s.Title || s.title || "Agenda";
                     const category = s.Category || s.category || "Umum";
                     return `
-                            <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
-                                <div style="font-size:19px;">${catIcon(category)}</div>
-                                <div class="agenda-time">${time} WIB</div>
-                                <div class="agenda-title">${title}</div>
-                                <div class="agenda-cat">${category}</div>
-                            </div>`;
+                                <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
+                                    <div style="font-size:19px;">${catIcon(category)}</div>
+                                    <div class="agenda-time">${time} WIB</div>
+                                    <div class="agenda-title">${title}</div>
+                                    <div class="agenda-cat">${category}</div>
+                                </div>`;
                 }).join("");
             }
         }

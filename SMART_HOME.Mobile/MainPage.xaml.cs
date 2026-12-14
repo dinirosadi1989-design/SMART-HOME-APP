@@ -20,25 +20,21 @@ namespace SMART_HOME.Mobile
         private static TcpListener? _embeddedServer;
         private static CancellationTokenSource? _serverCts;
         private CancellationTokenSource? _navTimeoutCts;
-        private bool _isLaunchingExternal = false;
+        private static bool _isLaunchingExternal = false;
 
         public MainPage()
         {
             InitializeComponent();
 
-            // Event saat halaman selesai dimuat: Suntikkan versi asli dari .csproj ke index.html
             SmartHomeWebView.Navigated += async (s, e) =>
             {
                 await InjectAppVersionAsync();
             };
 
-            // Event saat navigasi dimulai: Tangkap link APK / GitHub / intent://
             SmartHomeWebView.Navigating += OnWebNavigating;
 
-            // 1. Jalankan server internal mandiri di HP
             StartEmbeddedMobileServer();
 
-            // 2. Bersihkan sisa IP lama agar HP masuk ke Mode Mandiri
             Preferences.Remove("SmartHome_ServerUrl_v2");
             Preferences.Remove("SmartHome_ServerUrl_v3");
 
@@ -66,6 +62,25 @@ namespace SMART_HOME.Mobile
                 );
             }
             catch { }
+        }
+
+        private static async Task OpenExternalBrowserOnceAsync(string targetUrl)
+        {
+            if (_isLaunchingExternal || string.IsNullOrWhiteSpace(targetUrl)) return;
+            _isLaunchingExternal = true;
+            try
+            {
+                await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    await Launcher.Default.OpenAsync(new Uri(targetUrl));
+                });
+            }
+            catch { }
+            finally
+            {
+                await Task.Delay(1000);
+                _isLaunchingExternal = false;
+            }
         }
 
         private static string ExtractHttpsFromIntent(string intentUrl)
@@ -130,12 +145,40 @@ namespace SMART_HOME.Mobile
                     string rawPath = parts.Length > 1 ? parts[1] : "/";
 
                     int qIdx = rawPath.IndexOf('?');
+                    string rawQuery = qIdx >= 0 ? rawPath[qIdx..] : "";
                     if (qIdx >= 0) rawPath = rawPath[..qIdx];
+
+                    // ENDPOINT BARU: Membuka URL Download APK lewat Chrome HP tanpa sentuh WebView
+                    if (rawPath.StartsWith("/api/open-url", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string targetUrl = "";
+                        foreach (var pair in rawQuery.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            var kv = pair.Split('=', 2);
+                            if (kv.Length == 2 && kv[0] == "url")
+                            {
+                                targetUrl = Uri.UnescapeDataString(kv[1]);
+                                break;
+                            }
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(targetUrl))
+                        {
+                            _ = OpenExternalBrowserOnceAsync(targetUrl);
+                        }
+
+                        byte[] okBody = Encoding.UTF8.GetBytes("{\"ok\":true}");
+                        string okHdr = $"HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: application/json\r\nContent-Length: {okBody.Length}\r\nConnection: close\r\n\r\n";
+                        await stream.WriteAsync(Encoding.ASCII.GetBytes(okHdr));
+                        await stream.WriteAsync(okBody);
+                        await stream.FlushAsync();
+                        return;
+                    }
 
                     if (rawPath.StartsWith("/api/", StringComparison.OrdinalIgnoreCase))
                     {
                         byte[] jsonBody = Encoding.UTF8.GetBytes("{\"standalone\":true}");
-                        string hdr = $"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {jsonBody.Length}\r\nConnection: close\r\n\r\n";
+                        string hdr = $"HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: application/json\r\nContent-Length: {jsonBody.Length}\r\nConnection: close\r\n\r\n";
                         await stream.WriteAsync(Encoding.ASCII.GetBytes(hdr));
                         await stream.WriteAsync(jsonBody);
                         await stream.FlushAsync();
@@ -251,7 +294,6 @@ namespace SMART_HOME.Mobile
             if (e.Cancel) return;
             string url = e.Url ?? "";
 
-            // 1. Tangani jika ada URL intent:// agar tidak error ERR_UNKNOWN_URL_SCHEME
             if (url.StartsWith("intent://", StringComparison.OrdinalIgnoreCase))
             {
                 e.Cancel = true;
@@ -260,7 +302,6 @@ namespace SMART_HOME.Mobile
                 return;
             }
 
-            // 2. Tangani link download APK / GitHub Release lewat Browser Chrome HP
             if (url.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) ||
                 url.Contains("github.com/dinirosadi1989-design", StringComparison.OrdinalIgnoreCase) ||
                 url.Contains("objects.githubusercontent.com", StringComparison.OrdinalIgnoreCase))
@@ -272,25 +313,6 @@ namespace SMART_HOME.Mobile
             }
 
             LoadingOverlay.IsVisible = true;
-        }
-
-        private async Task OpenExternalBrowserOnceAsync(string targetUrl)
-        {
-            if (_isLaunchingExternal) return;
-            _isLaunchingExternal = true;
-            try
-            {
-                await MainThread.InvokeOnMainThreadAsync(async () =>
-                {
-                    await Launcher.Default.OpenAsync(new Uri(targetUrl));
-                });
-            }
-            catch { }
-            finally
-            {
-                await Task.Delay(1000);
-                _isLaunchingExternal = false;
-            }
         }
 
         private async void OnWebNavigated(object sender, WebNavigatedEventArgs e)
