@@ -1,10 +1,8 @@
 ﻿using System;
 using System.IO;
 using System.Net;
-using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Maui.ApplicationModel;
@@ -18,53 +16,29 @@ namespace SMART_HOME.Mobile
         private const string ServerUrlKey = "SmartHome_ServerUrl_v4";
         private const string StandaloneUrl = "http://127.0.0.1:18080/index.html";
         private const string DefaultTailscaleUrl = "http://100.110.118.47:5000";
-        private const string GitHubReleasesApi = "https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest";
 
         private static TcpListener? _embeddedServer;
         private static CancellationTokenSource? _serverCts;
-        private bool _hasCheckedUpdate = false;
         private CancellationTokenSource? _navTimeoutCts;
+        private bool _isLaunchingExternal = false;
 
         public MainPage()
         {
             InitializeComponent();
 
-            // Pastikan sudah ada using di paling atas file:
-            // using Microsoft.Maui.ApplicationModel;
-
-            // Taruh di dalam constructor MainPage() setelah InitializeComponent();
-            // Ganti "myWebView" sesuai nama x:Name WebView Anda di MainPage.xaml
-
+            // Event saat halaman selesai dimuat: Suntikkan versi asli dari .csproj ke index.html
             SmartHomeWebView.Navigated += async (s, e) =>
             {
-                try
-                {
-                    // Ambil versi langsung dari <ApplicationDisplayVersion> di .csproj
-                    string versiDariCsproj = "v" + AppInfo.Current.VersionString;
-
-                    // Kirim otomatis ke fungsi JavaScript di index.html
-                    await SmartHomeWebView.EvaluateJavaScriptAsync(
-                        $"if(window.setNativeAndroidVersion) window.setNativeAndroidVersion('{versiDariCsproj}');"
-                    );
-                }
-                catch { }
+                await InjectAppVersionAsync();
             };
 
-            // Tangani klik download APK agar otomatis dibuka di Browser Chrome HP (Anti Mental ke Login)
-            SmartHomeWebView.Navigating += async (s, e) =>
-            {
-                if (e.Url.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) ||
-                    e.Url.Contains("github.com/dinirosadi1989-design", StringComparison.OrdinalIgnoreCase))
-                {
-                    e.Cancel = true;
-                    await Launcher.Default.OpenAsync(new Uri(e.Url));
-                }
-            };
+            // Event saat navigasi dimulai: Tangkap link APK / GitHub / intent://
+            SmartHomeWebView.Navigating += OnWebNavigating;
 
             // 1. Jalankan server internal mandiri di HP
             StartEmbeddedMobileServer();
 
-            // 2. Bersihkan paksa sisa IP 100.110. dan 192.168. agar HP tidak pernah tertahan ke laptop
+            // 2. Bersihkan sisa IP lama agar HP masuk ke Mode Mandiri
             Preferences.Remove("SmartHome_ServerUrl_v2");
             Preferences.Remove("SmartHome_ServerUrl_v3");
 
@@ -82,67 +56,31 @@ namespace SMART_HOME.Mobile
             LoadServerUrl(savedUrl);
         }
 
-        protected override async void OnAppearing()
-        {
-            base.OnAppearing();
-
-            if (!_hasCheckedUpdate)
-            {
-                _hasCheckedUpdate = true;
-                await Task.Delay(2000);
-                await CheckAppUpdateAsync();
-            }
-        }
-
-        private async Task CheckAppUpdateAsync()
+        private async Task InjectAppVersionAsync()
         {
             try
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("SMART-HOME-Mobile");
-                string json = await http.GetStringAsync(GitHubReleasesApi);
-
-                using var doc = JsonDocument.Parse(json);
-                var root = doc.RootElement;
-
-                string tagName = root.GetProperty("tag_name").GetString() ?? "";
-                string cleanVer = tagName.TrimStart('v', 'V');
-
-                string apkUrl = "";
-                if (root.TryGetProperty("assets", out var assets))
-                {
-                    foreach (var asset in assets.EnumerateArray())
-                    {
-                        string name = asset.GetProperty("name").GetString() ?? "";
-                        if (name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
-                        {
-                            apkUrl = asset.GetProperty("browser_download_url").GetString() ?? "";
-                            break;
-                        }
-                    }
-                }
-
-                if (Version.TryParse(cleanVer, out var latestVer) &&
-                    Version.TryParse(AppInfo.Current.VersionString, out var currentVer) &&
-                    latestVer > currentVer &&
-                    !string.IsNullOrWhiteSpace(apkUrl))
-                {
-                    await MainThread.InvokeOnMainThreadAsync(async () =>
-                    {
-                        bool mauUpdate = await DisplayAlert(
-                            $"🔔 Pembaruan Tersedia ({tagName})",
-                            $"Versi di HP: v{AppInfo.Current.VersionString}\nVersi terbaru: {tagName}\n\nUnduh APK terbaru sekarang?",
-                            "Update Sekarang",
-                            "Nanti");
-
-                        if (mauUpdate)
-                        {
-                            await Launcher.Default.OpenAsync(new Uri(apkUrl));
-                        }
-                    });
-                }
+                string versiDariCsproj = "v" + AppInfo.Current.VersionString;
+                await SmartHomeWebView.EvaluateJavaScriptAsync(
+                    $"if(window.setNativeAndroidVersion) window.setNativeAndroidVersion('{versiDariCsproj}');"
+                );
             }
             catch { }
+        }
+
+        private static string ExtractHttpsFromIntent(string intentUrl)
+        {
+            try
+            {
+                string clean = intentUrl.Substring("intent://".Length);
+                int hashIdx = clean.IndexOf("#Intent", StringComparison.OrdinalIgnoreCase);
+                if (hashIdx >= 0) clean = clean[..hashIdx];
+                return "https://" + clean.TrimStart('/');
+            }
+            catch
+            {
+                return "https://github.com/dinirosadi1989-design/SMART-HOME-APP/releases/latest";
+            }
         }
 
         private static void StartEmbeddedMobileServer()
@@ -291,7 +229,6 @@ namespace SMART_HOME.Mobile
             LoadingOverlay.IsVisible = true;
             ServerSettingsOverlay.IsVisible = false;
 
-            // Batas waktu: jika dalam 3 detik belum tembus, otomatis sembunyikan layar loading!
             _navTimeoutCts?.Cancel();
             _navTimeoutCts = new CancellationTokenSource();
             var token = _navTimeoutCts.Token;
@@ -309,15 +246,59 @@ namespace SMART_HOME.Mobile
             SmartHomeWebView.Source = url;
         }
 
-        private void OnWebNavigating(object sender, WebNavigatingEventArgs e)
+        private async void OnWebNavigating(object? sender, WebNavigatingEventArgs e)
         {
+            if (e.Cancel) return;
+            string url = e.Url ?? "";
+
+            // 1. Tangani jika ada URL intent:// agar tidak error ERR_UNKNOWN_URL_SCHEME
+            if (url.StartsWith("intent://", StringComparison.OrdinalIgnoreCase))
+            {
+                e.Cancel = true;
+                LoadingOverlay.IsVisible = false;
+                await OpenExternalBrowserOnceAsync(ExtractHttpsFromIntent(url));
+                return;
+            }
+
+            // 2. Tangani link download APK / GitHub Release lewat Browser Chrome HP
+            if (url.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) ||
+                url.Contains("github.com/dinirosadi1989-design", StringComparison.OrdinalIgnoreCase) ||
+                url.Contains("objects.githubusercontent.com", StringComparison.OrdinalIgnoreCase))
+            {
+                e.Cancel = true;
+                LoadingOverlay.IsVisible = false;
+                await OpenExternalBrowserOnceAsync(url);
+                return;
+            }
+
             LoadingOverlay.IsVisible = true;
         }
 
-        private void OnWebNavigated(object sender, WebNavigatedEventArgs e)
+        private async Task OpenExternalBrowserOnceAsync(string targetUrl)
+        {
+            if (_isLaunchingExternal) return;
+            _isLaunchingExternal = true;
+            try
+            {
+                await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    await Launcher.Default.OpenAsync(new Uri(targetUrl));
+                });
+            }
+            catch { }
+            finally
+            {
+                await Task.Delay(1000);
+                _isLaunchingExternal = false;
+            }
+        }
+
+        private async void OnWebNavigated(object sender, WebNavigatedEventArgs e)
         {
             _navTimeoutCts?.Cancel();
             LoadingOverlay.IsVisible = false;
+
+            await InjectAppVersionAsync();
 
             if (e.Result != WebNavigationResult.Success && EntryServerUrl.Text != StandaloneUrl)
             {
