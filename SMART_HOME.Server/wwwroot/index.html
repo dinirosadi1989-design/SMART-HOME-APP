@@ -360,6 +360,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
+            text-align: center;
         }
 
             .btn-wa-neon:hover {
@@ -1754,15 +1755,15 @@
         </div>
     </section>
 
-    <!-- MODAL NOTIFIKASI UPDATE TERBARU -->
-    <div id="modalWebUpdate" class="modal-backdrop hidden" style="z-index: 999;">
+    <!-- MODAL NOTIFIKASI UPDATE ANDROID (SUDAH DIPERBAIKI TOTAL) -->
+    <div id="modalWebUpdate" class="modal-backdrop hidden" style="z-index: 9999;">
         <div class="auth-card-pro" style="max-width: 440px; text-align: left; padding: 26px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <div style="width:42px; height:42px; border-radius:14px; background:#16284F; border:1.4px solid #00E5FF; display:flex; align-items:center; justify-content:center; font-size:20px;">🚀</div>
+                    <div style="width:42px; height:42px; border-radius:14px; background:#16284F; border:1.4px solid #00E5FF; display:flex; align-items:center; justify-content:center; font-size:22px;">📱</div>
                     <div>
-                        <h3 id="updatePlatformTitle" style="font-size:18px; font-weight:900; color:#fff;">Pembaruan Tersedia!</h3>
-                        <p id="updatePlatformSub" style="font-size:11.5px; color:#8EB1DC;">Versi terbaru siap dipasang ke perangkat Anda</p>
+                        <h3 id="updatePlatformTitle" style="font-size:18px; font-weight:900; color:#fff;">Update APK Android Tersedia!</h3>
+                        <p id="updatePlatformSub" style="font-size:11.5px; color:#8EB1DC;">Versi baru siap diunduh &amp; dipasang di HP Anda</p>
                     </div>
                 </div>
                 <button class="btn-win-close" onclick="closeWebUpdateModal()">✕</button>
@@ -1770,7 +1771,7 @@
 
             <div style="background:#0A142B; border:1.2px solid #1E3B6E; border-radius:14px; padding:14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-around;">
                 <div style="text-align:center;">
-                    <div style="font-size:10px; font-weight:bold; color:#7A9CC9;">VERSI SAAT INI</div>
+                    <div style="font-size:10px; font-weight:bold; color:#7A9CC9;">VERSI HP SAAT INI</div>
                     <div id="webCurrVerLbl" style="font-size:18px; font-weight:900; color:#B7CEEE; margin-top:2px;">v1.0.18</div>
                 </div>
                 <div style="font-size:18px; color:#00F0FF; font-weight:bold;">➜</div>
@@ -1780,19 +1781,13 @@
                 </div>
             </div>
 
-            <div id="webUpdateProgressBox" class="hidden" style="margin-bottom:14px;">
-                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:bold; margin-bottom:6px;">
-                    <span id="webProgStatus">Mengunduh pembaruan...</span>
-                    <span id="webProgPct" style="color:#00F0FF;">0%</span>
-                </div>
-                <div style="height:12px; border-radius:6px; background:#071226; border:1px solid #2A5899; overflow:hidden;">
-                    <div id="webProgFill" style="height:100%; width:0%; background:linear-gradient(90deg, #0088FF, #00F0FF, #00FF88); transition:width 0.2s;"></div>
-                </div>
-            </div>
-
-            <div id="webUpdateBtnGroup" style="display:grid; grid-template-columns:1fr 1.4fr; gap:10px;">
-                <button class="btn-header" style="justify-content:center; padding:12px; border-radius:12px;" onclick="closeWebUpdateModal()">Nanti Saja</button>
-                <button class="btn-wa-neon" style="margin-top:0;" onclick="startWebUpdateDownload()">⚡ Perbarui Sekarang</button>
+            <!-- Tombol Aksi: Menggunakan tag <a> target="_blank" agar tidak reload WebView -->
+            <div id="webUpdateBtnGroup" style="display:flex; flex-direction:column; gap:10px;">
+                <a id="btnDownloadApkLink" href="#" target="_blank" rel="noopener noreferrer"
+                   class="btn-wa-neon" style="text-decoration:none; margin:0;" onclick="handleDownloadApk(event)">
+                    <span>⚡ Unduh &amp; Pasang APK Baru</span>
+                </a>
+                <button class="btn-header" style="justify-content:center; padding:10px; border-radius:12px;" onclick="closeWebUpdateModal()">Nanti Saja</button>
             </div>
         </div>
     </div>
@@ -2365,7 +2360,7 @@
     <!-- ================= JAVASCRIPT ================= -->
     <script>
         // === VERSI TERPASANG SAAT INI KHUSUS APK ANDROID ===
-        const INSTALLED_APP_VERSION = "v1.0.23"; // Versi APK yang sekarang terpasang di HP
+        const INSTALLED_APP_VERSION = "v1.0.25"; // Sesuaikan dengan build APK yang terpasang di HP
 
         const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
         const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
@@ -2403,10 +2398,14 @@
             schedules: []
         };
 
-        // Fungsi Deteksi Apakah Berjalan di Android (HP) atau Windows (Desktop)
+        // Fungsi Deteksi Perangkat Android (Akurat pada WebView maupun Browser HP)
         function isAndroidDevice() {
             const ua = navigator.userAgent.toLowerCase();
-            return ua.includes("android") || window.location.protocol === "file:" || (window.Android !== undefined);
+            return ua.includes("android") ||
+                ua.includes("mobile") ||
+                window.location.protocol === "file:" ||
+                (navigator.maxTouchPoints > 1 && !ua.includes("windows")) ||
+                (window.Android !== undefined);
         }
 
         try {
@@ -2425,7 +2424,7 @@
             console.error("Gagal parse localStorage:", e);
         }
 
-        // ==================== PEMERIKSAAN UPDATE (ANDROID & WINDOWS TERPISAH) ====================
+        // ==================== PEMERIKSAAN UPDATE (KHUSUS ANDROID APK) ====================
         function compareVersions(v1, v2) {
             const p1 = v1.replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
             const p2 = v2.replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -2441,7 +2440,6 @@
 
         async function checkWebAndAndroidUpdate() {
             try {
-                const isAndroid = isAndroidDevice();
                 const res = await fetch("https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest?t=" + Date.now(), {
                     headers: { "Accept": "application/vnd.github.v3+json" }
                 });
@@ -2451,41 +2449,35 @@
                 const latestTag = (release.tag_name || "").trim();
                 if (!latestTag) return;
 
-                // Tentukan versi terpasang: Jika di HP gunakan INSTALLED_APP_VERSION, jika di Desktop gunakan webVersion
-                const currentVer = isAndroid ? INSTALLED_APP_VERSION : (appData.webVersion || "v1.0.0");
+                const currentVer = INSTALLED_APP_VERSION;
                 const isNewer = compareVersions(latestTag, currentVer) > 0;
 
                 if (isNewer) {
                     let dlUrl = "";
+                    // Selalu prioritaskan mencari file APK Android
                     if (release.assets && Array.isArray(release.assets)) {
                         for (let a of release.assets) {
                             const name = (a.name || "").toLowerCase();
-                            if (isAndroid && name.endsWith(".apk")) {
-                                dlUrl = a.browser_download_url; // Khusus Android: Ambil file APK
-                                break;
-                            } else if (!isAndroid && (name.endsWith(".zip") || name.endsWith(".exe"))) {
-                                dlUrl = a.browser_download_url; // Khusus Windows: Ambil file ZIP
+                            if (name.endsWith(".apk")) {
+                                dlUrl = a.browser_download_url;
                                 break;
                             }
                         }
                     }
 
-                    // Fallback URL jika asset belum terunggah
                     if (!dlUrl) {
                         dlUrl = release.html_url || "https://github.com/dinirosadi1989-design/SMART-HOME-APP/releases/latest";
                     }
 
                     globalApkDownloadUrl = dlUrl;
 
+                    const btnLink = document.getElementById("btnDownloadApkLink");
+                    if (btnLink) btnLink.href = dlUrl;
+
                     const curLbl = document.getElementById("webCurrVerLbl");
                     const newLbl = document.getElementById("webNewVerLbl");
-                    const titleLbl = document.getElementById("updatePlatformTitle");
-                    const subLbl = document.getElementById("updatePlatformSub");
-
                     if (curLbl) curLbl.textContent = currentVer;
                     if (newLbl) newLbl.textContent = latestTag;
-                    if (titleLbl) titleLbl.textContent = isAndroid ? "Update APK Android Tersedia!" : "Pembaruan Desktop Tersedia!";
-                    if (subLbl) subLbl.textContent = isAndroid ? "Versi APK baru siap diinstal di HP Anda" : "Versi Windows terbaru siap dipasang";
 
                     const updateModal = document.getElementById("modalWebUpdate");
                     if (updateModal) {
@@ -2502,64 +2494,26 @@
             if (updateModal) updateModal.classList.add("hidden");
         }
 
-        async function startWebUpdateDownload() {
+        // FUNGSI UNDUH APK (Anti-reload / Tidak mental ke login)
+        function handleDownloadApk(e) {
             if (!globalApkDownloadUrl) return;
 
-            const isAndroid = isAndroidDevice();
-            const btnGrp = document.getElementById("webUpdateBtnGroup");
-            const progBox = document.getElementById("webUpdateProgressBox");
-            if (btnGrp) btnGrp.classList.add("hidden");
-            if (progBox) progBox.classList.remove("hidden");
-
-            // JIKA DI ANDROID: Buka link langsung via browser download manager Android
-            if (isAndroid) {
-                const progStatus = document.getElementById("webProgStatus");
-                if (progStatus) progStatus.textContent = "✓ Membuka pengunduh APK Android...";
-
-                // Menggunakan window.location langsung agar dikenali oleh WebView Android
-                window.location.href = globalApkDownloadUrl;
-
-                setTimeout(() => {
+            const isMobile = isAndroidDevice();
+            if (isMobile && globalApkDownloadUrl.endsWith(".apk")) {
+                try {
+                    const cleanUrl = globalApkDownloadUrl.replace(/^https?:\/\//, "");
+                    const intentUrl = `intent://${cleanUrl}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
+                    window.location.href = intentUrl;
+                    showToast("✓ Membuka pengunduh APK di browser...");
                     closeWebUpdateModal();
-                    if (btnGrp) btnGrp.classList.remove("hidden");
-                    if (progBox) progBox.classList.add("hidden");
-                }, 2000);
-                return;
+                    return;
+                } catch (err) { }
             }
 
-            // JIKA DI WINDOWS / BROWSER BIASA
-            try {
-                const resp = await fetch(globalApkDownloadUrl);
-                const reader = resp.body.getReader();
-                const contentLength = +resp.headers.get('Content-Length');
-                let receivedLength = 0;
-                let chunks = [];
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-                    chunks.push(value);
-                    receivedLength += value.length;
-                    if (contentLength) {
-                        let pct = Math.round((receivedLength / contentLength) * 100);
-                        const pctEl = document.getElementById("webProgPct");
-                        const fillEl = document.getElementById("webProgFill");
-                        if (pctEl) pctEl.textContent = `${pct}%`;
-                        if (fillEl) fillEl.style.width = `${pct}%`;
-                    }
-                }
-                let blob = new Blob(chunks);
-                let blobUrl = window.URL.createObjectURL(blob);
-                let a = document.createElement('a');
-                a.href = blobUrl;
-                a.download = "SmartHome-Update.zip";
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                const progStatus = document.getElementById("webProgStatus");
-                if (progStatus) progStatus.textContent = "✓ Unduhan selesai!";
-            } catch (e) {
-                window.location.href = globalApkDownloadUrl;
-            }
+            // Fallback jendela eksternal
+            window.open(globalApkDownloadUrl, '_blank');
+            showToast("✓ Mengunduh file update...");
+            closeWebUpdateModal();
         }
 
         function applyVersionToWeb(ver, updatedText) {
@@ -2577,13 +2531,13 @@
         }
 
         async function loadDynamicWebVersion() {
-            // JIKA DI ANDROID: Kunci versi ke versi APK Android asli, jangan baca DLL Windows!
+            // JIKA DI HP ANDROID: Selalu gunakan versi APK lokal, jangan ambil DLL Windows!
             if (isAndroidDevice()) {
                 applyVersionToWeb(INSTALLED_APP_VERSION, "Android");
                 return;
             }
 
-            // JIKA DI WINDOWS: Baca versi dari DLL server
+            // JIKA DI DESKTOP WINDOWS: Ambil dari DLL server
             try {
                 const localRes = await fetch('/api/branding');
                 if (localRes.ok) {
@@ -2608,7 +2562,7 @@
                     if (data.houseTitle) {
                         window.setDynamicBranding(data.houseTitle, data.houseTagline);
                     }
-                    // KUNCI PERBAIKAN: Hanya timpa appVersion jika BUKAN HP Android
+                    // Hanya perbarui versi jika sedang dibuka di Desktop PC
                     if (data.appVersion && !isAndroidDevice()) {
                         applyVersionToWeb(data.appVersion, data.lastUpdated || "Desktop");
                     }
