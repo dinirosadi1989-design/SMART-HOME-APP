@@ -37,7 +37,11 @@
             overflow-x: hidden;
         }
 
-        .hidden {
+        /* PERBAIKAN: Pastikan .hidden selalu menang atas ID #dashboardScreen / #authScreen */
+        .hidden,
+        #authScreen.hidden,
+        #dashboardScreen.hidden,
+        .modal-backdrop.hidden {
             display: none !important;
         }
 
@@ -1402,7 +1406,7 @@
 
         /* RESPONSIVE MOBILE */
         @media (max-width: 1200px) {
-            #dashboardScreen {
+            #dashboardScreen:not(.hidden) {
                 grid-template-rows: auto;
                 min-height: auto;
             }
@@ -1441,7 +1445,8 @@
                 overflow-y: auto !important;
             }
 
-            #dashboardScreen {
+            /* PERBAIKAN UTAMA: Hanya pakai flex jika TIDAK memiliki class .hidden */
+            #dashboardScreen:not(.hidden) {
                 padding: 8px 10px 24px !important;
                 gap: 10px !important;
                 display: flex !important;
@@ -1750,12 +1755,12 @@
 
             <div class="auth-footer-trust">
                 <span>🛡️ Standalone Cloud MQTT Siap</span>
-                <span id="authVersionTxt" style="color:#00E5FF; font-weight:800;">● v1.0.0</span>
+                <span id="authVersionTxt" style="color:#00E5FF; font-weight:800;">● v1.0.25</span>
             </div>
         </div>
     </section>
 
-    <!-- MODAL NOTIFIKASI UPDATE ANDROID (SUDAH DIPERBAIKI TOTAL) -->
+    <!-- MODAL NOTIFIKASI UPDATE ANDROID -->
     <div id="modalWebUpdate" class="modal-backdrop hidden" style="z-index: 9999;">
         <div class="auth-card-pro" style="max-width: 440px; text-align: left; padding: 26px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
@@ -1772,7 +1777,7 @@
             <div style="background:#0A142B; border:1.2px solid #1E3B6E; border-radius:14px; padding:14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-around;">
                 <div style="text-align:center;">
                     <div style="font-size:10px; font-weight:bold; color:#7A9CC9;">VERSI HP SAAT INI</div>
-                    <div id="webCurrVerLbl" style="font-size:18px; font-weight:900; color:#B7CEEE; margin-top:2px;">v1.0.18</div>
+                    <div id="webCurrVerLbl" style="font-size:18px; font-weight:900; color:#B7CEEE; margin-top:2px;">v1.0.25</div>
                 </div>
                 <div style="font-size:18px; color:#00F0FF; font-weight:bold;">➜</div>
                 <div style="text-align:center;">
@@ -1781,11 +1786,13 @@
                 </div>
             </div>
 
-            <!-- Tombol Aksi: Menggunakan tag <a> target="_blank" agar tidak reload WebView -->
             <div id="webUpdateBtnGroup" style="display:flex; flex-direction:column; gap:10px;">
-                <a id="btnDownloadApkLink" href="#" target="_blank" rel="noopener noreferrer"
-                   class="btn-wa-neon" style="text-decoration:none; margin:0;" onclick="handleDownloadApk(event)">
+                <button class="btn-wa-neon" style="margin:0;" onclick="handleDownloadApk(event)">
                     <span>⚡ Unduh &amp; Pasang APK Baru</span>
+                </button>
+                <a id="btnDownloadApkLink" href="#" target="_blank" rel="noopener noreferrer"
+                   style="text-align:center; font-size:11.5px; color:#00E5FF; text-decoration:underline; padding:4px;">
+                    Klik di sini jika tidak otomatis mengunduh (Buka Browser)
                 </a>
                 <button class="btn-header" style="justify-content:center; padding:10px; border-radius:12px;" onclick="closeWebUpdateModal()">Nanti Saja</button>
             </div>
@@ -1851,7 +1858,7 @@
 
                 <div class="pill-status pill-version" title="Versi aplikasi">
                     <span class="dot-pulse" style="background:#00E5FF; box-shadow:0 0 8px #00E5FF;"></span>
-                    <span id="webAppVersionTxt" style="color:#00F0FF; font-weight:900;">v1.0.18</span>
+                    <span id="webAppVersionTxt" style="color:#00F0FF; font-weight:900;">v1.0.26</span>
                     <span style="color:#4D7EB8;">•</span>
                     <span id="webLastUpdatedTxt" style="color:#E2EFFF; font-weight:700; font-size:11px;">Android</span>
                 </div>
@@ -2360,7 +2367,8 @@
     <!-- ================= JAVASCRIPT ================= -->
     <script>
         // === VERSI TERPASANG SAAT INI KHUSUS APK ANDROID ===
-        const INSTALLED_APP_VERSION = "v1.0.25"; // Sesuaikan dengan build APK yang terpasang di HP
+        // Catatan: Set ke versi yang LEBIH RENDAH dari rilis GitHub jika ingin mengetes munculnya modal (misal "v1.0.20")
+        const INSTALLED_APP_VERSION = "v1.0.25";
 
         const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
         const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
@@ -2494,26 +2502,26 @@
             if (updateModal) updateModal.classList.add("hidden");
         }
 
-        // FUNGSI UNDUH APK (Anti-reload / Tidak mental ke login)
+        // FUNGSI UNDUH APK AMAN: Membuka di tab/browser sistem tanpa me-reload WebView
         function handleDownloadApk(e) {
+            if (e) e.preventDefault();
             if (!globalApkDownloadUrl) return;
 
-            const isMobile = isAndroidDevice();
-            if (isMobile && globalApkDownloadUrl.endsWith(".apk")) {
-                try {
-                    const cleanUrl = globalApkDownloadUrl.replace(/^https?:\/\//, "");
-                    const intentUrl = `intent://${cleanUrl}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
-                    window.location.href = intentUrl;
-                    showToast("✓ Membuka pengunduh APK di browser...");
-                    closeWebUpdateModal();
-                    return;
-                } catch (err) { }
+            // 1. Jika ada Interface native Android (APK Bridge)
+            if (window.Android && typeof window.Android.downloadApk === "function") {
+                window.Android.downloadApk(globalApkDownloadUrl);
+                showToast("✓ Mengunduh pembaruan APK...");
+                closeWebUpdateModal();
+                return;
             }
 
-            // Fallback jendela eksternal
-            window.open(globalApkDownloadUrl, '_blank');
-            showToast("✓ Mengunduh file update...");
-            closeWebUpdateModal();
+            // 2. Buka jendela sistem / tab baru (tidak menimpa halaman WebView saat ini)
+            const opened = window.open(globalApkDownloadUrl, '_system');
+            if (!opened) {
+                window.open(globalApkDownloadUrl, '_blank', 'noopener,noreferrer');
+            }
+
+            showToast("✓ Membuka pengunduh APK di browser HP...");
         }
 
         function applyVersionToWeb(ver, updatedText) {
@@ -2531,13 +2539,11 @@
         }
 
         async function loadDynamicWebVersion() {
-            // JIKA DI HP ANDROID: Selalu gunakan versi APK lokal, jangan ambil DLL Windows!
             if (isAndroidDevice()) {
                 applyVersionToWeb(INSTALLED_APP_VERSION, "Android");
                 return;
             }
 
-            // JIKA DI DESKTOP WINDOWS: Ambil dari DLL server
             try {
                 const localRes = await fetch('/api/branding');
                 if (localRes.ok) {
@@ -2562,7 +2568,6 @@
                     if (data.houseTitle) {
                         window.setDynamicBranding(data.houseTitle, data.houseTagline);
                     }
-                    // Hanya perbarui versi jika sedang dibuka di Desktop PC
                     if (data.appVersion && !isAndroidDevice()) {
                         applyVersionToWeb(data.appVersion, data.lastUpdated || "Desktop");
                     }
@@ -3469,7 +3474,6 @@
             initCloudMqtt();
             loadDynamicWebVersion();
 
-            // Jalankan cek update setelah 2 detik
             setTimeout(checkWebAndAndroidUpdate, 2000);
             setInterval(checkWebAndAndroidUpdate, 300000);
 

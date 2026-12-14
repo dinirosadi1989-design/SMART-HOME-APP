@@ -32,17 +32,43 @@ jobs:
       - name: Install MAUI Android Workload
         run: dotnet workload install maui-android
 
+      # 0. AMBIL VERSI (DARI TAG GIT ATAU .CSPROJ) & SUNTIKKAN OTOMATIS KE INDEX.HTML
+      - name: Sync Version ke index.html
+        run: |
+          $ver = ""
+          if ("${{ github.ref }}" -like "refs/tags/v*") {
+            $ver = "${{ github.ref_name }}".TrimStart('v', 'V')
+          } else {
+            [xml]$proj = Get-Content "SMART HOME/SMART HOME.csproj"
+            $verNode = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1)
+            if ($verNode) { $ver = $verNode.Version.Trim() }
+          }
+          if ([string]::IsNullOrWhiteSpace($ver)) { $ver = "1.0.0" }
+
+          $vTag = "v$ver"
+          Write-Host ">>> Versi Build Terdeteksi: $vTag"
+          "APP_VER=$ver" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          # Otomatis ubah INSTALLED_APP_VERSION di semua index.html sebelum compile
+          $htmlFiles = Get-ChildItem -Path . -Filter "index.html" -Recurse | Where-Object { $_.FullName -notmatch "\\bin\\|\\obj\\|\\publish-" }
+          foreach ($f in $htmlFiles) {
+            $content = Get-Content $f.FullName -Raw -Encoding UTF8
+            $updated = $content -replace '(const|let)\s+INSTALLED_APP_VERSION\s*=\s*"[^"]*";', "let INSTALLED_APP_VERSION = `"$vTag`";"
+            if ($content -ne $updated) {
+              Set-Content -Path $f.FullName -Value $updated -NoNewline -Encoding UTF8
+              Write-Host ">>> Berhasil update INSTALLED_APP_VERSION menjadi $vTag di: $($f.FullName)"
+            }
+          }
+
       # 1. BUILD MOBILE ANDROID (APK)
       - name: Restore & Publish Mobile APK
         run: |
+          $ver = $env:APP_VER
           $verProps = @()
-          if ("${{ github.ref }}" -like "refs/tags/v*") {
-            $ver = "${{ github.ref_name }}".TrimStart('v', 'V')
-            $parsedVer = $null
-            if ([Version]::TryParse($ver, [ref]$parsedVer)) {
-              $verCode = ($parsedVer.Major * 10000) + ($parsedVer.Minor * 100) + ([Math]::Max(0, $parsedVer.Build))
-              $verProps = @("-p:ApplicationDisplayVersion=$ver", "-p:ApplicationVersion=$verCode")
-            }
+          $parsedVer = $null
+          if ([Version]::TryParse($ver, [ref]$parsedVer)) {
+            $verCode = ($parsedVer.Major * 10000) + ($parsedVer.Minor * 100) + ([Math]::Max(0, $parsedVer.Build))
+            $verProps = @("-p:ApplicationDisplayVersion=$ver", "-p:ApplicationVersion=$verCode")
           }
           dotnet restore SMART_HOME.Mobile/SMART_HOME.Mobile.csproj -p:TargetFrameworks=net9.0-android -p:CheckEolWorkloads=false -p:CheckEolTargetFramework=false
           dotnet publish SMART_HOME.Mobile/SMART_HOME.Mobile.csproj -f net9.0-android -c Release -p:TargetFrameworks=net9.0-android -p:AndroidPackageFormat=apk @verProps -p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=${{ github.workspace }}/SMART_HOME.Mobile/debug.keystore" -p:AndroidSigningStorePass=android -p:AndroidSigningKeyAlias=androiddebugkey -p:AndroidSigningKeyPass=android -p:CheckEolWorkloads=false -p:CheckEolTargetFramework=false --no-restore
@@ -50,14 +76,12 @@ jobs:
       # 2. BUILD DESKTOP WINDOWS (TERMASUK APLIKASI UTAMA & SERVER WEB)
       - name: Publish Desktop App (Windows)
         run: |
-          $verProps = @()
-          if ("${{ github.ref }}" -like "refs/tags/v*") {
-            $ver = "${{ github.ref_name }}".TrimStart('v', 'V')
-            $asmVer = if ($ver -match '^\d+\.\d+\.\d+$') { "$ver.0" } else { $ver }
-            $verProps = @("-p:Version=$ver", "-p:AssemblyVersion=$asmVer", "-p:FileVersion=$asmVer", "-p:InformationalVersion=$ver")
-          }
+          $ver = $env:APP_VER
+          $asmVer = if ($ver -match '^\d+\.\d+\.\d+$') { "$ver.0" } else { $ver }
+          $verProps = @("-p:Version=$ver", "-p:AssemblyVersion=$asmVer", "-p:FileVersion=$asmVer", "-p:InformationalVersion=$ver")
+          
           dotnet publish "SMART HOME/SMART HOME.csproj" -c Release -r win-x64 --self-contained false @verProps -o ./publish-desktop
-          dotnet publish "SMART_HOME.Server/SMART_HOME.Server.csproj" -c Release -r win-x64 --self-contained false -o ./publish-desktop
+          dotnet publish "SMART_HOME.Server/SMART_HOME.Server.csproj" -c Release -r win-x64 --self-contained false @verProps -o ./publish-desktop
           Compress-Archive -Path "./publish-desktop/*" -DestinationPath "./SmartHome-Desktop-Win64.zip" -Force
 
       # 3. UPLOAD KEDUANYA KE GITHUB RELEASES

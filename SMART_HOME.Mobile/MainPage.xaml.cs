@@ -29,6 +29,38 @@ namespace SMART_HOME.Mobile
         {
             InitializeComponent();
 
+            // Pastikan sudah ada using di paling atas file:
+            // using Microsoft.Maui.ApplicationModel;
+
+            // Taruh di dalam constructor MainPage() setelah InitializeComponent();
+            // Ganti "myWebView" sesuai nama x:Name WebView Anda di MainPage.xaml
+
+            SmartHomeWebView.Navigated += async (s, e) =>
+            {
+                try
+                {
+                    // Ambil versi langsung dari <ApplicationDisplayVersion> di .csproj
+                    string versiDariCsproj = "v" + AppInfo.Current.VersionString;
+
+                    // Kirim otomatis ke fungsi JavaScript di index.html
+                    await SmartHomeWebView.EvaluateJavaScriptAsync(
+                        $"if(window.setNativeAndroidVersion) window.setNativeAndroidVersion('{versiDariCsproj}');"
+                    );
+                }
+                catch { }
+            };
+
+            // Tangani klik download APK agar otomatis dibuka di Browser Chrome HP (Anti Mental ke Login)
+            SmartHomeWebView.Navigating += async (s, e) =>
+            {
+                if (e.Url.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) ||
+                    e.Url.Contains("github.com/dinirosadi1989-design", StringComparison.OrdinalIgnoreCase))
+                {
+                    e.Cancel = true;
+                    await Launcher.Default.OpenAsync(new Uri(e.Url));
+                }
+            };
+
             // 1. Jalankan server internal mandiri di HP
             StartEmbeddedMobileServer();
 
