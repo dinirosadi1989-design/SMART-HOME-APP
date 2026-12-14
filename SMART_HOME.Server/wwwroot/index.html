@@ -2532,18 +2532,15 @@
 
         async function checkWebAndAndroidUpdate() {
             try {
-                const isAndroid = isAndroidDevice();
-                let currentVer = window.NATIVE_APP_VERSION || INSTALLED_APP_VERSION || "v1.0.0";
-
-                if (!isAndroid) {
-                    try {
-                        const bRes = await fetch("/api/branding?t=" + Date.now());
-                        if (bRes.ok) {
-                            const bData = await bRes.json();
-                            if (!bData.standalone && bData.appVersion) currentVer = bData.appVersion;
-                        }
-                    } catch { }
+                // KUNCI PERBAIKAN: Modal update APK HANYA boleh muncul di dalam Aplikasi Android (APK)!
+                // Web Browser PC & Desktop WPF tidak akan diganggu oleh modal download berulang lagi.
+                if (!window.IS_NATIVE_ANDROID && window.location.port !== "18080") {
+                    const updateModal = document.getElementById("modalWebUpdate");
+                    if (updateModal) updateModal.classList.add("hidden");
+                    return;
                 }
+
+                let currentVer = window.NATIVE_APP_VERSION || INSTALLED_APP_VERSION || "v1.0.0";
 
                 const res = await fetch("https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest?t=" + Date.now(), {
                     headers: { "Accept": "application/vnd.github.v3+json" }
@@ -2562,8 +2559,10 @@
                     if (release.assets && Array.isArray(release.assets)) {
                         for (let a of release.assets) {
                             const name = (a.name || "").toLowerCase();
-                            if (isAndroid && name.endsWith(".apk")) { dlUrl = a.browser_download_url; break; }
-                            else if (!isAndroid && (name.endsWith(".zip") || name.endsWith(".exe"))) { dlUrl = a.browser_download_url; break; }
+                            if (name.endsWith(".apk")) {
+                                dlUrl = a.browser_download_url;
+                                break;
+                            }
                         }
                     }
                     if (!dlUrl) dlUrl = release.html_url || "https://github.com/dinirosadi1989-design/SMART-HOME-APP/releases/latest";
@@ -2576,8 +2575,8 @@
 
                     if (curLbl) curLbl.textContent = currentVer.startsWith("v") ? currentVer : "v" + currentVer;
                     if (newLbl) newLbl.textContent = latestTag.startsWith("v") ? latestTag : "v" + latestTag;
-                    if (titleLbl) titleLbl.textContent = isAndroid ? "Update APK Android Tersedia!" : "Update Aplikasi Desktop Tersedia!";
-                    if (subLbl) subLbl.textContent = isAndroid ? "Versi APK baru siap diunduh & dipasang" : "Versi Windows terbaru siap diunduh";
+                    if (titleLbl) titleLbl.textContent = "Update APK Android Tersedia!";
+                    if (subLbl) subLbl.textContent = "Versi APK baru siap diunduh & dipasang di HP Anda";
                     if (updateModal) updateModal.classList.remove("hidden");
                 } else {
                     if (updateModal) updateModal.classList.add("hidden");
@@ -3672,7 +3671,14 @@
             loadDynamicWebVersion();
 
             setTimeout(checkWebAndAndroidUpdate, 2000);
-            setInterval(checkWebAndAndroidUpdate, 300000);
+            // Hanya cek update otomatis jika sedang berjalan di dalam APK Android (port 18080)
+            // dan jika setNativeAndroidVersion belum memanggilnya
+            if (window.location.port === "18080") {
+                setTimeout(() => {
+                    if (!window.IS_NATIVE_ANDROID) checkWebAndAndroidUpdate();
+                }, 3000);
+                setInterval(checkWebAndAndroidUpdate, 300000);
+            }
 
             const urlParams = new URLSearchParams(window.location.search);
             const waSession = urlParams.get("waSession");

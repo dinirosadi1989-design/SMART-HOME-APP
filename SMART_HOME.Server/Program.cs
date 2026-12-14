@@ -80,7 +80,11 @@ static (string Version, string LastUpdated) GetDesktopVersionInfo()
         if (targetDll != null && File.Exists(targetDll))
         {
             var fvi = FileVersionInfo.GetVersionInfo(targetDll);
-            string ver = $"v{fvi.FileMajorPart}.{fvi.FileMinorPart}.{fvi.FileBuildPart}";
+            string? prodVer = fvi.ProductVersion?.Split('+')[0].Trim();
+            string ver = !string.IsNullOrWhiteSpace(prodVer)
+                ? (prodVer.StartsWith("v", StringComparison.OrdinalIgnoreCase) ? prodVer : "v" + prodVer)
+                : $"v{fvi.FileMajorPart}.{fvi.FileMinorPart}.{fvi.FileBuildPart}";
+
             string updated = File.GetLastWriteTime(targetDll).ToString("dd MMM yyyy, HH:mm", new CultureInfo("id-ID"));
             return (ver, updated);
         }
