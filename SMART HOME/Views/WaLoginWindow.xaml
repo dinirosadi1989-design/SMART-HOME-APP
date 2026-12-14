@@ -86,7 +86,7 @@
                 </Border>
 
                 <!-- Judul Rumah & Tagline Dinamis dari Admin -->
-                <TextBlock x:Name="TxtBrandTitle" Text="Dini's Home" FontSize="32" FontWeight="Black" FontStyle="Italic" HorizontalAlignment="Center">
+                <TextBlock x:Name="TxtBrandTitle" Text="Smart Control Home" FontSize="32" FontWeight="Black" FontStyle="Italic" HorizontalAlignment="Center">
                     <TextBlock.Foreground>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                             <GradientStop Color="#FFFFFF" Offset="0.1"/>
@@ -106,112 +106,167 @@
                     <TextBlock Text=" ♡" FontSize="16" FontWeight="Bold" Foreground="#FFDE43" Margin="2,-1,0,0"/>
                 </StackPanel>
 
-                <!-- Indikator 2 Langkah -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,18">
-                    <Border x:Name="StepPill1" CornerRadius="99" Padding="11,5" Background="#2800E5FF" BorderBrush="#00F0FF" BorderThickness="1">
-                        <TextBlock x:Name="TxtStep1" Text="1. Nomor WA Admin" FontSize="11" FontWeight="ExtraBold" Foreground="#00F0FF"/>
+                <!-- TABS: LINK/TOKEN WA VS PASSWORD BIASA -->
+                <Grid Margin="0,0,0,16" Background="#071229" Height="38">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="TabWaBorder" Grid.Column="0" CornerRadius="10" Background="#0077FF" Cursor="Hand" MouseLeftButtonUp="TabWa_Click">
+                        <TextBlock Text="💬 Link / Token WA" Foreground="White" FontWeight="Black" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <TextBlock Text="  ➜  " Foreground="#38C8FF" FontSize="12" VerticalAlignment="Center"/>
-                    <Border x:Name="StepPill2" CornerRadius="99" Padding="11,5" Background="#CC0E2248" BorderBrush="#4038C8FF" BorderThickness="1">
-                        <TextBlock x:Name="TxtStep2" Text="2. Klik Link / Token" FontSize="11" FontWeight="ExtraBold" Foreground="#9EC5F8"/>
+                    <Border x:Name="TabPassBorder" Grid.Column="1" CornerRadius="10" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="TabPass_Click">
+                        <TextBlock Text="🔑 Password Biasa" Foreground="#8EB1DC" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+
+                <!-- PANEL 1: LOGIN WHATSAPP -->
+                <StackPanel x:Name="PanelLoginWa">
+                    <!-- Indikator 2 Langkah -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,18">
+                        <Border x:Name="StepPill1" CornerRadius="99" Padding="11,5" Background="#2800E5FF" BorderBrush="#00F0FF" BorderThickness="1">
+                            <TextBlock x:Name="TxtStep1" Text="1. Nomor WA Admin" FontSize="11" FontWeight="ExtraBold" Foreground="#00F0FF"/>
+                        </Border>
+                        <TextBlock Text="  ➜  " Foreground="#38C8FF" FontSize="12" VerticalAlignment="Center"/>
+                        <Border x:Name="StepPill2" CornerRadius="99" Padding="11,5" Background="#CC0E2248" BorderBrush="#4038C8FF" BorderThickness="1">
+                            <TextBlock x:Name="TxtStep2" Text="2. Klik Link / Token" FontSize="11" FontWeight="ExtraBold" Foreground="#9EC5F8"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Input Nomor WhatsApp -->
+                    <TextBlock Text="💬 Masukkan Nomor WhatsApp Terdaftar:" Foreground="#A3C8F5" FontWeight="Bold" FontSize="12" Margin="0,0,0,7"/>
+                    <Border Background="#EB071126" BorderBrush="#A60091FF" BorderThickness="1.6" CornerRadius="16" Padding="10,6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="#2400FF66" BorderBrush="#7000FF66" BorderThickness="1" CornerRadius="10" Padding="10,5" VerticalAlignment="Center">
+                                <TextBlock Text="📱 WA" Foreground="#00FF88" FontSize="12" FontWeight="Black"/>
+                            </Border>
+
+                            <TextBox x:Name="TxtPhone" Grid.Column="2" Background="Transparent" BorderThickness="0"
+                                     Foreground="#00FF88" FontSize="15.5" FontWeight="Bold" VerticalContentAlignment="Center"
+                                     CaretBrush="#00F0FF" KeyDown="TxtPhone_KeyDown"
+                                     ToolTip="Contoh: 083816514500"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Tombol Kirim Link Verifikasi -->
+                    <Button x:Name="BtnSendLink" Height="46" Margin="0,14,0,0" Content="📩 Kirim Link Verifikasi WhatsApp"
+                            Click="BtnSendLink_Click" Cursor="Hand" Foreground="#FFFFFF" FontWeight="Black" FontSize="14">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bd" CornerRadius="16" BorderBrush="#70EFFF" BorderThickness="1.5">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#0055FF" Offset="0"/>
+                                            <GradientStop Color="#00A8FF" Offset="0.55"/>
+                                            <GradientStop Color="#00E5FF" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#0099FF" BlurRadius="18" ShadowDepth="0" Opacity="0.5"/>
+                                    </Border.Effect>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bd" Property="Opacity" Value="0.92"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Panel Menunggu Verifikasi Link / Token -->
+                    <Border x:Name="WaitPanel" Visibility="Collapsed" Margin="0,16,0,0" CornerRadius="18"
+                            Background="#EB08193A" BorderBrush="#BF00F0FF" BorderThickness="1.5" Padding="15">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="9" Height="9" Fill="#00FF88" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Menunggu Klik Link WA..." Foreground="#00F0FF" FontWeight="Black" FontSize="12.5"/>
+                                </StackPanel>
+                                <Border HorizontalAlignment="Right" Background="#20FFDE43" BorderBrush="#66FFDE43" BorderThickness="1" CornerRadius="99" Padding="9,2">
+                                    <TextBlock x:Name="TxtCountdown" Text="05:00" Foreground="#FFDE43" FontWeight="ExtraBold" FontSize="11"/>
+                                </Border>
+                            </Grid>
+
+                            <TextBlock x:Name="TxtWaitStatus" Text="Buka WhatsApp Anda lalu klik Link verifikasi, atau tempel Kode Token 8 huruf di bawah ini:"
+                                       Foreground="#C4E4FF" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="#050E22" BorderBrush="#2D62A8" BorderThickness="1.2" CornerRadius="12" Padding="10,7">
+                                    <TextBox x:Name="TxtManualToken" Background="Transparent" BorderThickness="0"
+                                             Foreground="#FFFFFF" FontSize="14.5" FontWeight="Black" TextAlignment="Center"
+                                             CharacterCasing="Upper" KeyDown="TxtManualToken_KeyDown"/>
+                                </Border>
+                                <Button Grid.Column="2" Content="Masuk ✓" Width="92" Click="BtnVerifyManual_Click" Cursor="Hand"
+                                        Foreground="#FFFFFF" FontWeight="Black" FontSize="13">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border CornerRadius="12" BorderBrush="#00FF66" BorderThickness="1.4">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                        <GradientStop Color="#007A33" Offset="0"/>
+                                                        <GradientStop Color="#00B347" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
 
-                <!-- Input Nomor WhatsApp -->
-                <TextBlock Text="💬 Masukkan Nomor WhatsApp Terdaftar:" Foreground="#A3C8F5" FontWeight="Bold" FontSize="12" Margin="0,0,0,7"/>
-                <Border Background="#EB071126" BorderBrush="#A60091FF" BorderThickness="1.6" CornerRadius="16" Padding="10,6">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="10"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <Border Grid.Column="0" Background="#2400FF66" BorderBrush="#7000FF66" BorderThickness="1" CornerRadius="10" Padding="10,5" VerticalAlignment="Center">
-                            <TextBlock Text="📱 WA" Foreground="#00FF88" FontSize="12" FontWeight="Black"/>
-                        </Border>
-
-                        <TextBox x:Name="TxtPhone" Grid.Column="2" Background="Transparent" BorderThickness="0"
-                                 Foreground="#00FF88" FontSize="15.5" FontWeight="Bold" VerticalContentAlignment="Center"
-                                 CaretBrush="#00F0FF" KeyDown="TxtPhone_KeyDown"
-                                 ToolTip="Contoh: 083816514500"/>
-                    </Grid>
-                </Border>
-
-                <!-- Tombol Kirim Link Verifikasi -->
-                <Button x:Name="BtnSendLink" Height="46" Margin="0,14,0,0" Content="📩 Kirim Link Verifikasi WhatsApp"
-                        Click="BtnSendLink_Click" Cursor="Hand" Foreground="#FFFFFF" FontWeight="Black" FontSize="14">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="bd" CornerRadius="16" BorderBrush="#70EFFF" BorderThickness="1.5">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                        <GradientStop Color="#0055FF" Offset="0"/>
-                                        <GradientStop Color="#00A8FF" Offset="0.55"/>
-                                        <GradientStop Color="#00E5FF" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                                <Border.Effect>
-                                    <DropShadowEffect Color="#0099FF" BlurRadius="18" ShadowDepth="0" Opacity="0.5"/>
-                                </Border.Effect>
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bd" Property="Opacity" Value="0.92"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
-
-                <!-- Panel Menunggu Verifikasi Link / Token -->
-                <Border x:Name="WaitPanel" Visibility="Collapsed" Margin="0,16,0,0" CornerRadius="18"
-                        Background="#EB08193A" BorderBrush="#BF00F0FF" BorderThickness="1.5" Padding="15">
-                    <StackPanel>
-                        <Grid Margin="0,0,0,8">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Ellipse Width="9" Height="9" Fill="#00FF88" Margin="0,0,8,0"/>
-                                <TextBlock Text="Menunggu Klik Link WA..." Foreground="#00F0FF" FontWeight="Black" FontSize="12.5"/>
-                            </StackPanel>
-                            <Border HorizontalAlignment="Right" Background="#20FFDE43" BorderBrush="#66FFDE43" BorderThickness="1" CornerRadius="99" Padding="9,2">
-                                <TextBlock x:Name="TxtCountdown" Text="05:00" Foreground="#FFDE43" FontWeight="ExtraBold" FontSize="11"/>
-                            </Border>
-                        </Grid>
-
-                        <TextBlock x:Name="TxtWaitStatus" Text="Buka WhatsApp Anda lalu klik Link verifikasi, atau tempel Kode Token 8 huruf di bawah ini:"
-                                   Foreground="#C4E4FF" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
-
+                <!-- PANEL 2: LOGIN PASSWORD BIASA -->
+                <StackPanel x:Name="PanelLoginPass" Visibility="Collapsed" Margin="0,10,0,0">
+                    <TextBlock Text="🔑 Masukkan Password Aplikasi:" Foreground="#A3C8F5" FontWeight="Bold" FontSize="12" Margin="0,0,0,7"/>
+                    <Border Background="#EB071126" BorderBrush="#0088FF" BorderThickness="1.6" CornerRadius="16" Padding="10,6" Margin="0,0,0,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Background="#050E22" BorderBrush="#2D62A8" BorderThickness="1.2" CornerRadius="12" Padding="10,7">
-                                <TextBox x:Name="TxtManualToken" Background="Transparent" BorderThickness="0"
-                                         Foreground="#FFFFFF" FontSize="14.5" FontWeight="Black" TextAlignment="Center"
-                                         CharacterCasing="Upper" KeyDown="TxtManualToken_KeyDown"/>
+
+                            <Border Grid.Column="0" Background="#2400C4FF" BorderBrush="#7000C4FF" BorderThickness="1" CornerRadius="10" Padding="10,5" VerticalAlignment="Center">
+                                <TextBlock Text="🔒 PASS" Foreground="#00F0FF" FontSize="12" FontWeight="Black"/>
                             </Border>
-                            <Button Grid.Column="2" Content="Masuk ✓" Width="92" Click="BtnVerifyManual_Click" Cursor="Hand"
-                                    Foreground="#FFFFFF" FontWeight="Black" FontSize="13">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border CornerRadius="12" BorderBrush="#00FF66" BorderThickness="1.4">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                    <GradientStop Color="#007A33" Offset="0"/>
-                                                    <GradientStop Color="#00B347" Offset="1"/>
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
+
+                            <PasswordBox x:Name="TxtPassword" Grid.Column="2" Background="Transparent" BorderThickness="0"
+                                         Foreground="#FFFFFF" FontSize="15" FontWeight="Bold" VerticalContentAlignment="Center"
+                                         CaretBrush="#00F0FF" KeyDown="TxtPassword_KeyDown"/>
                         </Grid>
-                    </StackPanel>
-                </Border>
+                    </Border>
+
+                    <Button Height="46" Content="🔓 Masuk ke Smart Home" Click="BtnLoginPass_Click" Cursor="Hand" Foreground="#FFFFFF" FontWeight="Black" FontSize="14">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="16" BorderBrush="#70EFFF" BorderThickness="1.5">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#0055FF" Offset="0"/>
+                                            <GradientStop Color="#00E5FF" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
 
                 <!-- Pesan Error -->
                 <Border x:Name="ErrorBox" Visibility="Collapsed" Margin="0,12,0,0" CornerRadius="12"

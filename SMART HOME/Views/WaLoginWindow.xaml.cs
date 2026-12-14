@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -269,6 +270,51 @@ namespace SMART_HOME.Views
                 else
                     ShowErr(res.Message);
             }
+        }
+
+        private void TabWa_Click(object sender, MouseButtonEventArgs e)
+        {
+            PanelLoginWa.Visibility = Visibility.Visible;
+            PanelLoginPass.Visibility = Visibility.Collapsed;
+            TabWaBorder.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0077FF"));
+            ((TextBlock)TabWaBorder.Child).Foreground = Brushes.White;
+            ((TextBlock)TabWaBorder.Child).FontWeight = FontWeights.Black;
+            TabPassBorder.Background = Brushes.Transparent;
+            ((TextBlock)TabPassBorder.Child).Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
+            ((TextBlock)TabPassBorder.Child).FontWeight = FontWeights.Bold;
+        }
+
+        private void TabPass_Click(object sender, MouseButtonEventArgs e)
+        {
+            PanelLoginWa.Visibility = Visibility.Collapsed;
+            PanelLoginPass.Visibility = Visibility.Visible;
+            TabPassBorder.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0077FF"));
+            ((TextBlock)TabPassBorder.Child).Foreground = Brushes.White;
+            ((TextBlock)TabPassBorder.Child).FontWeight = FontWeights.Black;
+            TabWaBorder.Background = Brushes.Transparent;
+            ((TextBlock)TabWaBorder.Child).Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
+            ((TextBlock)TabWaBorder.Child).FontWeight = FontWeights.Bold;
+        }
+
+        private void TxtPassword_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter) BtnLoginPass_Click(sender, e);
+        }
+
+        private async void BtnLoginPass_Click(object sender, RoutedEventArgs e)
+        {
+            ErrorBox.Visibility = Visibility.Collapsed;
+            string pass = TxtPassword.Password.Trim();
+            string savedPass = "123456";
+
+            if (pass != savedPass)
+            {
+                ShowErr("Password salah! (Default awal: 123456)");
+                return;
+            }
+
+            var (title, tagline) = await WhatsAppAuthService.GetAdminBrandingAsync();
+            await FinishLoginAsync(title, "");
         }
 
         private async Task FinishLoginAsync(string name, string phone)
