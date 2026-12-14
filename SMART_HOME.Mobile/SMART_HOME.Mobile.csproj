@@ -14,8 +14,8 @@
 		<ApplicationTitle>Smart Home</ApplicationTitle>
 		<ApplicationId>com.diniproject.smarthome</ApplicationId>
 
-		<ApplicationDisplayVersion>1.0.30</ApplicationDisplayVersion>
-		<ApplicationVersion>30</ApplicationVersion>
+		<ApplicationDisplayVersion>1.0.32</ApplicationDisplayVersion>
+		<ApplicationVersion>32</ApplicationVersion>
 
 		<WindowsPackageType>None</WindowsPackageType>
 

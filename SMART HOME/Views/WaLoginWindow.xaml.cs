@@ -3,8 +3,12 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using SMART_HOME.Services;
 using System;
+using System.IO;
+using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Net.Sockets;
 using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -23,7 +27,12 @@ namespace SMART_HOME.Views
         private int _countdownSeconds = 300;
         private string _sessionId = string.Empty;
         private bool _useRemoteServer = false;
+        private bool _isPasswordVisible = false;
         private WebApplication? _tempAuthServer;
+
+        private static readonly string UserProfileFile = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "SMART_HOME", "desktop_user.txt");
 
         public string AuthenticatedPhone { get; private set; } = string.Empty;
         public string AuthenticatedName { get; private set; } = string.Empty;
@@ -44,14 +53,58 @@ namespace SMART_HOME.Views
 
         private async void WaLoginWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            // 1. Tampilkan versi aplikasi secara dinamis
-            var ver = Assembly.GetExecutingAssembly().GetName().Version;
-            TxtLoginVersion.Text = ver != null ? $"● v{ver.Major}.{ver.Minor}.{ver.Build}" : "● v1.0.5";
+            // 1. Tampilkan versi dinamis dari <Version> .csproj (InformationalVersion)
+            var assembly = Assembly.GetExecutingAssembly();
+            var infoAttr = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
+            if (infoAttr != null && !string.IsNullOrWhiteSpace(infoAttr.InformationalVersion))
+            {
+                string raw = infoAttr.InformationalVersion.Split('+')[0].Trim();
+                TxtLoginVersion.Text = raw.StartsWith("v", StringComparison.OrdinalIgnoreCase) ? $"● {raw}" : $"● v{raw}";
+            }
+            else
+            {
+                var ver = assembly.GetName().Version;
+                TxtLoginVersion.Text = ver != null ? $"● v{ver.Major}.{ver.Minor}.{ver.Build}" : "● v1.0.0";
+            }
 
-            // 2. Muat Nama Rumah & Tagline dinamis dari pengaturan Admin
+            // 2. Muat nama pengguna terakhir jika pernah disimpan
+            try
+            {
+                if (File.Exists(UserProfileFile))
+                    TxtUserName.Text = File.ReadAllText(UserProfileFile).Trim();
+            }
+            catch { }
+
+            // 3. Muat Nama Rumah & Tagline dinamis
             var (title, tagline) = await WhatsAppAuthService.GetAdminBrandingAsync();
             TxtBrandTitle.Text = title;
             TxtBrandTagline.Text = tagline;
+        }
+
+        private void SaveUserName()
+        {
+            string name = TxtUserName.Text.Trim();
+            if (string.IsNullOrWhiteSpace(name)) return;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(UserProfileFile)!);
+                File.WriteAllText(UserProfileFile, name);
+            }
+            catch { }
+        }
+
+        private string GetLocalLanBaseUrl()
+        {
+            try
+            {
+                var host = Dns.GetHostEntry(Dns.GetHostName());
+                var ip = host.AddressList.FirstOrDefault(a =>
+                    a.AddressFamily == AddressFamily.InterNetwork &&
+                    !IPAddress.IsLoopback(a));
+                if (ip != null) return $"http://{ip}:5000";
+            }
+            catch { }
+            return "http://localhost:5000";
         }
 
         private void Card_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -78,6 +131,8 @@ namespace SMART_HOME.Views
         private async void BtnSendLink_Click(object sender, RoutedEventArgs e)
         {
             ErrorBox.Visibility = Visibility.Collapsed;
+            SaveUserName();
+
             string phone = TxtPhone.Text.Trim();
             if (string.IsNullOrWhiteSpace(phone))
             {
@@ -86,15 +141,16 @@ namespace SMART_HOME.Views
             }
 
             BtnSendLink.IsEnabled = false;
-            BtnSendLink.Content = "⏳ Mengecek Admin & Mengirim WA...";
+            BtnSendLink.Content = "⏳ Mengecek & Mengirim WA...";
+            string lanBaseUrl = GetLocalLanBaseUrl();
 
             try
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
                 var resp = await http.PostAsJsonAsync("http://localhost:5000/api/auth/request-wa", new
                 {
                     Phone = phone,
-                    BaseUrl = "http://localhost:5000",
+                    BaseUrl = lanBaseUrl,
                     AppSource = $"{TxtBrandTitle.Text} Desktop"
                 });
 
@@ -112,7 +168,7 @@ namespace SMART_HOME.Views
             catch
             {
                 await EnsureTempAuthServerAsync();
-                var res = await WhatsAppAuthService.RequestLoginLinkAsync(phone, "http://localhost:5000", $"{TxtBrandTitle.Text} Desktop");
+                var res = await WhatsAppAuthService.RequestLoginLinkAsync(phone, lanBaseUrl, $"{TxtBrandTitle.Text} Desktop");
                 if (res.Success)
                 {
                     _useRemoteServer = false;
@@ -142,8 +198,13 @@ namespace SMART_HOME.Views
                 _tempAuthServer.MapGet("/api/auth/verify", (string token) =>
                 {
                     var res = WhatsAppAuthService.VerifyToken(token);
-                    string msg = res.Valid ? "✅ Verifikasi Berhasil! Silakan kembali ke Aplikasi Desktop." : $"❌ {res.Message}";
-                    return Results.Content($"<html><body style='background:#051330;color:#fff;font-family:sans-serif;text-align:center;padding-top:80px;'><h2>{msg}</h2></body></html>", "text/html");
+                    string title = res.Valid ? "✅ Verifikasi Berhasil!" : "❌ Link Tidak Valid";
+                    string color = res.Valid ? "#00FF66" : "#FF5252";
+                    string sub = res.Valid ? "Silakan kembali ke Aplikasi Desktop Smart Home Anda." : res.Message;
+                    return Results.Content($@"
+                        <html><body style='margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#051330;color:#fff;font-family:Segoe UI,sans-serif;'>
+                        <div style='background:#0C1D38;border:2px solid {color};border-radius:20px;padding:30px;text-align:center;max-width:380px;'>
+                        <h2 style='color:{color};'>{title}</h2><p style='color:#CFE6FF;'>{sub}</p></div></body></html>", "text/html");
                 });
                 await _tempAuthServer.StartAsync();
             }
@@ -167,15 +228,14 @@ namespace SMART_HOME.Views
         private void ShowWaiting(string customerName)
         {
             WaitPanel.Visibility = Visibility.Visible;
-            TxtWaitStatus.Text = $"Halo {customerName}, link verifikasi telah dikirim ke WA Anda. Klik link tersebut untuk masuk otomatis (atau masukkan Kode Token):";
+            TxtWaitStatus.Text = $"Halo {customerName}, link verifikasi telah dikirim ke WA Anda. Klik link tersebut atau masukkan Kode Token:";
 
-            // Aktifkan indikator Step 2
-            StepPill1.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CC0E2248"));
-            StepPill1.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4038C8FF"));
-            TxtStep1.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#9EC5F8"));
+            StepPill1.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#AA0E2248"));
+            StepPill1.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#3038C8FF"));
+            TxtStep1.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
 
-            StepPill2.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2800E5FF"));
-            StepPill2.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00F0FF"));
+            StepPill2.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2500E5FF"));
+            StepPill2.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#9000F0FF"));
             TxtStep2.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00F0FF"));
 
             _countdownSeconds = 300;
@@ -274,26 +334,69 @@ namespace SMART_HOME.Views
 
         private void TabWa_Click(object sender, MouseButtonEventArgs e)
         {
+            ErrorBox.Visibility = Visibility.Collapsed;
             PanelLoginWa.Visibility = Visibility.Visible;
             PanelLoginPass.Visibility = Visibility.Collapsed;
+
             TabWaBorder.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0077FF"));
             ((TextBlock)TabWaBorder.Child).Foreground = Brushes.White;
-            ((TextBlock)TabWaBorder.Child).FontWeight = FontWeights.Black;
+            ((TextBlock)TabWaBorder.Child).FontWeight = FontWeights.Bold;
+
             TabPassBorder.Background = Brushes.Transparent;
             ((TextBlock)TabPassBorder.Child).Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
-            ((TextBlock)TabPassBorder.Child).FontWeight = FontWeights.Bold;
+            ((TextBlock)TabPassBorder.Child).FontWeight = FontWeights.SemiBold;
         }
 
         private void TabPass_Click(object sender, MouseButtonEventArgs e)
         {
+            ErrorBox.Visibility = Visibility.Collapsed;
             PanelLoginWa.Visibility = Visibility.Collapsed;
             PanelLoginPass.Visibility = Visibility.Visible;
+
             TabPassBorder.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0077FF"));
             ((TextBlock)TabPassBorder.Child).Foreground = Brushes.White;
-            ((TextBlock)TabPassBorder.Child).FontWeight = FontWeights.Black;
+            ((TextBlock)TabPassBorder.Child).FontWeight = FontWeights.Bold;
+
             TabWaBorder.Background = Brushes.Transparent;
             ((TextBlock)TabWaBorder.Child).Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
-            ((TextBlock)TabWaBorder.Child).FontWeight = FontWeights.Bold;
+            ((TextBlock)TabWaBorder.Child).FontWeight = FontWeights.SemiBold;
+        }
+
+        // Toggle Tampilkan / Sembunyikan Password + Sinkronisasi Placeholder
+        private void TxtPassword_PasswordChanged(object sender, RoutedEventArgs e)
+        {
+            if (!_isPasswordVisible)
+            {
+                TxtPassPlaceholder.Visibility = string.IsNullOrEmpty(TxtPassword.Password) ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        private void TxtPasswordVisible_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_isPasswordVisible)
+            {
+                TxtPassword.Password = TxtPasswordVisible.Text;
+                TxtPassPlaceholder.Visibility = string.IsNullOrEmpty(TxtPasswordVisible.Text) ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        private void BtnTogglePass_Click(object sender, RoutedEventArgs e)
+        {
+            _isPasswordVisible = !_isPasswordVisible;
+            if (_isPasswordVisible)
+            {
+                TxtPasswordVisible.Text = TxtPassword.Password;
+                TxtPassword.Visibility = Visibility.Collapsed;
+                TxtPasswordVisible.Visibility = Visibility.Visible;
+                BtnTogglePass.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00F0FF"));
+            }
+            else
+            {
+                TxtPassword.Password = TxtPasswordVisible.Text;
+                TxtPasswordVisible.Visibility = Visibility.Collapsed;
+                TxtPassword.Visibility = Visibility.Visible;
+                BtnTogglePass.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
+            }
         }
 
         private void TxtPassword_KeyDown(object sender, KeyEventArgs e)
@@ -304,7 +407,9 @@ namespace SMART_HOME.Views
         private async void BtnLoginPass_Click(object sender, RoutedEventArgs e)
         {
             ErrorBox.Visibility = Visibility.Collapsed;
-            string pass = TxtPassword.Password.Trim();
+            SaveUserName();
+
+            string pass = _isPasswordVisible ? TxtPasswordVisible.Text.Trim() : TxtPassword.Password.Trim();
             string savedPass = "123456";
 
             if (pass != savedPass)
@@ -313,14 +418,16 @@ namespace SMART_HOME.Views
                 return;
             }
 
-            var (title, tagline) = await WhatsAppAuthService.GetAdminBrandingAsync();
-            await FinishLoginAsync(title, "");
+            string customUser = TxtUserName.Text.Trim();
+            var (title, _) = await WhatsAppAuthService.GetAdminBrandingAsync();
+            await FinishLoginAsync(!string.IsNullOrWhiteSpace(customUser) ? customUser : title, "");
         }
 
         private async Task FinishLoginAsync(string name, string phone)
         {
             await StopTempServerAsync();
-            AuthenticatedName = name;
+            string customUser = TxtUserName.Text.Trim();
+            AuthenticatedName = !string.IsNullOrWhiteSpace(customUser) ? customUser : name;
             AuthenticatedPhone = phone;
             DialogResult = true;
             Close();
