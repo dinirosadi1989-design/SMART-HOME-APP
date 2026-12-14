@@ -1399,7 +1399,7 @@
             margin-top: 10px;
         }
 
-        /* RESPONSIVE KHUSUS MOBILE */
+        /* RESPONSIVE MOBILE */
         @media (max-width: 1200px) {
             #dashboardScreen {
                 grid-template-rows: auto;
@@ -1645,7 +1645,7 @@
         <path d="M-40,100 C 300,0 600,132 1000,66 C 1260,22 1440,86 1640,54" fill="none" stroke="#0077FF" stroke-width="8" opacity="0.45" style="filter: drop-shadow(0 0 16px #0077FF);" />
     </svg>
 
-    <!-- 1. LOGIN VIA WHATSAPP (1x SIMPAN TOKEN) ATAU PASSWORD BIASA -->
+    <!-- 1. LOGIN SCREEN -->
     <section id="authScreen">
         <div class="auth-card-pro">
             <div class="auth-logo-ring">
@@ -1721,7 +1721,7 @@
                 </div>
             </div>
 
-            <!-- PANEL 2: LOGIN PASSWORD BIASA (STANDALONE) -->
+            <!-- PANEL 2: LOGIN PASSWORD BIASA -->
             <div id="panelLoginPass" class="hidden">
                 <div class="form-group-login">
                     <label style="color:#A3C8F5; font-size:12px; margin-bottom:7px;">🔑 Masukkan Password Aplikasi:</label>
@@ -1754,8 +1754,7 @@
         </div>
     </section>
 
-
-    <!-- MODAL NOTIFIKASI UPDATE DARK NEON (WEB & ANDROID) -->
+    <!-- MODAL NOTIFIKASI UPDATE TERBARU (WEB & ANDROID) -->
     <div id="modalWebUpdate" class="modal-backdrop hidden" style="z-index: 999;">
         <div class="auth-card-pro" style="max-width: 440px; text-align: left; padding: 26px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
@@ -1777,7 +1776,7 @@
                 <div style="font-size:18px; color:#00F0FF; font-weight:bold;">➜</div>
                 <div style="text-align:center;">
                     <div style="font-size:10px; font-weight:bold; color:#00E5FF;">VERSI TERBARU</div>
-                    <div id="webNewVerLbl" style="font-size:18px; font-weight:900; color:#00FF88; margin-top:2px;">v1.0.8</div>
+                    <div id="webNewVerLbl" style="font-size:18px; font-weight:900; color:#00FF88; margin-top:2px;">-</div>
                 </div>
             </div>
 
@@ -1798,7 +1797,7 @@
         </div>
     </div>
 
-    <!-- MODAL NOTIFIKASI SIMPAN TOKEN -->
+    <!-- MODAL SIMPAN TOKEN -->
     <div id="modalSaveToken" class="modal-backdrop hidden" style="z-index: 250;">
         <div class="auth-card-pro" style="max-width: 400px; padding: 26px 22px;">
             <div style="font-size:40px; margin-bottom:8px;">🔐</div>
@@ -1813,7 +1812,7 @@
         </div>
     </div>
 
-    <!-- 2. DASHBOARD -->
+    <!-- 2. DASHBOARD SCREEN -->
     <main id="dashboardScreen" class="hidden">
         <header class="header-top">
             <div class="header-brand" onclick="openWindowModal('mainSettings')">
@@ -1928,7 +1927,6 @@
                 </div>
             </div>
 
-            <!-- CCTV LIVE PREVIEW -->
             <div class="glass-card widget-pad">
                 <div class="widget-title">
                     <div class="widget-title-left">
@@ -1952,7 +1950,6 @@
                 </div>
             </div>
 
-            <!-- STATUS RUMAH -->
             <div class="glass-card widget-pad">
                 <div class="widget-title">
                     <div class="widget-title-left">
@@ -2367,6 +2364,9 @@
 
     <!-- ================= JAVASCRIPT ================= -->
     <script>
+        // === VERSI TERPASANG SAAT INI DI APLIKASI / APK ===
+        const INSTALLED_APP_VERSION = "v1.0.18"; // Ubah ini saat Anda merilis build baru
+
         const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
         const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
 
@@ -2376,8 +2376,8 @@
         let currentWaSessionId = "";
         let standaloneWaOtp = "";
         let pendingAuthUser = null;
+        let globalApkDownloadUrl = "";
 
-        // NILAI DEFAULT DINAMIS: SMART CONTROL HOME
         let appData = {
             houseTitle: "Smart Control Home",
             houseTagline: "Rumahku Surgaku",
@@ -2407,7 +2407,6 @@
             const savedData = localStorage.getItem("dinis_home_app_data");
             if (savedData) {
                 const parsed = JSON.parse(savedData);
-                // Paksa ubah otomatis jika memori HP masih menyimpan nama lama "Dini's Home"
                 if (!parsed.houseTitle || parsed.houseTitle === "Dini's Home") {
                     parsed.houseTitle = "Smart Control Home";
                 }
@@ -2420,6 +2419,174 @@
             console.error("Gagal parse localStorage:", e);
         }
 
+        // ==================== PEMERIKSAAN UPDATE GITHUB (PERBAIKAN LENGKAP) ====================
+        function compareVersions(v1, v2) {
+            const p1 = v1.replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+            const p2 = v2.replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+            const len = Math.max(p1.length, p2.length);
+            for (let i = 0; i < len; i++) {
+                const a = p1[i] || 0;
+                const b = p2[i] || 0;
+                if (a > b) return 1;
+                if (a < b) return -1;
+            }
+            return 0;
+        }
+
+        async function checkWebAndAndroidUpdate() {
+            try {
+                // Beri header dan parameter random t agar WebView Android tidak mengambil cache lama
+                const res = await fetch("https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest?t=" + Date.now(), {
+                    headers: { "Accept": "application/vnd.github.v3+json" }
+                });
+                if (!res.ok) return;
+
+                const release = await res.json();
+                const latestTag = (release.tag_name || "").trim();
+                if (!latestTag) return;
+
+                // Bandingkan rilis GitHub terhadap versi APK yang sedang terpasang (INSTALLED_APP_VERSION)
+                const isNewer = compareVersions(latestTag, INSTALLED_APP_VERSION) > 0;
+
+                if (isNewer) {
+                    let dlUrl = "";
+                    if (release.assets && Array.isArray(release.assets)) {
+                        for (let a of release.assets) {
+                            if (a.name && a.name.toLowerCase().endsWith(".apk")) {
+                                dlUrl = a.browser_download_url;
+                                break;
+                            }
+                        }
+                    }
+
+                    // Fallback jika asset apk belum dinamai .apk secara langsung
+                    if (!dlUrl) {
+                        dlUrl = release.html_url || "https://github.com/dinirosadi1989-design/SMART-HOME-APP/releases/latest";
+                    }
+
+                    globalApkDownloadUrl = dlUrl;
+                    const curLbl = document.getElementById("webCurrVerLbl");
+                    const newLbl = document.getElementById("webNewVerLbl");
+                    if (curLbl) curLbl.textContent = INSTALLED_APP_VERSION;
+                    if (newLbl) newLbl.textContent = latestTag;
+
+                    // Tampilkan modal pembaruan
+                    const updateModal = document.getElementById("modalWebUpdate");
+                    if (updateModal) {
+                        updateModal.classList.remove("hidden");
+                    }
+                }
+            } catch (err) {
+                console.warn("[Check Update Error]", err);
+            }
+        }
+
+        function closeWebUpdateModal() {
+            const updateModal = document.getElementById("modalWebUpdate");
+            if (updateModal) updateModal.classList.add("hidden");
+        }
+
+        async function startWebUpdateDownload() {
+            if (!globalApkDownloadUrl) return;
+
+            const btnGrp = document.getElementById("webUpdateBtnGroup");
+            const progBox = document.getElementById("webUpdateProgressBox");
+            if (btnGrp) btnGrp.classList.add("hidden");
+            if (progBox) progBox.classList.remove("hidden");
+
+            // Jika di Android (WebView / Browser Chrome HP), langsung buka URL APK agar browser sistem menangani download & install
+            const isAndroid = navigator.userAgent.toLowerCase().includes("android") || window.location.protocol === "file:";
+            if (isAndroid) {
+                const progStatus = document.getElementById("webProgStatus");
+                if (progStatus) progStatus.textContent = "✓ Membuka pengunduh APK Android...";
+
+                // Coba buat link transparan agar diizinkan sistem WebView
+                const a = document.createElement("a");
+                a.href = globalApkDownloadUrl;
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+
+                setTimeout(() => {
+                    closeWebUpdateModal();
+                    if (btnGrp) btnGrp.classList.remove("hidden");
+                    if (progBox) progBox.classList.add("hidden");
+                }, 2000);
+                return;
+            }
+
+            // Jika di browser Web Desktop biasa
+            try {
+                const resp = await fetch(globalApkDownloadUrl);
+                const reader = resp.body.getReader();
+                const contentLength = +resp.headers.get('Content-Length');
+                let receivedLength = 0;
+                let chunks = [];
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(value);
+                    receivedLength += value.length;
+                    if (contentLength) {
+                        let pct = Math.round((receivedLength / contentLength) * 100);
+                        const pctEl = document.getElementById("webProgPct");
+                        const fillEl = document.getElementById("webProgFill");
+                        if (pctEl) pctEl.textContent = `${pct}%`;
+                        if (fillEl) fillEl.style.width = `${pct}%`;
+                    }
+                }
+                let blob = new Blob(chunks);
+                let blobUrl = window.URL.createObjectURL(blob);
+                let a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = "SmartHome-Update.apk";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                const progStatus = document.getElementById("webProgStatus");
+                if (progStatus) progStatus.textContent = "✓ Unduhan selesai! Silakan install file APK.";
+            } catch (e) {
+                window.location.href = globalApkDownloadUrl;
+            }
+        }
+
+        function applyVersionToWeb(ver, updatedText) {
+            appData.webVersion = ver;
+            appData.webUpdatedAt = updatedText;
+
+            const verEl = document.getElementById("webAppVersionTxt");
+            const dateEl = document.getElementById("webLastUpdatedTxt");
+            const authVer = document.getElementById("authVersionTxt");
+
+            if (verEl) verEl.textContent = ver;
+            if (dateEl) dateEl.textContent = `Diperbarui: ${updatedText}`;
+            if (authVer) authVer.textContent = `● ${ver}`;
+            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+        }
+
+        async function loadDynamicWebVersion() {
+            // Selalu tampilkan versi APK yang terpasang di UI
+            let displayVer = INSTALLED_APP_VERSION;
+            let displayUpdated = appData.webUpdatedAt || "-";
+
+            // Jika terhubung ke server lokal desktop, baca versi DLL
+            try {
+                const localRes = await fetch('/api/branding');
+                if (localRes.ok) {
+                    const data = await localRes.json();
+                    if (!data.standalone && data.appVersion) {
+                        applyVersionToWeb(data.appVersion, data.lastUpdated || "-");
+                        return;
+                    }
+                }
+            } catch { }
+
+            applyVersionToWeb(displayVer, displayUpdated);
+        }
+
+        // ==================== AUTH & LOGIN LOGIC ====================
         function switchLoginTab(mode) {
             const err = document.getElementById("loginErr");
             err.classList.add("hidden");
@@ -2502,7 +2669,6 @@
                 showWaWaitingUI(`Halo ${data.customerName}, link verifikasi telah dikirim ke WA Anda. Klik link tersebut untuk masuk otomatis (atau masukkan Kode Token):`);
                 startPollingWaSession(currentWaSessionId);
             } catch {
-                // Standalone fallback: kirim langsung via internet HP lewat Fonnte
                 const cleanNum = phone.replace(/[^0-9]/g, '').replace(/^0/, '62').replace(/^8/, '628');
                 const tokenFonnte = appData.waToken || "wtBZywgFq6zV2C5JbNCc";
                 const otpCode = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -2687,7 +2853,6 @@
             }
         });
 
-        // FUNGSI INI SEKARANG MEMPERBARUI JUDUL LOGIN DAN DASHBOARD SEKALIGUS
         function applyDynamicTitle() {
             const tagline = appData.houseTagline || "Rumahku Surgaku";
             const title = appData.houseTitle || "Smart Control Home";
@@ -2701,7 +2866,6 @@
             const dashSub = document.getElementById("dashBrandSub");
             if (dashSub) dashSub.innerHTML = `${tagline} <span style="color:#FFDE43;">♡</span>`;
 
-            // UPDATE JUDUL & TAGLINE DI FORM LOGIN
             const setupTitle = document.getElementById("setupTitlePreview");
             if (setupTitle) setupTitle.textContent = title;
 
@@ -2745,7 +2909,7 @@
             }
         }
 
-        // MQTT AKTIF SEJAK AWAL (AGAR HP BISA AMBIL JUDUL RUMAH & STATUS SEBELUM LOGIN)
+        // ==================== MQTT CONNECTION ====================
         function initCloudMqtt() {
             if (client) { try { client.end(true); } catch { } }
             const opts = { clientId: "dini_web_" + Math.random().toString(16).slice(2, 8), clean: true };
@@ -2792,7 +2956,6 @@
                     return;
                 }
 
-                // TANGKAP NAMA RUMAH DARI CLOUD MQTT
                 if (topic === `${TOPIC_PREFIX}/state/house_title` && val) {
                     window.setDynamicBranding(val, appData.houseTagline);
                 } else if (topic === `${TOPIC_PREFIX}/state/house_tagline` && val) {
@@ -2851,86 +3014,6 @@
             });
         }
 
-        let globalApkDownloadUrl = "";
-
-        async function checkWebAndAndroidUpdate() {
-            try {
-                const res = await fetch("https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest");
-                if (!res.ok) return;
-                const release = await res.json();
-                let latestTag = release.tag_name || "";
-                if (!latestTag) return;
-
-                let currentVer = appData.webVersion || "v1.0.0";
-                // Jika versi di GitHub lebih baru dari versi HP/Web saat ini
-                if (latestTag !== currentVer && latestTag !== "v" + currentVer) {
-                    let dlUrl = "";
-                    if (release.assets) {
-                        for (let a of release.assets) {
-                            if (a.name && a.name.endsWith(".apk")) {
-                                dlUrl = a.browser_download_url;
-                                break;
-                            }
-                        }
-                    }
-                    if (dlUrl) {
-                        globalApkDownloadUrl = dlUrl;
-                        document.getElementById("webCurrVerLbl").textContent = currentVer;
-                        document.getElementById("webNewVerLbl").textContent = latestTag;
-                        document.getElementById("modalWebUpdate").classList.remove("hidden");
-                    }
-                }
-            } catch { }
-        }
-
-        function closeWebUpdateModal() {
-            document.getElementById("modalWebUpdate").classList.add("hidden");
-        }
-
-        async function startWebUpdateDownload() {
-            if (!globalApkDownloadUrl) return;
-            document.getElementById("webUpdateBtnGroup").classList.add("hidden");
-            document.getElementById("webUpdateProgressBox").classList.remove("hidden");
-
-            // Jika dibuka di Android, langsung arahkan ke link APK untuk memicu download manager & installer bawaan Android
-            if (navigator.userAgent.toLowerCase().includes("android") || window.location.protocol === "file:") {
-                window.location.href = globalApkDownloadUrl;
-                document.getElementById("webProgStatus").textContent = "✓ Membuka installer Android...";
-                return;
-            }
-
-            // Jika di Web Browser biasa
-            try {
-                const resp = await fetch(globalApkDownloadUrl);
-                const reader = resp.body.getReader();
-                const contentLength = +resp.headers.get('Content-Length');
-                let receivedLength = 0;
-                let chunks = [];
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-                    chunks.push(value);
-                    receivedLength += value.length;
-                    if (contentLength) {
-                        let pct = Math.round((receivedLength / contentLength) * 100);
-                        document.getElementById("webProgPct").textContent = `${pct}%`;
-                        document.getElementById("webProgFill").style.width = `${pct}%`;
-                    }
-                }
-                let blob = new Blob(chunks);
-                let blobUrl = window.URL.createObjectURL(blob);
-                let a = document.createElement('a');
-                a.href = blobUrl;
-                a.download = "SmartHome-Update.apk";
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                document.getElementById("webProgStatus").textContent = "✓ Unduhan Selesai! Silakan install file APK.";
-            } catch (e) {
-                window.location.href = globalApkDownloadUrl;
-            }
-        }
-
         function recalculateLocalWatt() {
             let total = 0;
             if (Array.isArray(appData.devices) && appData.devices.length > 0) {
@@ -2943,7 +3026,6 @@
             appData.currentTotalWatt = total;
         }
 
-        // SETIAP TOMBOL DIKLIK, KIRIM STATUS RETAINED KE MQTT AGAR WEB & HP SINKRON INSTAN
         function toggleDevice(cat) {
             if (cat === "lamp") {
                 appData.isLampOn = !appData.isLampOn;
@@ -3178,17 +3260,17 @@
                 const active = l.IsActive !== undefined ? l.IsActive : (l.active || false);
                 const id = l.Id !== undefined ? l.Id : l.id;
                 return `
-                                    <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                                        <div style="font-size:22px;">💡</div>
-                                        <div style="flex:2;">
-                                            <div style="font-weight:bold; font-size:14.5px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
-                                            <div style="font-size:11.5px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
-                                        </div>
-                                        <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
-                                        <button class="toggle-pill ${active ? 'on' : ''}" style="width:84px; height:34px;" onclick="toggleLampItem(${id})">
-                                            <span class="knob" style="width:20px; height:20px;"></span><span>${active ? 'ON' : 'OFF'}</span>
-                                        </button>
-                                    </div>`;
+                        <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                            <div style="font-size:22px;">💡</div>
+                            <div style="flex:2;">
+                                <div style="font-weight:bold; font-size:14.5px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
+                                <div style="font-size:11.5px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
+                            </div>
+                            <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
+                            <button class="toggle-pill ${active ? 'on' : ''}" style="width:84px; height:34px;" onclick="toggleLampItem(${id})">
+                                <span class="knob" style="width:20px; height:20px;"></span><span>${active ? 'ON' : 'OFF'}</span>
+                            </button>
+                        </div>`;
             }).join("");
         }
 
@@ -3345,12 +3427,12 @@
                     const title = s.Title || s.title || "Agenda";
                     const category = s.Category || s.category || "Umum";
                     return `
-                                        <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
-                                            <div style="font-size:19px;">${catIcon(category)}</div>
-                                            <div class="agenda-time">${time} WIB</div>
-                                            <div class="agenda-title">${title}</div>
-                                            <div class="agenda-cat">${category}</div>
-                                        </div>`;
+                            <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
+                                <div style="font-size:19px;">${catIcon(category)}</div>
+                                <div class="agenda-time">${time} WIB</div>
+                                <div class="agenda-title">${title}</div>
+                                <div class="agenda-cat">${category}</div>
+                            </div>`;
                 }).join("");
             }
         }
@@ -3390,53 +3472,6 @@
             } catch { }
         }
 
-        function applyVersionToWeb(ver, updatedText) {
-            appData.webVersion = ver;
-            appData.webUpdatedAt = updatedText;
-
-            const verEl = document.getElementById("webAppVersionTxt");
-            const dateEl = document.getElementById("webLastUpdatedTxt");
-            const authVer = document.getElementById("authVersionTxt");
-
-            if (verEl) verEl.textContent = ver;
-            if (dateEl) dateEl.textContent = `Diperbarui: ${updatedText}`;
-            if (authVer) authVer.textContent = `● ${ver}`;
-            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
-        }
-
-        async function loadDynamicWebVersion() {
-            if (appData.webVersion) {
-                applyVersionToWeb(appData.webVersion, appData.webUpdatedAt || "-");
-            }
-
-            try {
-                const localRes = await fetch('/api/branding');
-                if (localRes.ok) {
-                    const data = await localRes.json();
-                    if (!data.standalone && data.appVersion) {
-                        applyVersionToWeb(data.appVersion, data.lastUpdated || "-");
-                        return;
-                    }
-                }
-            } catch { }
-
-            try {
-                const res = await fetch("https://api.github.com/repos/dinirosadi1989-design/SMART-HOME-APP/releases/latest");
-                if (!res.ok) return;
-                const release = await res.json();
-                let ver = release.tag_name || "v1.0.0";
-                let updated = "-";
-                if (release.published_at) {
-                    const dt = new Date(release.published_at);
-                    updated = dt.toLocaleString("id-ID", {
-                        day: "2-digit", month: "short", year: "numeric",
-                        hour: "2-digit", minute: "2-digit", hour12: false
-                    }) + " WIB";
-                }
-                applyVersionToWeb(ver, updated);
-            } catch { }
-        }
-
         async function syncLocalServerStatus() {
             try {
                 const res = await fetch('/api/status');
@@ -3463,10 +3498,13 @@
         window.addEventListener("DOMContentLoaded", () => {
             updateClock();
             applyDynamicTitle();
-            initCloudMqtt(); // NYALAKAN MQTT SEJAK AWAL AGAR HP ANDROID BISA DAPAT NAMA RUMAH VIA INTERNET
+            initCloudMqtt();
             loadDynamicWebVersion();
-            setInterval(loadDynamicWebVersion, 300000);
-            setTimeout(checkWebAndAndroidUpdate, 4000); // Cek otomatis 4 detik setelah aplikasi terbuka
+
+            // Jalankan cek update pertama kali setelah 2 detik
+            setTimeout(checkWebAndAndroidUpdate, 2000);
+            // Dan cek berkala setiap 5 menit
+            setInterval(checkWebAndAndroidUpdate, 300000);
 
             const urlParams = new URLSearchParams(window.location.search);
             const waSession = urlParams.get("waSession");
@@ -3478,7 +3516,6 @@
                     }).catch(() => { });
             }
 
-            // Jika Token sudah disimpan sebelumnya, langsung masuk ke Dashboard!
             try {
                 const savedTok = localStorage.getItem("dinis_home_saved_token");
                 if (savedTok) {
