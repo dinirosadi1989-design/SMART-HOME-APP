@@ -1790,7 +1790,7 @@
                 <button class="btn-wa-neon" style="margin:0;" onclick="handleDownloadApk(event)">
                     <span>⚡ Unduh &amp; Pasang APK Baru</span>
                 </button>
-                <a id="btnDownloadApkLink" href="#" target="_blank" rel="noopener noreferrer"
+                <a id="btnDownloadApkLink" href="#" onclick="handleDownloadApk(event)"
                    style="text-align:center; font-size:11.5px; color:#00E5FF; text-decoration:underline; padding:4px;">
                     Klik di sini jika tidak otomatis mengunduh (Buka Browser)
                 </a>
@@ -2366,9 +2366,7 @@
 
     <!-- ================= JAVASCRIPT ================= -->
     <script>
-        // === VERSI TERPASANG SAAT INI KHUSUS APK ANDROID ===
-        // Catatan: Set ke versi yang LEBIH RENDAH dari rilis GitHub jika ingin mengetes munculnya modal (misal "v1.0.20")
-        const INSTALLED_APP_VERSION = "v1.0.25";
+        let INSTALLED_APP_VERSION = "v1.0.25";
 
         // Dipanggil otomatis oleh MainPage.xaml.cs (.csproj)
         window.setNativeAndroidVersion = function (nativeVer) {
@@ -2549,26 +2547,23 @@
             if (updateModal) updateModal.classList.add("hidden");
         }
 
-        // FUNGSI UNDUH APK AMAN: Membuka di tab/browser sistem tanpa me-reload WebView
         function handleDownloadApk(e) {
             if (e) e.preventDefault();
             if (!globalApkDownloadUrl) return;
 
-            // 1. Jika ada Interface native Android (APK Bridge)
-            if (window.Android && typeof window.Android.downloadApk === "function") {
-                window.Android.downloadApk(globalApkDownloadUrl);
-                showToast("✓ Mengunduh pembaruan APK...");
+            // Jika berjalan di dalam Aplikasi APK (.NET MAUI WebView)
+            if (window.IS_NATIVE_ANDROID) {
+                // Pakai HTTPS murni -> langsung dicegat OnWebNavigating C# & dibuka ke Chrome tanpa menutup aplikasi!
+                window.location.href = globalApkDownloadUrl;
+                showToast("✓ Membuka Chrome HP untuk mengunduh APK...");
                 closeWebUpdateModal();
                 return;
             }
 
-            // 2. Buka jendela sistem / tab baru (tidak menimpa halaman WebView saat ini)
-            const opened = window.open(globalApkDownloadUrl, '_system');
-            if (!opened) {
-                window.open(globalApkDownloadUrl, '_blank', 'noopener,noreferrer');
-            }
-
-            showToast("✓ Membuka pengunduh APK di browser HP...");
+            // Jika dibuka dari browser HP/PC biasa
+            window.open(globalApkDownloadUrl, '_blank', 'noopener,noreferrer');
+            showToast("✓ Mengunduh file pembaruan...");
+            closeWebUpdateModal();
         }
 
         function applyVersionToWeb(ver, updatedText) {
