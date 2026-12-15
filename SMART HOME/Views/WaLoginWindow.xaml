@@ -10,7 +10,7 @@
         Background="Transparent"
         ResizeMode="NoResize">
 
-    <Border Margin="16" CornerRadius="28" BorderThickness="1.5" MouseLeftButtonDown="Card_MouseLeftButtonDown">
+    <Border Margin="16" CornerRadius="28" BorderThickness="1.5">
         <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1">
                 <GradientStop Color="#122854" Offset="0"/>
@@ -30,7 +30,6 @@
         </Border.Effect>
 
         <Grid>
-            <!-- Aura Cahaya Atas Halus -->
             <Ellipse Width="300" Height="100" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,-50,0,0" IsHitTestVisible="False">
                 <Ellipse.Fill>
                     <RadialGradientBrush>
@@ -41,85 +40,90 @@
             </Ellipse>
 
             <StackPanel Margin="26,20,26,22">
-                <!-- Tombol Close -->
-                <Button Content="✕" Width="30" Height="30" HorizontalAlignment="Right"
-                        Click="BtnClose_Click" Cursor="Hand" Foreground="#B7CEEE" FontWeight="Bold" FontSize="13">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="bd" CornerRadius="15" Background="#16284C" BorderBrush="#355894" BorderThickness="1">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="#253E73"/>
-                                    <Setter TargetName="bd" Property="BorderBrush" Value="#00F0FF"/>
-                                    <Setter Property="Foreground" Value="White"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
+                <!-- AREA DRAG WINDOW KHUSUS DI BAGIAN ATAS SAJA (Tidak mengganggu form input!) -->
+                <StackPanel Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown" Cursor="SizeAll">
+                    <Button Content="✕" Width="30" Height="30" HorizontalAlignment="Right"
+                            Click="BtnClose_Click" Cursor="Hand" Foreground="#B7CEEE" FontWeight="Bold" FontSize="13">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bd" CornerRadius="15" Background="#16284C" BorderBrush="#355894" BorderThickness="1">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bd" Property="Background" Value="#253E73"/>
+                                        <Setter TargetName="bd" Property="BorderBrush" Value="#00F0FF"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
 
-                <!-- Logo Rumah -->
-                <Border Width="68" Height="68" CornerRadius="20" Margin="0,-10,0,10" HorizontalAlignment="Center"
-                        BorderBrush="#9000F0FF" BorderThickness="1.5">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#280055FF" Offset="0"/>
-                            <GradientStop Color="#1200F0FF" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.Effect>
-                        <DropShadowEffect Color="#00E5FF" BlurRadius="18" ShadowDepth="0" Opacity="0.45"/>
-                    </Border.Effect>
-                    <Grid Width="44" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Path Data="M12 3L2 12h3v8h14v-8h3L12 3z" Fill="#0066FF" Stroke="#70EFFF" StrokeThickness="2"
-                              Stretch="Uniform" Width="36" Height="32" HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
-                        <UniformGrid Columns="2" Rows="2" Width="11" Height="11" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12.5,0,0,7">
-                            <Rectangle Fill="#E0FBFF" Margin="1" RadiusX="1" RadiusY="1"/>
-                            <Rectangle Fill="#E0FBFF" Margin="1" RadiusX="1" RadiusY="1"/>
-                            <Rectangle Fill="#E0FBFF" Margin="1" RadiusX="1" RadiusY="1"/>
-                            <Rectangle Fill="#E0FBFF" Margin="1" RadiusX="1" RadiusY="1"/>
-                        </UniformGrid>
-                        <Path Data="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4z"
-                              Fill="#00F0FF" Stretch="Uniform" Width="16" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,1,0"/>
-                    </Grid>
-                </Border>
+                    <!-- Logo Rumah -->
+                    <Border Width="68" Height="68" CornerRadius="20" Margin="0,-10,0,10" HorizontalAlignment="Center"
+                            BorderBrush="#9000F0FF" BorderThickness="1.5">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#280055FF" Offset="0"/>
+                                <GradientStop Color="#1200F0FF" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Effect>
+                            <DropShadowEffect Color="#00E5FF" BlurRadius="18" ShadowDepth="0" Opacity="0.45"/>
+                        </Border.Effect>
+                        <Grid Width="44" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="M12 3L2 12h3v8h14v-8h3L12 3z" Fill="#0066FF" Stroke="#70EFFF" StrokeThickness="2"
+                                  Stretch="Uniform" Width="36" Height="32" HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
+                            <UniformGrid Columns="2" Rows="2" Width="11" Height="11" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12.5,0,0,7">
+                                <Rectangle Fill="#E0FBFF" Margin="1" RadiusX="1" RadiusY="1"/>
+                                <Rectangle Fill="#E0FBFF" Margin="1" RadiusX="1" RadiusY="1"/>
+                                <Rectangle Fill="#E0FBFF" Margin="1" RadiusX="1" RadiusY="1"/>
+                                <Rectangle Fill="#E0FBFF" Margin="1" RadiusX="1" RadiusY="1"/>
+                            </UniformGrid>
+                            <Path Data="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4z"
+                                  Fill="#00F0FF" Stretch="Uniform" Width="16" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,1,0"/>
+                        </Grid>
+                    </Border>
 
-                <!-- Judul Rumah & Tagline -->
-                <TextBlock x:Name="TxtBrandTitle" Text="Smart Control Home" FontSize="29" FontWeight="Black" FontStyle="Italic" HorizontalAlignment="Center">
-                    <TextBlock.Foreground>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#FFFFFF" Offset="0.1"/>
-                            <GradientStop Color="#90E0FF" Offset="0.55"/>
-                            <GradientStop Color="#1EA8FF" Offset="1.0"/>
-                        </LinearGradientBrush>
-                    </TextBlock.Foreground>
-                    <TextBlock.Effect>
-                        <DropShadowEffect Color="#00A2FF" BlurRadius="14" ShadowDepth="0" Opacity="0.75"/>
-                    </TextBlock.Effect>
-                </TextBlock>
+                    <!-- Judul & Tagline -->
+                    <TextBlock x:Name="TxtBrandTitle" Text="Smart Control Home" FontSize="29" FontWeight="Black" FontStyle="Italic" HorizontalAlignment="Center">
+                        <TextBlock.Foreground>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#FFFFFF" Offset="0.1"/>
+                                <GradientStop Color="#90E0FF" Offset="0.55"/>
+                                <GradientStop Color="#1EA8FF" Offset="1.0"/>
+                            </LinearGradientBrush>
+                        </TextBlock.Foreground>
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="#00A2FF" BlurRadius="14" ShadowDepth="0" Opacity="0.75"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
 
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,-2,0,14">
-                    <TextBlock x:Name="TxtBrandTagline" Text="Rumahku Surgaku"
-                               FontFamily="Segoe Script, Brush Script MT, cursive"
-                               FontSize="15" FontWeight="Bold" Foreground="#DCEBFF"/>
-                    <TextBlock Text=" ♡" FontSize="15" FontWeight="Bold" Foreground="#FFDE43" Margin="2,-1,0,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,-2,0,14">
+                        <TextBlock x:Name="TxtBrandTagline" Text="Rumahku Surgaku"
+                                   FontFamily="Segoe Script, Brush Script MT, cursive"
+                                   FontSize="15" FontWeight="Bold" Foreground="#DCEBFF"/>
+                        <TextBlock Text=" ♡" FontSize="15" FontWeight="Bold" Foreground="#FFDE43" Margin="2,-1,0,0"/>
+                    </StackPanel>
                 </StackPanel>
 
                 <!-- Input Nama Pengguna -->
                 <TextBlock Text="👤 Nama Anda (Tampil di Daftar Keluarga Aktif):" Foreground="#8EB1DC" FontWeight="SemiBold" FontSize="11.5" Margin="2,0,0,5"/>
-                <Border Background="#EB071126" BorderBrush="#4538C8FF" BorderThickness="1.2" CornerRadius="14" Padding="10,7" Margin="0,0,0,14">
-                    <Grid>
+                <Border Background="#071126" BorderBrush="#4538C8FF" BorderThickness="1.2" CornerRadius="14" Padding="10,4" Margin="0,0,0,14">
+                    <Grid Height="32">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="8"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="🏡" FontSize="14" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="0" Text="🏡" FontSize="14" VerticalAlignment="Center" Foreground="#70EFFF"/>
                         <Grid Grid.Column="2">
+                            <TextBox x:Name="TxtUserName" Background="#071126" BorderThickness="0" FontFamily="Segoe UI"
+                                     Foreground="#00F0FF" FontSize="13.5" FontWeight="Bold" VerticalContentAlignment="Center"
+                                     CaretBrush="#00F0FF"/>
                             <TextBlock Text="Contoh: Ayah / Ruang Kontrol" Foreground="#4D6F9B" FontSize="13" FontWeight="SemiBold"
-                                       VerticalAlignment="Center" IsHitTestVisible="False">
+                                       VerticalAlignment="Center" Margin="3,0,0,0" IsHitTestVisible="False">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -131,26 +135,37 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <TextBox x:Name="TxtUserName" Background="Transparent" BorderThickness="0"
-                                     Foreground="#00F0FF" FontSize="13.5" FontWeight="Bold" VerticalContentAlignment="Center"
-                                     CaretBrush="#00F0FF"/>
                         </Grid>
                     </Grid>
                 </Border>
 
-                <!-- TABS: LINK/TOKEN WA VS PASSWORD BIASA (Dengan Border Membulat Rapi) -->
+                <!-- TABS PAKAI BUTTON ASLI (PASTI MERESPONS KLIK) -->
                 <Border CornerRadius="14" Background="#071229" BorderBrush="#264882" BorderThickness="1" Padding="4" Margin="0,0,0,16">
-                    <Grid Height="34">
+                    <Grid Height="36">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border x:Name="TabWaBorder" Grid.Column="0" CornerRadius="10" Background="#0077FF" Cursor="Hand" MouseLeftButtonUp="TabWa_Click">
-                            <TextBlock Text="💬 Link / Token WA" Foreground="White" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <Border x:Name="TabPassBorder" Grid.Column="1" CornerRadius="10" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="TabPass_Click">
-                            <TextBlock Text="🔑 Password Biasa" Foreground="#8EB1DC" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Button x:Name="BtnTabWa" Grid.Column="0" Click="TabWa_Click" Cursor="Hand"
+                                Background="#0077FF" Foreground="White" FontWeight="Bold" FontSize="12" Content="💬 Link / Token WA">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="10" Background="{TemplateBinding Background}">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <Button x:Name="BtnTabPass" Grid.Column="1" Click="TabPass_Click" Cursor="Hand"
+                                Background="Transparent" Foreground="#8EB1DC" FontWeight="SemiBold" FontSize="12" Content="🔑 Password Biasa">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="10" Background="{TemplateBinding Background}">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
                     </Grid>
                 </Border>
 
@@ -167,8 +182,8 @@
                     </StackPanel>
 
                     <TextBlock Text="💬 Nomor WhatsApp Terdaftar:" Foreground="#A3C8F5" FontWeight="SemiBold" FontSize="11.5" Margin="2,0,0,5"/>
-                    <Border Background="#EB071126" BorderBrush="#800091FF" BorderThickness="1.4" CornerRadius="14" Padding="10,6">
-                        <Grid>
+                    <Border Background="#071126" BorderBrush="#800091FF" BorderThickness="1.4" CornerRadius="14" Padding="10,4">
+                        <Grid Height="34">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="10"/>
@@ -180,8 +195,11 @@
                             </Border>
 
                             <Grid Grid.Column="2">
+                                <TextBox x:Name="TxtPhone" Background="#071126" BorderThickness="0" FontFamily="Segoe UI"
+                                         Foreground="#00FF88" FontSize="15" FontWeight="Bold" VerticalContentAlignment="Center"
+                                         CaretBrush="#00F0FF" KeyDown="TxtPhone_KeyDown"/>
                                 <TextBlock Text="Contoh: 083816514500" Foreground="#4D6F9B" FontSize="13.5" FontWeight="SemiBold"
-                                           VerticalAlignment="Center" IsHitTestVisible="False">
+                                           VerticalAlignment="Center" Margin="3,0,0,0" IsHitTestVisible="False">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -193,9 +211,6 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                                <TextBox x:Name="TxtPhone" Background="Transparent" BorderThickness="0"
-                                         Foreground="#00FF88" FontSize="15" FontWeight="Bold" VerticalContentAlignment="Center"
-                                         CaretBrush="#00F0FF" KeyDown="TxtPhone_KeyDown"/>
                             </Grid>
                         </Grid>
                     </Border>
@@ -249,8 +264,11 @@
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#050E22" BorderBrush="#2D62A8" BorderThickness="1.2" CornerRadius="12" Padding="10,7">
-                                    <Grid>
+                                <Border Grid.Column="0" Background="#050E22" BorderBrush="#2D62A8" BorderThickness="1.2" CornerRadius="12" Padding="10,4">
+                                    <Grid Height="32">
+                                        <TextBox x:Name="TxtManualToken" Background="#050E22" BorderThickness="0" FontFamily="Segoe UI"
+                                                 Foreground="#FFFFFF" FontSize="14" FontWeight="Black" TextAlignment="Center"
+                                                 VerticalContentAlignment="Center" CharacterCasing="Upper" KeyDown="TxtManualToken_KeyDown"/>
                                         <TextBlock Text="KODE TOKEN" Foreground="#4D6F9B" FontSize="12" FontWeight="Bold"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                                             <TextBlock.Style>
@@ -264,9 +282,6 @@
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
-                                        <TextBox x:Name="TxtManualToken" Background="Transparent" BorderThickness="0"
-                                                 Foreground="#FFFFFF" FontSize="14" FontWeight="Black" TextAlignment="Center"
-                                                 CharacterCasing="Upper" KeyDown="TxtManualToken_KeyDown"/>
                                     </Grid>
                                 </Border>
                                 <Button Grid.Column="2" Content="Masuk ✓" Width="88" Click="BtnVerifyManual_Click" Cursor="Hand"
@@ -290,11 +305,11 @@
                     </Border>
                 </StackPanel>
 
-                <!-- PANEL 2: LOGIN PASSWORD BIASA -->
+                <!-- PANEL 2: LOGIN PASSWORD BIASA (100% BEBAS KLIK & BISA DIKETIK) -->
                 <StackPanel x:Name="PanelLoginPass" Visibility="Collapsed">
                     <TextBlock Text="🔑 Password Aplikasi:" Foreground="#A3C8F5" FontWeight="SemiBold" FontSize="11.5" Margin="2,0,0,5"/>
-                    <Border Background="#EB071126" BorderBrush="#800088FF" BorderThickness="1.4" CornerRadius="14" Padding="10,6" Margin="0,0,0,12">
-                        <Grid>
+                    <Border Background="#071126" BorderBrush="#800088FF" BorderThickness="1.4" CornerRadius="14" Padding="10,4" Margin="0,0,0,12">
+                        <Grid Height="36">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="10"/>
@@ -307,17 +322,19 @@
                             </Border>
 
                             <Grid Grid.Column="2">
-                                <TextBlock x:Name="TxtPassPlaceholder" Text="Default: 123456" Foreground="#4D6F9B" FontSize="13.5" FontWeight="SemiBold"
-                                           VerticalAlignment="Center" IsHitTestVisible="False"/>
-                                <PasswordBox x:Name="TxtPassword" Background="Transparent" BorderThickness="0"
+                                <PasswordBox x:Name="TxtPassword" Background="#071126" BorderThickness="0" FontFamily="Segoe UI"
                                              Foreground="#FFFFFF" FontSize="15" FontWeight="Bold" VerticalContentAlignment="Center"
-                                             CaretBrush="#00F0FF" PasswordChanged="TxtPassword_PasswordChanged" KeyDown="TxtPassword_KeyDown"/>
-                                <TextBox x:Name="TxtPasswordVisible" Visibility="Collapsed" Background="Transparent" BorderThickness="0"
+                                             CaretBrush="#00F0FF" PasswordChar="●"
+                                             PasswordChanged="TxtPassword_PasswordChanged" KeyDown="TxtPassword_KeyDown"/>
+                                <TextBox x:Name="TxtPasswordVisible" Visibility="Collapsed" Background="#071126" BorderThickness="0" FontFamily="Segoe UI"
                                          Foreground="#FFFFFF" FontSize="15" FontWeight="Bold" VerticalContentAlignment="Center"
-                                         CaretBrush="#00F0FF" TextChanged="TxtPasswordVisible_TextChanged" KeyDown="TxtPassword_KeyDown"/>
+                                         CaretBrush="#00F0FF"
+                                         TextChanged="TxtPasswordVisible_TextChanged" KeyDown="TxtPassword_KeyDown"/>
+                                <TextBlock x:Name="TxtPassPlaceholder" Text="Default: 123456" Foreground="#4D6F9B" FontSize="13.5" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" Margin="3,0,0,0" IsHitTestVisible="False"/>
                             </Grid>
 
-                            <Button x:Name="BtnTogglePass" Grid.Column="3" Content="👁" Width="30" Height="28" Background="Transparent"
+                            <Button x:Name="BtnTogglePass" Grid.Column="3" Content="👁" Width="32" Height="30" Background="Transparent"
                                     BorderThickness="0" Foreground="#8EB1DC" FontSize="14" Cursor="Hand" Click="BtnTogglePass_Click" ToolTip="Tampilkan / Sembunyikan Password"/>
                         </Grid>
                     </Border>
@@ -350,11 +367,11 @@
                     <TextBlock x:Name="TxtError" Foreground="#FF8A80" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" HorizontalAlignment="Center"/>
                 </Border>
 
-                <!-- Footer Keamanan & Versi Dinamis -->
+                <!-- Footer -->
                 <Border Margin="0,16,0,0" Padding="0,12,0,0" BorderBrush="#354D7EB8" BorderThickness="0,1,0,0">
                     <Grid>
                         <TextBlock Text="🛡️ Akses Terproteksi Admin" Foreground="#7FA3CE" FontSize="11" HorizontalAlignment="Left"/>
-                        <TextBlock x:Name="TxtLoginVersion" Text="● v1.0.26" Foreground="#00E5FF" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
+                        <TextBlock x:Name="TxtLoginVersion" Text="● v1.0.33" Foreground="#00E5FF" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
                     </Grid>
                 </Border>
             </StackPanel>

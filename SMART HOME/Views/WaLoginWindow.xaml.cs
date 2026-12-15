@@ -53,7 +53,6 @@ namespace SMART_HOME.Views
 
         private async void WaLoginWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            // 1. Tampilkan versi dinamis dari <Version> .csproj (InformationalVersion)
             var assembly = Assembly.GetExecutingAssembly();
             var infoAttr = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
             if (infoAttr != null && !string.IsNullOrWhiteSpace(infoAttr.InformationalVersion))
@@ -67,7 +66,6 @@ namespace SMART_HOME.Views
                 TxtLoginVersion.Text = ver != null ? $"● v{ver.Major}.{ver.Minor}.{ver.Build}" : "● v1.0.0";
             }
 
-            // 2. Muat nama pengguna terakhir jika pernah disimpan
             try
             {
                 if (File.Exists(UserProfileFile))
@@ -75,7 +73,6 @@ namespace SMART_HOME.Views
             }
             catch { }
 
-            // 3. Muat Nama Rumah & Tagline dinamis
             var (title, tagline) = await WhatsAppAuthService.GetAdminBrandingAsync();
             TxtBrandTitle.Text = title;
             TxtBrandTagline.Text = tagline;
@@ -107,9 +104,13 @@ namespace SMART_HOME.Views
             return "http://localhost:5000";
         }
 
-        private void Card_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        // Hanya area header atas yang bisa di-drag agar input di bawah bebas dari konflik mouse
+        private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.ChangedButton == MouseButton.Left) DragMove();
+            if (e.ChangedButton == MouseButton.Left)
+            {
+                try { DragMove(); } catch { }
+            }
         }
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
@@ -332,37 +333,44 @@ namespace SMART_HOME.Views
             }
         }
 
-        private void TabWa_Click(object sender, MouseButtonEventArgs e)
+        private void TabWa_Click(object sender, RoutedEventArgs e)
         {
             ErrorBox.Visibility = Visibility.Collapsed;
             PanelLoginWa.Visibility = Visibility.Visible;
             PanelLoginPass.Visibility = Visibility.Collapsed;
 
-            TabWaBorder.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0077FF"));
-            ((TextBlock)TabWaBorder.Child).Foreground = Brushes.White;
-            ((TextBlock)TabWaBorder.Child).FontWeight = FontWeights.Bold;
+            BtnTabWa.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0077FF"));
+            BtnTabWa.Foreground = Brushes.White;
+            BtnTabWa.FontWeight = FontWeights.Bold;
 
-            TabPassBorder.Background = Brushes.Transparent;
-            ((TextBlock)TabPassBorder.Child).Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
-            ((TextBlock)TabPassBorder.Child).FontWeight = FontWeights.SemiBold;
+            BtnTabPass.Background = Brushes.Transparent;
+            BtnTabPass.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
+            BtnTabPass.FontWeight = FontWeights.SemiBold;
+
+            Dispatcher.BeginInvoke(new Action(() => Keyboard.Focus(TxtPhone)), DispatcherPriority.Loaded);
         }
 
-        private void TabPass_Click(object sender, MouseButtonEventArgs e)
+        private void TabPass_Click(object sender, RoutedEventArgs e)
         {
             ErrorBox.Visibility = Visibility.Collapsed;
             PanelLoginWa.Visibility = Visibility.Collapsed;
             PanelLoginPass.Visibility = Visibility.Visible;
 
-            TabPassBorder.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0077FF"));
-            ((TextBlock)TabPassBorder.Child).Foreground = Brushes.White;
-            ((TextBlock)TabPassBorder.Child).FontWeight = FontWeights.Bold;
+            BtnTabPass.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0077FF"));
+            BtnTabPass.Foreground = Brushes.White;
+            BtnTabPass.FontWeight = FontWeights.Bold;
 
-            TabWaBorder.Background = Brushes.Transparent;
-            ((TextBlock)TabWaBorder.Child).Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
-            ((TextBlock)TabWaBorder.Child).FontWeight = FontWeights.SemiBold;
+            BtnTabWa.Background = Brushes.Transparent;
+            BtnTabWa.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
+            BtnTabWa.FontWeight = FontWeights.SemiBold;
+
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_isPasswordVisible) Keyboard.Focus(TxtPasswordVisible);
+                else Keyboard.Focus(TxtPassword);
+            }), DispatcherPriority.Loaded);
         }
 
-        // Toggle Tampilkan / Sembunyikan Password + Sinkronisasi Placeholder
         private void TxtPassword_PasswordChanged(object sender, RoutedEventArgs e)
         {
             if (!_isPasswordVisible)
@@ -389,6 +397,8 @@ namespace SMART_HOME.Views
                 TxtPassword.Visibility = Visibility.Collapsed;
                 TxtPasswordVisible.Visibility = Visibility.Visible;
                 BtnTogglePass.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00F0FF"));
+                Keyboard.Focus(TxtPasswordVisible);
+                TxtPasswordVisible.CaretIndex = TxtPasswordVisible.Text.Length;
             }
             else
             {
@@ -396,6 +406,7 @@ namespace SMART_HOME.Views
                 TxtPasswordVisible.Visibility = Visibility.Collapsed;
                 TxtPassword.Visibility = Visibility.Visible;
                 BtnTogglePass.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8EB1DC"));
+                Keyboard.Focus(TxtPassword);
             }
         }
 

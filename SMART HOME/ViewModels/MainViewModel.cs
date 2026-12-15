@@ -2,20 +2,23 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.IO;
 using System.IO.Ports;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.Input;
+using MQTTnet;
+using MQTTnet.Protocol;
 using SMART_HOME.Models;
 using SMART_HOME.Services;
 using SMART_HOME.Views;
-using System.IO;
-using System.Text.Json;
 
 namespace SMART_HOME.ViewModels
 {
@@ -26,6 +29,11 @@ namespace SMART_HOME.ViewModels
         private readonly StorageService _storage;
         private readonly DispatcherTimer _clockTimer;
         private readonly MqttSyncService _mqtt;
+
+        // Klien MQTT khusus pengirim perintah (/cmd/) langsung ke ESP32
+        private IMqttClient? _espCmdClient;
+        private readonly SemaphoreSlim _mqttCmdLock = new(1, 1);
+        private const string MqttTopicPrefix = "dinishome/dini_rahasia_99";
 
         private bool _isLoading = true;
         private string _lastAlertSentTime = string.Empty;
@@ -149,9 +157,11 @@ namespace SMART_HOME.ViewModels
         public bool IsAcOn { get => _isAcOn; set { _isAcOn = value; OnPropertyChanged(); } }
         public int AcTemp { get => _acTemp; set { _acTemp = value; OnPropertyChanged(); } }
 
-        // Badge Status Notifikasi
-        public string LampNotificationText => ActiveLampCount > 0 ? $"{ActiveLampCount} Nyala" : "Padam";
-        public bool HasActiveLamps => ActiveLampCount > 0;
+        public string LampNotificationText => RoomLamps.Any()
+                    ? (ActiveLampCount > 0 ? $"{ActiveLampCount} Nyala" : "Padam")
+                    : (IsLampOn ? "Nyala" : "Padam");
+
+        public bool HasActiveLamps => RoomLamps.Any() ? ActiveLampCount > 0 : IsLampOn;
         public string DoorLockBadgeText => IsDoorLocked ? "Terkunci" : "Terbuka";
         public string PumpBadgeText => IsPumpOn ? "Aktif" : "Mati";
         public string AcBadgeText => IsAcOn ? $"{AcTemp}°C (Nyala)" : "Mati";
@@ -194,7 +204,6 @@ namespace SMART_HOME.ViewModels
         public int TotalDeviceCount => AllDevices.Count;
         public int ActiveDeviceCount => AllDevices.Count(d => d.IsActive);
 
-        // Form Tambah Alat (Kosong, Siap Diisi Pengguna)
         private string _inputCategory = "Lampu";
         private string _inputName = string.Empty;
         private string _inputBrand = string.Empty;
@@ -259,7 +268,6 @@ namespace SMART_HOME.ViewModels
             _storage = new StorageService();
             var savedData = _storage.Load();
 
-            // 1. Muat Seluruh Data Tersimpan Asli (Tanpa Fallback Dummy)
             HouseCapacityWatt = savedData.HouseCapacityWatt;
             AcTemp = savedData.AcTemp > 0 ? savedData.AcTemp : 24;
             IsDoorLocked = savedData.IsDoorLocked;
@@ -299,23 +307,18 @@ namespace SMART_HOME.ViewModels
                 {
                     cam.StreamingStateChanged += OnAnyCameraStateChanged;
                     RegisteredCameras.Add(cam);
-                    if (cam.AutoConnect)
-                    {
-                        _ = cam.StartAsync();
-                    }
+                    if (cam.AutoConnect) _ = cam.StartAsync();
                 }
             }
 
-            // Buka kunci auto-save setelah seluruh data selesai dimuat
             _isLoading = false;
 
-            // 2. Inisialisasi Hardware Arduino & Webcam (Hanya Koneksikan Jika Port Sudah Pernah Dipilih)
             _arduino = new ArduinoSerialService();
             RefreshArduinoPorts();
             if (!string.IsNullOrWhiteSpace(SelectedPort))
             {
-                bool isConn = _arduino.Connect(SelectedPort, 9600);
-                ArduinoStatusText = isConn ? $"{SelectedPort} (9600 Baud) - Terhubung" : $"{SelectedPort} - Belum Terhubung";
+                bool isConn = _arduino.Connect(SelectedPort, 115200);
+                ArduinoStatusText = isConn ? $"{SelectedPort} (115200 Baud) - Terhubung" : $"{SelectedPort} - Belum Terhubung";
             }
             else
             {
@@ -323,7 +326,6 @@ namespace SMART_HOME.ViewModels
             }
             RefreshWebcams();
 
-            // 3. Perintah Buka Window / Form Terpisah
             OpenMainSettingsCommand = new RelayCommand(() =>
             {
                 var win = new MainSettingsWindow { DataContext = this, Owner = Application.Current.MainWindow };
@@ -378,8 +380,7 @@ namespace SMART_HOME.ViewModels
             {
                 foreach (var cam in RegisteredCameras.ToList())
                 {
-                    if (!cam.IsStreaming && !cam.IsServiceRunning)
-                        await cam.StartAsync();
+                    if (!cam.IsStreaming && !cam.IsServiceRunning) await cam.StartAsync();
                 }
                 OnAnyCameraStateChanged();
             });
@@ -388,13 +389,11 @@ namespace SMART_HOME.ViewModels
             {
                 foreach (var cam in RegisteredCameras.ToList())
                 {
-                    if (cam.IsStreaming || cam.IsServiceRunning)
-                        await cam.StopAsync();
+                    if (cam.IsStreaming || cam.IsServiceRunning) await cam.StopAsync();
                 }
                 OnAnyCameraStateChanged();
             });
 
-            // 4. Perintah Scan Port & Webcam
             RefreshPortsCommand = new RelayCommand(RefreshArduinoPorts);
             RefreshWebcamsCommand = new RelayCommand(RefreshWebcams);
             SaveCameraConfigCommand = new RelayCommand(SaveData);
@@ -403,12 +402,12 @@ namespace SMART_HOME.ViewModels
             {
                 if (string.IsNullOrWhiteSpace(SelectedPort)) return;
                 _arduino.Disconnect();
-                bool ok = _arduino.Connect(SelectedPort, 9600);
+                bool ok = _arduino.Connect(SelectedPort, 115200);
                 if (ok)
                 {
-                    ArduinoStatusText = $"{SelectedPort} (9600 Baud) - Terhubung";
+                    ArduinoStatusText = $"{SelectedPort} (115200 Baud) - Terhubung";
                     SaveData();
-                    MessageBox.Show($"Berhasil terhubung ke Arduino di {SelectedPort}!", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show($"Berhasil terhubung ke ESP32/Arduino di {SelectedPort}!", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else
                 {
@@ -417,7 +416,6 @@ namespace SMART_HOME.ViewModels
                 }
             });
 
-            // 5. Perintah Manajemen Daftar Kamera CCTV
             AddNewCameraCommand = new RelayCommand(async () =>
             {
                 if (string.IsNullOrWhiteSpace(InputCamName))
@@ -463,7 +461,7 @@ namespace SMART_HOME.ViewModels
                     bool ok = await cam.StartAsync();
                     if (!ok && cam.SourceType == "Webcam Laptop / USB")
                     {
-                        MessageBox.Show($"Gagal menyalakan webcam '{cam.WebcamName}'. Pastikan tidak sedang dipakai aplikasi lain.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show($"Gagal menyalakan webcam '{cam.WebcamName}'.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
                 OnAnyCameraStateChanged();
@@ -479,7 +477,7 @@ namespace SMART_HOME.ViewModels
                 OnPropertyChanged(nameof(CctvNotificationText));
             });
 
-            // 6. Perintah Kontrol Perangkat Utama
+            // ==================== 6. PERINTAH KONTROL PERANGKAT (LANGSUNG KIRIM KE ESP32 VIA MQTT + SERIAL) ====================
             ToggleDoorLockCommand = new RelayCommand(() =>
             {
                 IsDoorLocked = !IsDoorLocked;
@@ -489,9 +487,11 @@ namespace SMART_HOME.ViewModels
                 var lockDev = AllDevices.FirstOrDefault(d => d.Category == "Kunci Pintu");
                 if (lockDev != null) lockDev.IsActive = IsDoorLocked;
 
+                string cmdVal = IsDoorLocked ? "LOCK" : "UNLOCK";
                 _arduino.SendCommand(IsDoorLocked ? "LOCK:1" : "LOCK:0");
-                SaveData();
+                _ = SendMqttCommandToEspAsync("lock", cmdVal);
 
+                SaveData();
                 NotifyStatusChange("Kunci Pintu Utama", IsDoorLocked ? "TERKUNCI (AMAN) 🔒" : "TERBUKA 🔓");
             });
 
@@ -505,9 +505,11 @@ namespace SMART_HOME.ViewModels
                 if (pumpDev != null) pumpDev.IsActive = IsPumpOn;
 
                 RecalculatePowerSafety();
-                _arduino.SendCommand(IsPumpOn ? "PUMP:ON" : "PUMP:OFF");
-                SaveData();
+                string cmdVal = IsPumpOn ? "ON" : "OFF";
+                _arduino.SendCommand($"PUMP:{cmdVal}");
+                _ = SendMqttCommandToEspAsync("pump", cmdVal);
 
+                SaveData();
                 NotifyStatusChange("Pompa Air", IsPumpOn ? "MENYALA (ON) 🚰" : "MATI (OFF)");
             });
 
@@ -521,9 +523,12 @@ namespace SMART_HOME.ViewModels
                 if (acDev != null) acDev.IsActive = IsAcOn;
 
                 RecalculatePowerSafety();
-                _arduino.SendCommand(IsAcOn ? $"AC:ON:{AcTemp}" : "AC:OFF");
-                SaveData();
+                string cmdVal = IsAcOn ? "ON" : "OFF";
+                _arduino.SendCommand(IsAcOn ? $"AC:ON" : "AC:OFF");
+                _ = SendMqttCommandToEspAsync("ac", cmdVal);
+                if (IsAcOn) _ = SendMqttCommandToEspAsync("ac_temp", AcTemp.ToString());
 
+                SaveData();
                 NotifyStatusChange("AC Ruangan", IsAcOn ? $"MENYALA ({AcTemp}°C) ❄" : "MATI (OFF)");
             });
 
@@ -535,6 +540,7 @@ namespace SMART_HOME.ViewModels
                 if (IsAcOn)
                 {
                     _arduino.SendCommand($"AC:TEMP:{AcTemp}");
+                    _ = SendMqttCommandToEspAsync("ac_temp", AcTemp.ToString());
                     NotifyStatusChange("Suhu AC Ruangan", $"Dinaikkan ke {AcTemp}°C ❄");
                 }
                 SaveData();
@@ -548,6 +554,7 @@ namespace SMART_HOME.ViewModels
                 if (IsAcOn)
                 {
                     _arduino.SendCommand($"AC:TEMP:{AcTemp}");
+                    _ = SendMqttCommandToEspAsync("ac_temp", AcTemp.ToString());
                     NotifyStatusChange("Suhu AC Ruangan", $"Diturunkan ke {AcTemp}°C ❄");
                 }
                 SaveData();
@@ -563,33 +570,41 @@ namespace SMART_HOME.ViewModels
                 if (fanDev != null) fanDev.IsActive = IsFanOn;
 
                 RecalculatePowerSafety();
-                _arduino.SendCommand(IsFanOn ? "FAN:ON" : "FAN:OFF");
-                SaveData();
+                string cmdVal = IsFanOn ? "ON" : "OFF";
+                _arduino.SendCommand($"FAN:{cmdVal}");
+                _ = SendMqttCommandToEspAsync("fan", cmdVal);
 
+                SaveData();
                 NotifyStatusChange("Kipas Angin", IsFanOn ? "MENYALA (ON) 🌀" : "MATI (OFF)");
             });
 
             ToggleLampCommand = new RelayCommand(() =>
             {
-                if (!RoomLamps.Any())
-                {
-                    MessageBox.Show("Belum ada lampu terdaftar. Tambahkan di menu Pengaturan Peralatan terlebih dahulu.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
-                    return;
-                }
-
                 bool targetState = !IsLampOn;
-                foreach (var l in RoomLamps)
+                if (RoomLamps.Any())
                 {
-                    l.IsOn = targetState;
-                    var dev = AllDevices.FirstOrDefault(d => d.Id == l.DeviceId);
-                    if (dev != null) dev.IsActive = targetState;
+                    foreach (var l in RoomLamps)
+                    {
+                        l.IsOn = targetState;
+                        var dev = AllDevices.FirstOrDefault(d => d.Id == l.DeviceId);
+                        if (dev != null) dev.IsActive = targetState;
+                    }
+                    RecalculatePowerSafety();
+                }
+                else
+                {
+                    // Tetap izinkan kontrol langsung relay lampu utama ESP32 meskipun daftar kamar masih kosong
+                    IsLampOn = targetState;
+                    OnPropertyChanged(nameof(IsLampOn));
+                    OnPropertyChanged(nameof(LampNotificationText));
                 }
 
-                RecalculatePowerSafety();
-                _arduino.SendCommand($"LAMP:{(IsLampOn ? "ON" : "OFF")}");
-                SaveData();
+                string cmdVal = targetState ? "ON" : "OFF";
+                _arduino.SendCommand($"LAMP_{cmdVal}");
+                _ = SendMqttCommandToEspAsync("lamp", cmdVal);
 
-                NotifyStatusChange("Semua Lampu Rumah", IsLampOn ? "MENYALA (ON) 💡" : "PADAM (OFF)", $"{ActiveLampCount} Titik Aktif ({TotalLampWatt} W)");
+                SaveData();
+                NotifyStatusChange("Semua Lampu Rumah", targetState ? "MENYALA (ON) 💡" : "PADAM (OFF)", $"{ActiveLampCount} Titik Aktif ({TotalLampWatt} W)");
             });
 
             ToggleLampItemCommand = new RelayCommand<LampItem>(lamp =>
@@ -601,9 +616,15 @@ namespace SMART_HOME.ViewModels
                 if (dev != null) dev.IsActive = lamp.IsOn;
 
                 RecalculatePowerSafety();
+                string cmdVal = IsLampOn ? "ON" : "OFF";
                 _arduino.SendCommand($"LAMP_{(lamp.IsOn ? "ON" : "OFF")}");
-                SaveData();
+                _ = SendMqttCommandToEspAsync("lamp", cmdVal);
 
+                // Jika pin GPIO diisi (misal 23), kirim juga kontrol pin dinamis ke ESP32
+                if (int.TryParse(lamp.PinArduino, out int gpio) && gpio > 0)
+                    _ = SendMqttCommandToEspAsync($"pin/{gpio}", lamp.IsOn ? "ON" : "OFF");
+
+                SaveData();
                 NotifyStatusChange($"Lampu {lamp.RoomName}", lamp.IsOn ? "MENYALA (ON) 💡" : "PADAM (OFF)", $"{lamp.LampName} ({lamp.Watt} W)");
             });
 
@@ -617,8 +638,11 @@ namespace SMART_HOME.ViewModels
                     if (dev != null) dev.IsActive = on;
                 }
                 RecalculatePowerSafety();
-                SaveData();
+                string cmdVal = on ? "ON" : "OFF";
+                _arduino.SendCommand($"LAMP_{cmdVal}");
+                _ = SendMqttCommandToEspAsync("lamp", cmdVal);
 
+                SaveData();
                 NotifyStatusChange("Seluruh Lampu Ruangan", on ? "DINYALAKAN SEMUA (ON) 💡" : "DIMATIKAN SEMUA (OFF)", $"Total {ActiveLampCount} Titik ({TotalLampWatt} W)");
             });
 
@@ -636,8 +660,18 @@ namespace SMART_HOME.ViewModels
                 if (dev.Category == "Kipas") IsFanOn = dev.IsActive;
 
                 RecalculatePowerSafety();
-                SaveData();
 
+                string val = dev.IsActive ? "ON" : "OFF";
+                if (dev.Category == "Lampu") _ = SendMqttCommandToEspAsync("lamp", IsLampOn ? "ON" : "OFF");
+                else if (dev.Category == "Pompa Air") _ = SendMqttCommandToEspAsync("pump", val);
+                else if (dev.Category == "AC") _ = SendMqttCommandToEspAsync("ac", val);
+                else if (dev.Category == "Kipas") _ = SendMqttCommandToEspAsync("fan", val);
+                else if (dev.Category == "Kunci Pintu") _ = SendMqttCommandToEspAsync("lock", dev.IsActive ? "LOCK" : "UNLOCK");
+
+                if (int.TryParse(dev.PinArduino, out int gpio) && gpio > 0)
+                    _ = SendMqttCommandToEspAsync($"pin/{gpio}", val);
+
+                SaveData();
                 NotifyStatusChange($"{dev.DeviceName} ({dev.Room})", dev.IsActive ? "MENYALA (ON)" : "MATI (OFF)", $"Merk: {dev.Brand} | Daya: {dev.Watt} W");
             });
 
@@ -743,7 +777,6 @@ namespace SMART_HOME.ViewModels
                 SaveData();
 
                 NotifyStatusChange($"Agenda Baru ({cleanTime} WIB)", $"DIJADWALKAN: {newSchedule.Title}", $"Kategori: {newSchedule.Category}");
-
                 MessageBox.Show($"Jadwal '{newSchedule.Title}' jam {cleanTime} WIB berhasil disimpan & dikirim ke WA!", "Sukses", MessageBoxButton.OK, MessageBoxImage.Information);
             });
 
@@ -751,7 +784,6 @@ namespace SMART_HOME.ViewModels
             DeleteScheduleCommand = new RelayCommand<ScheduleItem>(sch => { if (sch != null) DailySchedules.Remove(sch); SaveData(); });
             SetModeCommand = new RelayCommand<string>(SetMode);
 
-            // Tombol "Kirim Status ke WA"
             SendStatusToWaCommand = new RelayCommand(async () =>
             {
                 if (string.IsNullOrWhiteSpace(WaTargetPhone) || string.IsNullOrWhiteSpace(WaToken))
@@ -768,7 +800,6 @@ namespace SMART_HOME.ViewModels
                     MessageBox.Show("Gagal mengirim WA. Periksa kembali Token API atau koneksi internet Anda.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             });
 
-            // Klik Kartu Agenda langsung kirim ke WA
             TriggerAgendaWaCommand = new RelayCommand<ScheduleItem>(async sch =>
             {
                 if (sch == null) return;
@@ -786,7 +817,6 @@ namespace SMART_HOME.ViewModels
                     MessageBox.Show("Gagal mengirim pesan WA. Cek koneksi atau Token Fonnte.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             });
 
-            // 8. Timer Real-Time (Jam, Tanggal Indo, Status Internet, Jadwal & Overload)
             var cultureIndo = new CultureInfo("id-ID");
             _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             _clockTimer.Tick += async (s, e) =>
@@ -797,7 +827,6 @@ namespace SMART_HOME.ViewModels
                 IsOnline = NetworkInterface.GetIsNetworkAvailable();
 
                 string currentMinute = DateTime.Now.ToString("HH:mm");
-
                 if (currentMinute != _lastAlertSentTime)
                 {
                     _lastAlertSentTime = currentMinute;
@@ -825,10 +854,81 @@ namespace SMART_HOME.ViewModels
             _clockTimer.Start();
 
             LoadBrandingFromStorage();
-
             RecalculatePowerSafety();
             _mqtt = new MqttSyncService(this);
             _ = _mqtt.StartAsync();
+
+            _mqtt = new MqttSyncService(this);
+            _ = _mqtt.StartAsync();
+            _ = EnsureEspCmdClientConnectedAsync();
+        }
+
+        private async Task EnsureEspCmdClientConnectedAsync()
+        {
+            await _mqttCmdLock.WaitAsync();
+            try
+            {
+                if (_espCmdClient == null)
+                    _espCmdClient = new MqttClientFactory().CreateMqttClient();
+
+                if (!_espCmdClient.IsConnected)
+                {
+                    var opts = new MqttClientOptionsBuilder()
+                        .WithTcpServer("broker.emqx.io", 1883)
+                        .WithClientId($"wpf_cmd_{Guid.NewGuid():N}"[..16])
+                        .WithCleanStart(true)
+                        .Build();
+                    await _espCmdClient.ConnectAsync(opts);
+                }
+            }
+            catch { }
+            finally { _mqttCmdLock.Release(); }
+        }
+
+        // ==================== PENGIRIM PERINTAH LANGSUNG KE ESP32 VIA CLOUD MQTT ====================
+        private async Task SendMqttCommandToEspAsync(string subTopic, string value)
+        {
+            await _mqttCmdLock.WaitAsync();
+            try
+            {
+                if (_espCmdClient == null)
+                {
+                    var factory = new MqttClientFactory();
+                    _espCmdClient = factory.CreateMqttClient();
+                }
+
+                if (!_espCmdClient.IsConnected)
+                {
+                    var opts = new MqttClientOptionsBuilder()
+                        .WithTcpServer("broker.emqx.io", 1883)
+                        .WithClientId($"wpf_cmd_{Guid.NewGuid():N}"[..16])
+                        .WithCleanStart(true)
+                        .Build();
+                    await _espCmdClient.ConnectAsync(opts);
+                }
+
+                // 1. Kirim ke /cmd/ agar langsung dieksekusi oleh ESP32 + Arduino Mega!
+                var cmdMsg = new MqttApplicationMessageBuilder()
+                    .WithTopic($"{MqttTopicPrefix}/cmd/{subTopic}")
+                    .WithPayload(value)
+                    .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
+                    .Build();
+                await _espCmdClient.PublishAsync(cmdMsg);
+
+                // 2. Kirim ke /state/ (retained) agar Web & HP Android ikut terupdate instan!
+                var stateMsg = new MqttApplicationMessageBuilder()
+                    .WithTopic($"{MqttTopicPrefix}/state/{subTopic}")
+                    .WithPayload(value)
+                    .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
+                    .WithRetainFlag(true)
+                    .Build();
+                await _espCmdClient.PublishAsync(stateMsg);
+            }
+            catch { }
+            finally
+            {
+                _mqttCmdLock.Release();
+            }
         }
 
         private void OnAnyCameraStateChanged()
@@ -841,22 +941,13 @@ namespace SMART_HOME.ViewModels
         private static string NormalizeTimeFormat(string rawTime)
         {
             if (string.IsNullOrWhiteSpace(rawTime)) return "00:00";
-
             string cleaned = rawTime.Trim().Replace('.', ':').Replace(' ', ':').Replace('-', ':');
-
             if (!cleaned.Contains(':') && cleaned.Length == 4 && int.TryParse(cleaned, out _))
-            {
                 cleaned = cleaned.Insert(2, ":");
-            }
-
             if (TimeSpan.TryParse(cleaned, out TimeSpan ts))
-            {
                 return ts.ToString(@"hh\:mm");
-            }
-
             return rawTime.Trim();
         }
-
 
         public void LoadBrandingFromStorage()
         {
@@ -878,11 +969,8 @@ namespace SMART_HOME.ViewModels
 
                 if (latestApp != null)
                 {
-                    if (!string.IsNullOrWhiteSpace(latestApp.CustomAppTitle))
-                        HouseTitle = latestApp.CustomAppTitle;
-
-                    if (!string.IsNullOrWhiteSpace(latestApp.CustomTagline))
-                        HouseTagline = latestApp.CustomTagline;
+                    if (!string.IsNullOrWhiteSpace(latestApp.CustomAppTitle)) HouseTitle = latestApp.CustomAppTitle;
+                    if (!string.IsNullOrWhiteSpace(latestApp.CustomTagline)) HouseTagline = latestApp.CustomTagline;
                 }
             }
             catch { }
@@ -993,7 +1081,11 @@ namespace SMART_HOME.ViewModels
         {
             CurrentTotalWatt = AllDevices.Where(d => d.IsActive).Sum(d => d.Watt);
             IsOverloaded = HouseCapacityWatt > 0 && CurrentTotalWatt > HouseCapacityWatt;
-            IsLampOn = RoomLamps.Any(l => l.IsOn);
+
+            if (RoomLamps.Any())
+            {
+                IsLampOn = RoomLamps.Any(l => l.IsOn);
+            }
 
             OnPropertyChanged(nameof(TotalLampCount));
             OnPropertyChanged(nameof(ActiveLampCount));
@@ -1024,9 +1116,11 @@ namespace SMART_HOME.ViewModels
                 case "Night":
                     IsDoorLocked = true;
                     foreach (var l in RoomLamps) l.IsOn = false;
+                    _ = SendMqttCommandToEspAsync("lock", "LOCK");
                     break;
             }
             RecalculatePowerSafety();
+            _ = SendMqttCommandToEspAsync("lamp", IsLampOn ? "ON" : "OFF");
             SaveData();
             NotifyStatusChange($"Mode Cepat ({mode})", "DIAKTIFKAN");
         }

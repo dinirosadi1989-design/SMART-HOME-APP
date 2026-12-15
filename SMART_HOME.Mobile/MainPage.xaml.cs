@@ -26,6 +26,21 @@ namespace SMART_HOME.Mobile
         {
             InitializeComponent();
 
+#if ANDROID
+            // Menghubungkan callback PiP dari MainActivity ke SmartHomeWebView
+            MainActivity.ExecuteJsOnWebView = (js) =>
+            {
+                MainThread.BeginInvokeOnMainThread(async () =>
+                {
+                    try
+                    {
+                        await SmartHomeWebView.EvaluateJavaScriptAsync(js);
+                    }
+                    catch { }
+                });
+            };
+#endif
+
             SmartHomeWebView.Navigated += async (s, e) =>
             {
                 await InjectAppVersionAsync();
@@ -148,7 +163,24 @@ namespace SMART_HOME.Mobile
                     string rawQuery = qIdx >= 0 ? rawPath[qIdx..] : "";
                     if (qIdx >= 0) rawPath = rawPath[..qIdx];
 
-                    // ENDPOINT BARU: Membuka URL Download APK lewat Chrome HP tanpa sentuh WebView
+                    // ENDPOINT PIP: Mengecilkan aplikasi menjadi jendela mengambang ala YouTube
+                    if (rawPath.StartsWith("/api/enter-pip", StringComparison.OrdinalIgnoreCase))
+                    {
+#if ANDROID
+                        MainThread.BeginInvokeOnMainThread(() =>
+                        {
+                            (Platform.CurrentActivity as MainActivity)?.EnterSmartHomePip();
+                        });
+#endif
+                        byte[] pipBody = Encoding.UTF8.GetBytes("{\"ok\":true}");
+                        string pipHdr = $"HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: application/json\r\nContent-Length: {pipBody.Length}\r\nConnection: close\r\n\r\n";
+                        await stream.WriteAsync(Encoding.ASCII.GetBytes(pipHdr));
+                        await stream.WriteAsync(pipBody);
+                        await stream.FlushAsync();
+                        return;
+                    }
+
+                    // ENDPOINT: Membuka URL Download APK lewat Chrome HP tanpa sentuh WebView
                     if (rawPath.StartsWith("/api/open-url", StringComparison.OrdinalIgnoreCase))
                     {
                         string targetUrl = "";

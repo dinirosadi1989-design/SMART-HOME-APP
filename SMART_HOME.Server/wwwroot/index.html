@@ -31,7 +31,8 @@
 
         html, body {
             width: 100%;
-            min-height: 100%;
+            max-width: 100vw;
+            min-height: 100dvh;
             font-family: 'Segoe UI', Poppins, Arial, sans-serif;
             color: #ffffff;
             background: radial-gradient(ellipse at 50% 12%, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
@@ -43,6 +44,11 @@
         #dashboardScreen.hidden,
         .modal-backdrop.hidden {
             display: none !important;
+        }
+
+        /* Mencegah kolom grid meluber / terpotong di layar Web maupun Android */
+        #dashboardScreen, #dashboardScreen > *, .row-1 > *, .row-2 > *, .row-3 > *, .cat-group, .glass-card, .widget-pad, .marquee-bar, .agenda-scroll {
+            min-width: 0;
         }
 
         ::-webkit-scrollbar {
@@ -104,6 +110,7 @@
             flex-direction: column;
             gap: 8px;
             max-width: 340px;
+            pointer-events: none;
         }
 
         .toast-item {
@@ -140,7 +147,7 @@
         }
 
         .brand-title {
-            font-size: clamp(24px, 2.5vw, 32px);
+            font-size: clamp(22px, 2.3vw, 30px);
             font-weight: 900;
             font-style: italic;
             background: linear-gradient(180deg, #ffffff 15%, #90E0FF 65%, #1EA8FF 100%);
@@ -153,7 +160,7 @@
 
         .brand-sub {
             font-family: 'Segoe Script', 'Brush Script MT', cursive, 'Segoe UI';
-            font-size: 13.5px;
+            font-size: 13px;
             color: #CFE6FF;
             font-weight: 600;
             margin-top: 1px;
@@ -215,7 +222,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 16px;
         }
 
         .auth-card-pro {
@@ -223,7 +230,7 @@
             max-width: 420px;
             background: linear-gradient(160deg, rgba(16, 36, 74, 0.92) 0%, rgba(7, 17, 40, 0.96) 60%, rgba(4, 10, 26, 0.98) 100%);
             border-radius: 28px;
-            padding: 30px 26px 22px;
+            padding: 28px 24px 20px;
             position: relative;
             overflow: hidden;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(0, 170, 255, 0.22);
@@ -233,8 +240,8 @@
         }
 
         .auth-logo-ring {
-            width: 72px;
-            height: 72px;
+            width: 70px;
+            height: 70px;
             margin: 0 auto 12px;
             border-radius: 22px;
             background: linear-gradient(145deg, rgba(0, 95, 255, 0.25), rgba(0, 240, 255, 0.08));
@@ -392,11 +399,11 @@
             position: relative;
             z-index: 5;
             width: 100%;
-            min-height: 100vh;
-            padding: 14px 24px 20px;
+            min-height: 100dvh;
+            padding: 12px 18px 18px;
             display: grid;
             grid-template-rows: auto auto 1.25fr 1.25fr 0.95fr;
-            gap: 14px;
+            gap: 12px;
         }
 
         .glass-card {
@@ -406,7 +413,7 @@
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.14);
             position: relative;
             overflow: hidden;
-            transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s;
             backdrop-filter: blur(12px);
         }
 
@@ -421,26 +428,26 @@
                 pointer-events: none;
             }
 
-        /* HEADER BERSIH & RINGKAS */
         .header-top {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
+            gap: 10px;
             padding: 0 2px;
         }
 
         .header-brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         .house-logo {
-            width: 46px;
-            height: 42px;
+            width: 42px;
+            height: 38px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -451,25 +458,26 @@
         .clock-box {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
+            flex-shrink: 0;
         }
 
         .clock-sep {
             width: 1.5px;
-            height: 32px;
+            height: 28px;
             background: rgba(112, 168, 232, 0.35);
             border-radius: 2px;
         }
 
         .clock-time {
-            font-size: clamp(26px, 2.6vw, 36px);
+            font-size: clamp(24px, 2.3vw, 32px);
             font-weight: 900;
             letter-spacing: 0.5px;
             line-height: 1;
         }
 
         .clock-date {
-            font-size: 12.5px;
+            font-size: 12px;
             color: #CFE4FF;
             line-height: 1.3;
         }
@@ -479,18 +487,19 @@
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
+            justify-content: flex-end;
         }
 
-        /* KAPSUL STATUS TERPADU (Menggabungkan 3 pill menjadi 1 kapsul rapi!) */
         .unified-status-capsule {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
             background: rgba(10, 26, 58, 0.78);
             border: 1px solid rgba(56, 200, 255, 0.32);
-            padding: 7px 14px;
+            padding: 6px 12px;
             border-radius: 99px;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
             backdrop-filter: blur(10px);
         }
@@ -498,12 +507,13 @@
         .status-seg {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
+            white-space: nowrap;
         }
 
         .status-divider {
             width: 1px;
-            height: 14px;
+            height: 12px;
             background: rgba(120, 170, 230, 0.3);
         }
 
@@ -533,19 +543,20 @@
         }
 
         .btn-main-settings {
-            padding: 8px 16px;
+            padding: 7px 14px;
             border-radius: 99px;
             border: 1px solid rgba(0, 240, 255, 0.65);
             background: linear-gradient(135deg, rgba(16, 58, 130, 0.9), rgba(14, 88, 190, 0.9));
             color: #ffffff;
             font-weight: 700;
-            font-size: 12.5px;
+            font-size: 12px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
             transition: 0.2s;
             box-shadow: 0 4px 14px rgba(0, 150, 255, 0.25);
+            white-space: nowrap;
         }
 
             .btn-main-settings:hover {
@@ -555,21 +566,47 @@
             }
 
         .btn-icon-only {
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             border: 1px solid rgba(56, 200, 255, 0.35);
             background: rgba(12, 32, 70, 0.78);
             color: #E2F1FF;
-            font-size: 15px;
+            font-size: 14px;
             cursor: pointer;
             transition: 0.2s;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
 
             .btn-icon-only:hover {
+                background: rgba(24, 64, 133, 0.95);
+                border-color: #00F0FF;
+            }
+
+        /* Label kecil untuk tombol header */
+        .btn-icon-label {
+            height: 34px;
+            padding: 0 11px;
+            border-radius: 99px;
+            border: 1px solid rgba(56, 200, 255, 0.35);
+            background: rgba(12, 32, 70, 0.78);
+            color: #E2F1FF;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+            .btn-icon-label:hover {
                 background: rgba(24, 64, 133, 0.95);
                 border-color: #00F0FF;
             }
@@ -606,7 +643,7 @@
             }
 
         .marquee-bar {
-            height: 30px;
+            height: 28px;
             border-radius: 99px;
             background: rgba(6, 20, 48, 0.72);
             border: 1px solid rgba(0, 240, 255, 0.22);
@@ -634,6 +671,7 @@
         .marquee-track-wrap {
             flex: 1;
             overflow: hidden;
+            min-width: 0;
         }
 
         .marquee-track {
@@ -663,12 +701,12 @@
         .row-1 {
             display: grid;
             grid-template-columns: 1fr 1.38fr 0.86fr;
-            gap: 14px;
+            gap: 12px;
             min-height: 0;
         }
 
         .widget-pad {
-            padding: 15px 18px;
+            padding: 14px 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -679,7 +717,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 700;
             gap: 8px;
             color: #E8F4FF;
@@ -688,7 +726,7 @@
         .widget-title-left {
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
         }
 
         .climate-grid {
@@ -704,18 +742,18 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .divider-v {
             width: 1px;
-            height: 60px;
+            height: 56px;
             background: rgba(77, 126, 184, 0.35);
             margin: 0 auto;
         }
 
         .climate-val {
-            font-size: clamp(30px, 3vw, 42px);
+            font-size: clamp(28px, 2.8vw, 40px);
             font-weight: 900;
             line-height: 1;
         }
@@ -739,8 +777,8 @@
 
         .cctv-preview {
             flex: 1;
-            min-height: 140px;
-            max-height: 190px;
+            min-height: 135px;
+            max-height: 185px;
             margin-top: 10px;
             border-radius: 16px;
             background: #051024;
@@ -825,7 +863,7 @@
             flex-direction: column;
             justify-content: center;
             gap: 4px;
-            font-size: 12.5px;
+            font-size: 12.2px;
             flex: 1;
             margin-top: 6px;
         }
@@ -834,7 +872,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 3px 0;
+            padding: 2.5px 0;
             border-bottom: 1px solid rgba(45, 85, 140, 0.18);
         }
 
@@ -842,11 +880,11 @@
                 border-bottom: none;
             }
 
-        /* ROW 2: KARTU PERALATAN LEBIH BERSIH & ELEGAN */
+        /* ROW 2 */
         .row-2 {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr 1fr 2fr;
-            gap: 12px;
+            gap: 10px;
             min-height: 0;
         }
 
@@ -857,16 +895,16 @@
             height: 100%;
         }
 
-        /* Label Kategori Tipis & Minimalis (Tanpa kotak berat) */
         .cat-header {
             padding: 2px 6px;
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 800;
             color: rgba(140, 215, 255, 0.78);
-            letter-spacing: 0.9px;
+            letter-spacing: 0.8px;
             display: flex;
             align-items: center;
             gap: 6px;
+            white-space: nowrap;
         }
 
             .cat-header::after {
@@ -878,7 +916,7 @@
 
         .cat-cards {
             display: grid;
-            gap: 12px;
+            gap: 10px;
             flex: 1;
         }
 
@@ -887,7 +925,7 @@
             }
 
         .device-card {
-            padding: 14px 14px 16px;
+            padding: 12px 10px 14px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -895,7 +933,7 @@
             height: 100%;
             text-align: center;
         }
-            /* Hanya kartu yang sedang AKTIF menyala neon cerah */
+
             .device-card.is-active {
                 border-color: var(--border-active);
                 background: linear-gradient(165deg, rgba(24, 62, 122, 0.92) 0%, rgba(12, 34, 72, 0.95) 60%, rgba(7, 20, 44, 0.98) 100%);
@@ -910,9 +948,9 @@
         }
 
         .dev-badge {
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 700;
-            padding: 3px 9px;
+            padding: 3px 8px;
             border-radius: 99px;
             background: rgba(255,255,255,0.06);
             color: #8BA9CE;
@@ -968,7 +1006,6 @@
                     background: #FF3B30;
                 }
 
-        /* Tombol Gear Subtle (tidak berbingkai tebal) */
         .gear-btn {
             width: 26px;
             height: 26px;
@@ -988,21 +1025,22 @@
                 color: #00F0FF;
             }
 
+        /* Ikon murni visual (tidak sensitif saat scroll sentuh) */
         .dev-icon-wrap {
-            width: 84px;
-            height: 76px;
+            width: 78px;
+            height: 70px;
             display: flex;
             align-items: center;
             justify-content: center;
             position: relative;
             transition: 0.3s;
-            cursor: pointer;
+            pointer-events: none;
         }
 
         .dev-aura {
             position: absolute;
-            width: 58px;
-            height: 58px;
+            width: 54px;
+            height: 54px;
             border-radius: 50%;
             filter: blur(16px);
             opacity: 0;
@@ -1011,8 +1049,8 @@
         }
 
         .dev-icon-wrap svg {
-            width: 68px;
-            height: 68px;
+            width: 64px;
+            height: 64px;
             opacity: 0.42;
             transition: 0.3s;
             position: relative;
@@ -1079,14 +1117,14 @@
         }
 
         .dev-name {
-            font-size: 14.5px;
+            font-size: 14px;
             font-weight: 800;
             margin-bottom: 2px;
             color: #F0F7FF;
         }
 
         .dev-sublink {
-            font-size: 11px;
+            font-size: 10.5px;
             color: #7DA2CC;
             cursor: pointer;
             margin-bottom: 8px;
@@ -1098,14 +1136,14 @@
             }
 
         .toggle-pill {
-            width: 96px;
+            width: 92px;
             height: 34px;
             border-radius: 99px;
             border: 1px solid rgba(110, 150, 200, 0.28);
             background: rgba(16, 28, 48, 0.9);
             color: #8EB1DC;
             font-weight: 800;
-            font-size: 12.5px;
+            font-size: 12px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -1113,10 +1151,11 @@
             padding: 0 7px;
             transition: 0.22s;
             white-space: nowrap;
+            touch-action: manipulation;
         }
 
             .toggle-pill:active {
-                transform: scale(0.96);
+                transform: scale(0.95);
             }
 
             .toggle-pill .knob {
@@ -1136,19 +1175,20 @@
             }
 
         .lock-pill {
-            min-width: 114px;
-            padding: 0 14px;
+            min-width: 108px;
+            padding: 0 12px;
             height: 34px;
             border-radius: 99px;
             font-weight: 800;
-            font-size: 12px;
+            font-size: 11.5px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
             white-space: nowrap;
             transition: 0.2s;
+            touch-action: manipulation;
         }
 
             .lock-pill.safe {
@@ -1164,7 +1204,7 @@
             }
 
         .ac-ctrl {
-            width: 112px;
+            width: 108px;
             height: 34px;
             border-radius: 99px;
             border: 1px solid rgba(110, 150, 200, 0.28);
@@ -1174,6 +1214,7 @@
             justify-content: space-between;
             padding: 0 6px;
             transition: 0.22s;
+            touch-action: manipulation;
         }
 
             .ac-ctrl.on {
@@ -1189,14 +1230,14 @@
                 font-weight: 800;
                 font-size: 13px;
                 cursor: pointer;
-                padding: 4px 7px;
+                padding: 4px 6px;
             }
 
         /* ROW 3 */
         .row-3 {
             display: grid;
             grid-template-columns: 1.15fr 0.9fr 0.95fr 0.92fr;
-            gap: 14px;
+            gap: 12px;
             min-height: 0;
         }
 
@@ -1204,21 +1245,21 @@
             display: flex;
             align-items: center;
             justify-content: flex-start;
-            gap: 10px;
+            gap: 8px;
             overflow-x: auto;
             padding: 6px 2px 4px;
             flex: 1;
         }
 
         .agenda-card {
-            min-width: 112px;
-            max-width: 126px;
-            height: 104px;
+            min-width: 108px;
+            max-width: 122px;
+            height: 100px;
             flex-shrink: 0;
             background: rgba(12, 58, 128, 0.65);
             border: 1px solid rgba(82, 212, 255, 0.45);
             border-radius: 16px;
-            padding: 10px 8px;
+            padding: 8px;
             text-align: center;
             cursor: pointer;
             display: flex;
@@ -1242,13 +1283,13 @@
         }
 
         .agenda-title {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
             color: #fff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 100px;
+            max-width: 98px;
         }
 
         .agenda-cat {
@@ -1256,13 +1297,12 @@
             color: #BFE8FF;
         }
 
-        /* LIST PENGGUNA / KELUARGA AKTIF */
         .presence-list {
             display: flex;
             flex-direction: column;
             gap: 6px;
             overflow-y: auto;
-            max-height: 120px;
+            max-height: 115px;
             margin-top: 8px;
             padding-right: 4px;
             flex: 1;
@@ -1302,15 +1342,16 @@
 
         .btn-wa-green {
             width: 100%;
-            padding: 9px 14px;
+            padding: 9px 12px;
             border-radius: 12px;
             background: linear-gradient(135deg, #007A33, #00A844);
             border: 1px solid rgba(0, 255, 102, 0.55);
             color: #fff;
             font-weight: 700;
-            font-size: 12.5px;
+            font-size: 12px;
             cursor: pointer;
             transition: 0.2s;
+            touch-action: manipulation;
         }
 
             .btn-wa-green:hover {
@@ -1342,13 +1383,13 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 14px;
         }
 
         .wpf-window-box {
             width: 100%;
             max-width: 920px;
-            max-height: 90vh;
+            max-height: 90dvh;
             background: var(--card-bg);
             border: 1.5px solid rgba(56, 200, 255, 0.45);
             border-radius: 26px;
@@ -1356,14 +1397,14 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            padding: 24px;
+            padding: 22px;
         }
 
         .wpf-win-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .wpf-icon-badge {
@@ -1377,7 +1418,7 @@
             justify-content: center;
             font-size: 22px;
             color: #00E5FF;
-            margin-right: 14px;
+            margin-right: 12px;
             flex-shrink: 0;
         }
 
@@ -1394,6 +1435,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
 
             .btn-win-close:hover {
@@ -1450,7 +1492,245 @@
             margin-top: 10px;
         }
 
-        /* RESPONSIVE MOBILE */
+        /* === MINI PLAYER & ANDROID YOUTUBE-STYLE PIP === */
+        #miniPlayerDock {
+            position: fixed;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            width: calc(100% - 20px);
+            max-width: 480px;
+            z-index: 180;
+            background: linear-gradient(160deg, rgba(14, 38, 82, 0.96) 0%, rgba(6, 17, 42, 0.98) 100%);
+            border: 1.5px solid rgba(0, 240, 255, 0.75);
+            border-radius: 22px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 180, 255, 0.35);
+            backdrop-filter: blur(18px);
+            padding: 12px 14px;
+            transition: all 0.25s ease;
+        }
+
+            #miniPlayerDock.is-bar-collapsed {
+                border-radius: 99px;
+                padding: 8px 12px;
+            }
+
+        .mp-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .mp-cover-pulse {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0055FF, #00E5FF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
+            cursor: pointer;
+        }
+
+        .mp-info {
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .mp-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mp-sub {
+            font-size: 11px;
+            color: #70EFFF;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 1px;
+        }
+
+        .mp-win-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .mp-icon-btn {
+            min-width: 44px;
+            height: 38px;
+            padding: 3px 7px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            background: rgba(16, 48, 102, 0.85);
+            color: #fff;
+            cursor: pointer;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            line-height: 1;
+            touch-action: manipulation;
+        }
+
+            .mp-icon-btn:active {
+                transform: scale(0.92);
+            }
+
+            .mp-icon-btn .mp-ic {
+                font-size: 13px;
+            }
+
+            .mp-icon-btn .mp-lb {
+                font-size: 8.5px;
+                font-weight: 700;
+                color: #9ADFFF;
+                letter-spacing: 0.2px;
+            }
+
+            .mp-icon-btn:active {
+                transform: scale(0.92);
+            }
+
+        .mp-active-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(56, 200, 255, 0.22);
+        }
+
+        .mp-chip {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 99px;
+            background: rgba(0, 255, 102, 0.14);
+            border: 1px solid rgba(0, 255, 102, 0.45);
+            color: #70FFB0;
+        }
+
+            .mp-chip.warn {
+                background: rgba(255, 82, 82, 0.18);
+                border-color: rgba(255, 82, 82, 0.6);
+                color: #FF8A80;
+            }
+
+            .mp-chip.off {
+                background: rgba(255, 255, 255, 0.06);
+                border-color: rgba(142, 177, 220, 0.25);
+                color: #8EB1DC;
+            }
+
+        .mp-controls-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .mp-ctrl-btn {
+            padding: 8px 4px;
+            border-radius: 12px;
+            border: 1px solid rgba(82, 180, 255, 0.28);
+            background: rgba(12, 28, 58, 0.9);
+            color: #9EC5F8;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            touch-action: manipulation;
+        }
+
+            .mp-ctrl-btn:active {
+                transform: scale(0.95);
+            }
+
+            .mp-ctrl-btn.on {
+                background: linear-gradient(135deg, #0055FF, #0099FF);
+                border-color: #00F0FF;
+                color: #fff;
+                box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+            }
+
+        /* Saat Mini-Player diaktifkan di dalam aplikasi */
+        body.mini-player-active #dashboardScreen {
+            display: none !important;
+        }
+
+        /* Saat masuk mode Picture-in-Picture (PiP) Android ala YouTube */
+        body.android-pip-mode .aura-tl,
+        body.android-pip-mode .aura-br,
+        body.android-pip-mode .neon-waves,
+        body.android-pip-mode #toastBox {
+            display: none !important;
+        }
+
+        body.android-pip-mode #miniPlayerDock {
+            inset: 0 !important;
+            left: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            max-width: 100vw !important;
+            height: 100vh !important;
+            transform: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            display: flex !important;
+            flex-direction: column;
+            justify-content: center;
+            padding: 8px 10px !important;
+        }
+
+        body.android-pip-mode .mp-cover-pulse {
+            width: 30px;
+            height: 30px;
+            font-size: 15px;
+            border-radius: 9px;
+        }
+
+        body.android-pip-mode .mp-title {
+            font-size: 11.5px;
+        }
+
+        body.android-pip-mode .mp-sub {
+            font-size: 10px;
+        }
+
+        body.android-pip-mode .mp-active-chips {
+            margin-top: 6px;
+            padding-top: 6px;
+            gap: 4px;
+        }
+
+        body.android-pip-mode .mp-chip {
+            font-size: 9.5px;
+            padding: 2px 7px;
+        }
+
+        body.android-pip-mode .mp-win-btns,
+        body.android-pip-mode .mp-controls-row {
+            display: none !important;
+        }
+
+        /* RESPONSIVE TABLET & MOBILE */
         @media (max-width: 1200px) {
             #dashboardScreen:not(.hidden) {
                 grid-template-rows: auto;
@@ -1471,10 +1751,6 @@
         }
 
         @media (max-width: 680px) {
-            #dashboardScreen, #dashboardScreen > *, .row-1, .row-2, .row-3, .cat-group, .glass-card, .widget-pad, .marquee-bar, .agenda-scroll {
-                min-width: 0;
-            }
-
             #wpfFrameBackdrop {
                 padding: 4px !important;
             }
@@ -1489,6 +1765,8 @@
             .wpf-window-box {
                 max-height: 92dvh !important;
                 overflow-y: auto !important;
+                padding: 14px !important;
+                border-radius: 20px !important;
             }
 
             #dashboardScreen:not(.hidden) {
@@ -1599,7 +1877,7 @@
             }
 
             .device-card {
-                min-height: 174px !important;
+                min-height: 170px !important;
                 padding: 10px 8px 12px !important;
                 border-radius: 18px !important;
             }
@@ -1616,13 +1894,13 @@
             }
 
             .dev-icon-wrap {
-                width: 60px !important;
-                height: 56px !important;
+                width: 58px !important;
+                height: 54px !important;
             }
 
                 .dev-icon-wrap svg {
-                    width: 50px !important;
-                    height: 50px !important;
+                    width: 48px !important;
+                    height: 48px !important;
                 }
 
             .dev-name {
@@ -1660,11 +1938,6 @@
 
             .launchpad-grid {
                 grid-template-columns: 1fr;
-            }
-
-            .wpf-window-box {
-                padding: 14px !important;
-                border-radius: 20px !important;
             }
         }
     </style>
@@ -1801,8 +2074,8 @@
                 <div style="display:flex; align-items:center; gap:12px;">
                     <div style="width:40px; height:40px; border-radius:12px; background:#16284F; border:1px solid #00E5FF; display:flex; align-items:center; justify-content:center; font-size:20px;">📱</div>
                     <div>
-                        <h3 id="updatePlatformTitle" style="font-size:17px; font-weight:800; color:#fff;">Update APK Tersedia!</h3>
-                        <p id="updatePlatformSub" style="font-size:11.5px; color:#8EB1DC;">Versi baru siap diunduh &amp; dipasang</p>
+                        <h3 id="updatePlatformTitle" style="font-size:17px; font-weight:800; color:#fff;">Update APK Android Tersedia!</h3>
+                        <p id="updatePlatformSub" style="font-size:11.5px; color:#8EB1DC;">Versi baru siap diunduh &amp; dipasang di HP Anda</p>
                     </div>
                 </div>
                 <button class="btn-win-close" onclick="closeWebUpdateModal()">✕</button>
@@ -1850,11 +2123,10 @@
 
     <!-- 2. DASHBOARD SCREEN -->
     <main id="dashboardScreen" class="hidden">
-        <!-- HEADER BERSIH & RINGKAS -->
         <header class="header-top">
             <div class="header-brand" onclick="openWindowModal('mainSettings')">
                 <div class="house-logo">
-                    <svg viewBox="0 0 64 60" width="46" height="42">
+                    <svg viewBox="0 0 64 60" width="42" height="38">
                         <path d="M26 12L4 31h7v21h30V31h7L26 12z" fill="#0055FF" stroke="#52EFFF" stroke-width="2.5" />
                         <rect x="20" y="34" width="5" height="5" rx="1" fill="#C4F5FF" />
                         <rect x="27" y="34" width="5" height="5" rx="1" fill="#C4F5FF" />
@@ -1880,7 +2152,6 @@
             </div>
 
             <div class="header-actions">
-                <!-- 1 KAPSUL STATUS TERPADU (Cloud + Controller + Versi) -->
                 <div class="unified-status-capsule">
                     <div class="status-seg">
                         <span id="mqttDot" class="dot-pulse dot-off"></span>
@@ -1897,12 +2168,18 @@
                     </div>
                 </div>
 
-                <!-- TOMBOL AKSI RINGKAS -->
                 <button class="btn-main-settings" onclick="openWindowModal('mainSettings')">
                     <span>⚙</span><span>Pengaturan</span>
                 </button>
-                <button class="btn-icon-only" onclick="toggleFullScreen()" title="Fullscreen">⛶</button>
-                <button class="btn-icon-only btn-icon-logout" onclick="lockScreen()" title="Keluar / Kunci">🔒</button>
+                <button class="btn-icon-label" onclick="toggleMiniPlayerMode(true)" title="Perkecil (Mini Player)">
+                    <span>🗕</span><span>Mini</span>
+                </button>
+                <button class="btn-icon-label" onclick="toggleFullScreen()" title="Fullscreen">
+                    <span>⛶</span><span>Penuh</span>
+                </button>
+                <button class="btn-icon-label btn-icon-logout" onclick="lockScreen()" title="Keluar / Kunci">
+                    <span>🔒</span><span>Kunci</span>
+                </button>
             </div>
         </header>
 
@@ -1931,7 +2208,7 @@
                 </div>
                 <div class="climate-grid">
                     <div class="climate-item">
-                        <svg viewBox="0 0 24 24" width="32" height="50">
+                        <svg viewBox="0 0 24 24" width="30" height="46">
                             <path d="M12 2C9.79 2 8 3.79 8 6v8.54C6.77 15.65 6 17.24 6 19c0 3.31 2.69 6 6 6s6-2.69 6-6c0-1.76-.77-3.35-2-4.46V6c0-2.21-1.79-4-4-4z" fill="#123060" stroke="#ffffff" stroke-width="1.8" />
                             <circle cx="12" cy="19" r="3.4" fill="#00E5FF" />
                             <rect x="10.7" y="8.5" width="2.6" height="9" rx="1.3" fill="#00E5FF" />
@@ -1943,7 +2220,7 @@
                     </div>
                     <div class="divider-v"></div>
                     <div class="climate-item">
-                        <svg viewBox="0 0 24 24" width="32" height="44">
+                        <svg viewBox="0 0 24 24" width="30" height="42">
                             <defs><linearGradient id="dropGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#70EFFF" /><stop offset="100%" stop-color="#0077FF" /></linearGradient></defs>
                             <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="url(#dropGrad)" stroke="#9AF2FF" stroke-width="1.3" />
                         </svg>
@@ -2003,7 +2280,7 @@
                             <span id="badgeAc" class="dev-badge">Mati</span>
                             <div class="gear-btn" onclick="openWpfView('views/ac-remote.html')" title="Remote Virtual AC">⚙</div>
                         </div>
-                        <div id="iconAc" class="dev-icon-wrap" onclick="openWpfView('views/device-settings.html')">
+                        <div id="iconAc" class="dev-icon-wrap">
                             <div class="dev-aura"></div>
                             <svg viewBox="0 0 100 90">
                                 <rect x="8" y="16" width="84" height="36" rx="9" fill="#D8E8FA" stroke="#7AD8FF" stroke-width="1.5" />
@@ -2034,7 +2311,7 @@
                             <span id="badgeFan" class="dev-badge">Mati</span>
                             <div class="gear-btn" onclick="openWpfView('views/device-settings.html')" title="Detail Peralatan">⚙</div>
                         </div>
-                        <div id="iconFan" class="dev-icon-wrap" onclick="openWpfView('views/device-settings.html')">
+                        <div id="iconFan" class="dev-icon-wrap">
                             <div class="dev-aura"></div>
                             <svg viewBox="0 0 100 95">
                                 <rect x="46" y="64" width="8" height="18" rx="3" fill="#7EA6D4" />
@@ -2068,7 +2345,7 @@
                             <span id="badgeLamp" class="dev-badge">Padam</span>
                             <div class="gear-btn" onclick="openWpfView('views/lamp-settings.html')" title="Pengaturan Lampu">⚙</div>
                         </div>
-                        <div id="iconLamp" class="dev-icon-wrap" onclick="openWindowModal('lamps')">
+                        <div id="iconLamp" class="dev-icon-wrap">
                             <div class="dev-aura"></div>
                             <svg viewBox="0 0 100 95">
                                 <path d="M50 12 C32 12 22 25 22 40 C22 52 30 58 35 66 L65 66 C70 58 78 52 78 40 C78 25 68 12 50 12 Z" fill="#FFD43B" stroke="#FFE885" stroke-width="1.5" />
@@ -2098,7 +2375,7 @@
                             <div class="gear-btn" onclick="openWpfView('views/water-monitor.html')" title="Monitor Toren & Taman">⚙</div>
                         </div>
 
-                        <div id="iconPump" class="dev-icon-wrap" onclick="openWpfView('views/water-monitor.html')">
+                        <div id="iconPump" class="dev-icon-wrap">
                             <div class="dev-aura"></div>
                             <svg viewBox="0 0 100 95">
                                 <defs>
@@ -2145,7 +2422,7 @@
                             <span id="badgeCctv" class="dev-badge">Offline</span>
                             <div class="gear-btn" onclick="openWpfView('views/all-cctv.html')" title="Config CCTV">⚙</div>
                         </div>
-                        <div class="dev-icon-wrap active" onclick="openWpfView('views/all-cctv.html')">
+                        <div class="dev-icon-wrap active">
                             <div class="dev-aura"></div>
                             <svg viewBox="0 0 100 90">
                                 <circle cx="50" cy="48" r="30" fill="#091526" stroke="#38C8FF" stroke-width="2.5" />
@@ -2165,7 +2442,7 @@
                             <span id="badgeLock" class="dev-badge safe">Terkunci</span>
                             <div class="gear-btn" onclick="openWpfView('views/security-gate.html')" title="Pintu, Pagar & Alarm">⚙</div>
                         </div>
-                        <div id="iconLock" class="dev-icon-wrap lock-safe" onclick="openWpfView('views/security-gate.html')">
+                        <div id="iconLock" class="dev-icon-wrap lock-safe">
                             <div class="dev-aura"></div>
                             <svg viewBox="0 0 100 95">
                                 <path d="M32 44 V30 C32 17 68 17 68 30 V44" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" />
@@ -2188,7 +2465,6 @@
 
         <!-- ROW 3: 4 KARTU -->
         <section class="row-3">
-            <!-- Kartu 1: Agenda -->
             <div class="glass-card widget-pad">
                 <div class="widget-title">
                     <div class="widget-title-left">
@@ -2200,7 +2476,6 @@
                 <div class="agenda-scroll" id="agendaScrollList"></div>
             </div>
 
-            <!-- Kartu 2: Listrik PLN -->
             <div class="glass-card widget-pad">
                 <div class="widget-title">
                     <div class="widget-title-left">
@@ -2225,7 +2500,6 @@
                 </div>
             </div>
 
-            <!-- Kartu 3: Keluarga Aktif -->
             <div class="glass-card widget-pad">
                 <div class="widget-title">
                     <div class="widget-title-left">
@@ -2239,7 +2513,6 @@
                 </div>
             </div>
 
-            <!-- Kartu 4: WA Gateway -->
             <div class="glass-card widget-pad">
                 <div class="widget-title">
                     <div class="widget-title-left">
@@ -2262,6 +2535,42 @@
             </div>
         </section>
     </main>
+
+    <!-- MINI PLAYER & TAMPILAN YOUTUBE PIP -->
+    <div id="miniPlayerDock" class="hidden">
+        <div class="mp-top-row">
+            <div class="mp-cover-pulse" onclick="toggleMiniBarExpand()">🏠</div>
+            <div class="mp-info" onclick="toggleMiniBarExpand()">
+                <div id="mpTitleTxt" class="mp-title">Smart Control Home</div>
+                <div id="mpSubTxt" class="mp-sub">Memuat status...</div>
+            </div>
+            <div class="mp-win-btns">
+                <button id="mpBtnFold" class="mp-icon-btn" onclick="toggleMiniBarExpand()" title="Lipat / Buka Bar">
+                    <span id="mpBtnFoldIc" class="mp-ic">▾</span>
+                    <span id="mpBtnFoldLb" class="mp-lb">Lipat</span>
+                </button>
+                <button class="mp-icon-btn" onclick="triggerNativePip()" title="Kecilkan Mengambang (PiP Android)">
+                    <span class="mp-ic">📱</span>
+                    <span class="mp-lb">Apung</span>
+                </button>
+                <button class="mp-icon-btn" onclick="toggleMiniPlayerMode(false)" title="Perbesar Dashboard">
+                    <span class="mp-ic">⛶</span>
+                    <span class="mp-lb">Besar</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="mpExpandArea">
+            <div id="mpActiveChips" class="mp-active-chips"></div>
+            <div class="mp-controls-row">
+                <button id="mpBtnLamp" class="mp-ctrl-btn" onclick="toggleDevice('lamp')"><span>💡</span><span>Lampu</span></button>
+                <button id="mpBtnFan" class="mp-ctrl-btn" onclick="toggleDevice('fan')"><span>🌀</span><span>Kipas</span></button>
+                <button id="mpBtnPump" class="mp-ctrl-btn" onclick="toggleDevice('pump')"><span>💧</span><span>Pompa</span></button>
+                <button id="mpBtnAc" class="mp-ctrl-btn" onclick="toggleDevice('ac')"><span>❄️</span><span>AC</span></button>
+                <button id="mpBtnLock" class="mp-ctrl-btn" onclick="toggleLock()"><span>🔒</span><span>Pintu</span></button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL 1: PUSAT PENGATURAN -->
     <div id="modalMainSettings" class="modal-backdrop hidden">
@@ -2428,6 +2737,7 @@
             if (!nativeVer) return;
             window.IS_NATIVE_ANDROID = true;
             INSTALLED_APP_VERSION = nativeVer.startsWith("v") ? nativeVer : "v" + nativeVer;
+            window.NATIVE_APP_VERSION = INSTALLED_APP_VERSION;
             applyVersionToWeb(INSTALLED_APP_VERSION, "Android");
             checkWebAndAndroidUpdate();
         };
@@ -2435,10 +2745,10 @@
         const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
         const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
 
-        let myPresenceId = sessionStorage.getItem("sh_presence_id");
+        let myPresenceId = localStorage.getItem("sh_presence_id");
         if (!myPresenceId) {
             myPresenceId = "usr_" + Math.random().toString(16).slice(2, 10);
-            sessionStorage.setItem("sh_presence_id", myPresenceId);
+            localStorage.setItem("sh_presence_id", myPresenceId);
         }
 
         let client = null;
@@ -2451,6 +2761,17 @@
 
         let presenceMap = {};
         let controllerLastHeartbeat = 0;
+
+        // MINI PLAYER & ANDROID PIP STATE
+        let isMiniPlayerMode = false;
+        let isMiniBarCollapsed = false;
+
+        // ANTI-SENSITIF & ANTI-PANTUL (Mencegah tombol tertekan sendiri / double tap)
+        const lastClickTs = {};
+        const lastUserActionTs = {};
+        let saveDebounceTimer = null;
+        let lastStatusSummaryHtml = "";
+        let lastAgendaHtml = "";
 
         let appData = {
             houseTitle: "Smart Control Home",
@@ -2478,7 +2799,6 @@
             schedules: []
         };
 
-        // PERBAIKAN DETEKSI PLATFORM: Windows/Mac via file:// tidak akan terdeteksi sebagai Android lagi
         function isAndroidDevice() {
             if (window.IS_NATIVE_ANDROID) return true;
             const ua = navigator.userAgent.toLowerCase();
@@ -2532,8 +2852,6 @@
 
         async function checkWebAndAndroidUpdate() {
             try {
-                // KUNCI PERBAIKAN: Modal update APK HANYA boleh muncul di dalam Aplikasi Android (APK)!
-                // Web Browser PC & Desktop WPF tidak akan diganggu oleh modal download berulang lagi.
                 if (!window.IS_NATIVE_ANDROID && window.location.port !== "18080") {
                     const updateModal = document.getElementById("modalWebUpdate");
                     if (updateModal) updateModal.classList.add("hidden");
@@ -2559,10 +2877,7 @@
                     if (release.assets && Array.isArray(release.assets)) {
                         for (let a of release.assets) {
                             const name = (a.name || "").toLowerCase();
-                            if (name.endsWith(".apk")) {
-                                dlUrl = a.browser_download_url;
-                                break;
-                            }
+                            if (name.endsWith(".apk")) { dlUrl = a.browser_download_url; break; }
                         }
                     }
                     if (!dlUrl) dlUrl = release.html_url || "https://github.com/dinirosadi1989-design/SMART-HOME-APP/releases/latest";
@@ -2613,7 +2928,7 @@
             const authVer = document.getElementById("authVersionTxt");
             if (verEl) verEl.textContent = ver;
             if (authVer) authVer.textContent = `● ${ver}`;
-            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+            scheduleSave();
         }
 
         async function loadDynamicWebVersion() {
@@ -2861,7 +3176,7 @@
 
         function enterDashboardDirect(customerName, phone) {
             if (phone && !appData.waTargetPhone) appData.waTargetPhone = phone;
-            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+            scheduleSave();
 
             applyDynamicTitle();
             document.getElementById("authScreen").classList.add("hidden");
@@ -2877,9 +3192,96 @@
             if (confirm("Hapus Token Tersimpan (butuh login ulang nanti)?\nKlik Cancel jika hanya ingin mengunci sementara.")) {
                 localStorage.removeItem("dinis_home_saved_token");
             }
+            toggleMiniPlayerMode(false);
             publishMyPresence(false);
             document.getElementById("dashboardScreen").classList.add("hidden");
             document.getElementById("authScreen").classList.remove("hidden");
+        }
+
+        // ==================== MINI PLAYER & ANDROID YOUTUBE-STYLE PIP ====================
+        function toggleMiniPlayerMode(forceState) {
+            isMiniPlayerMode = (typeof forceState === "boolean") ? forceState : !isMiniPlayerMode;
+            document.body.classList.toggle("mini-player-active", isMiniPlayerMode);
+            const dock = document.getElementById("miniPlayerDock");
+            if (dock) dock.classList.toggle("hidden", !isMiniPlayerMode);
+            if (!isMiniPlayerMode) document.body.classList.remove("android-pip-mode");
+            renderMiniPlayer();
+        }
+
+        function toggleMiniBarExpand() {
+            isMiniBarCollapsed = !isMiniBarCollapsed;
+            const dock = document.getElementById("miniPlayerDock");
+            const area = document.getElementById("mpExpandArea");
+            const foldIc = document.getElementById("mpBtnFoldIc");
+            const foldLb = document.getElementById("mpBtnFoldLb");
+            if (dock) dock.classList.toggle("is-bar-collapsed", isMiniBarCollapsed);
+            if (area) area.classList.toggle("hidden", isMiniBarCollapsed);
+            if (foldIc) foldIc.textContent = isMiniBarCollapsed ? "▴" : "▾";
+            if (foldLb) foldLb.textContent = isMiniBarCollapsed ? "Buka" : "Lipat";
+        }
+
+        async function triggerNativePip() {
+            if (window.IS_NATIVE_ANDROID || window.location.port === "18080") {
+                try {
+                    await fetch("http://127.0.0.1:18080/api/enter-pip");
+                    return;
+                } catch { }
+            }
+            showToast("💡 Mode mengambang YouTube (PiP) hanya berjalan di APK Android.");
+        }
+
+        window.setAndroidPipMode = function (inPip) {
+            document.body.classList.toggle("android-pip-mode", !!inPip);
+            if (inPip) {
+                isMiniBarCollapsed = false;
+                const area = document.getElementById("mpExpandArea");
+                if (area) area.classList.remove("hidden");
+                const dock = document.getElementById("miniPlayerDock");
+                if (dock) dock.classList.remove("is-bar-collapsed");
+                const foldIc = document.getElementById("mpBtnFoldIc");
+                const foldLb = document.getElementById("mpBtnFoldLb");
+                if (foldIc) foldIc.textContent = "▾";
+                if (foldLb) foldLb.textContent = "Lipat";
+                toggleMiniPlayerMode(true);
+            } else {
+                toggleMiniPlayerMode(false);
+            }
+        };
+
+        function renderMiniPlayer() {
+            const dock = document.getElementById("miniPlayerDock");
+            if (!dock || dock.classList.contains("hidden")) return;
+
+            const d = appData;
+            const activeItems = [];
+            if (d.isLampOn) activeItems.push({ text: `💡 Lampu (${d.lampBadgeText || "ON"})`, warn: false });
+            if (d.isAcOn) activeItems.push({ text: `❄️ AC ${d.acTemp}°C`, warn: false });
+            if (d.isFanOn) activeItems.push({ text: "🌀 Kipas ON", warn: false });
+            if (d.isPumpOn) activeItems.push({ text: "💧 Pompa ON", warn: false });
+            if (!d.isDoorLocked) activeItems.push({ text: "🔓 Pintu Terbuka", warn: true });
+
+            const titleEl = document.getElementById("mpTitleTxt");
+            const subEl = document.getElementById("mpSubTxt");
+            if (titleEl) titleEl.textContent = `${d.houseTitle || "Smart Home"} • ${activeItems.length} Aktif`;
+            if (subEl) subEl.textContent = `🌡️ ${d.suhu || 0}°C • 💧 ${d.kelembapan || 0}% • ⚡ ${d.currentTotalWatt || 0}W • ${d.isControllerOnline ? "ESP32 ON" : "ESP32 OFF"}`;
+
+            const chipsEl = document.getElementById("mpActiveChips");
+            if (chipsEl) {
+                chipsEl.innerHTML = activeItems.length > 0
+                    ? activeItems.map(item => `<span class="mp-chip ${item.warn ? 'warn' : ''}">${item.text}</span>`).join("")
+                    : `<span class="mp-chip off">🌙 Semua perangkat mati • 🔒 Pintu Terkunci</span>`;
+            }
+
+            document.getElementById("mpBtnLamp")?.classList.toggle("on", !!d.isLampOn);
+            document.getElementById("mpBtnFan")?.classList.toggle("on", !!d.isFanOn);
+            document.getElementById("mpBtnPump")?.classList.toggle("on", !!d.isPumpOn);
+            document.getElementById("mpBtnAc")?.classList.toggle("on", !!d.isAcOn);
+
+            const lockBtn = document.getElementById("mpBtnLock");
+            if (lockBtn) {
+                lockBtn.classList.toggle("on", !d.isDoorLocked);
+                lockBtn.innerHTML = d.isDoorLocked ? "<span>🔒</span><span>Terkunci</span>" : "<span>🔓</span><span>Terbuka</span>";
+            }
         }
 
         function openWpfView(url) {
@@ -2964,7 +3366,7 @@
         // ==================== PRESENCE (DAFTAR KELUARGA ONLINE) ====================
         function publishMyPresence(isOnline) {
             if (!client?.connected) return;
-            const dashVisible = !document.getElementById("dashboardScreen").classList.contains("hidden");
+            const dashVisible = !document.getElementById("dashboardScreen").classList.contains("hidden") || isMiniPlayerMode;
             const topic = `${TOPIC_PREFIX}/presence/${myPresenceId}`;
 
             if (!isOnline || !dashVisible) {
@@ -3011,16 +3413,45 @@
                 const icon = plat.includes("Android") ? "📱" : (plat.includes("Desktop") ? "🖥️" : "🌐");
                 const badgeCls = plat.includes("Android") ? "android" : (plat.includes("Desktop") ? "desktop" : "");
                 return `
-                        <div class="presence-item">
-                            <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-                                <span class="dot-pulse" style="width:7px; height:7px;"></span>
-                                <span style="font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                    ${u.name || "Keluarga"} ${isMe ? "<span style='color:#00F0FF;font-size:10px;'>(Anda)</span>" : ""}
-                                </span>
-                            </div>
-                            <span class="presence-badge ${badgeCls}">${icon} ${plat}</span>
-                        </div>`;
+                            <div class="presence-item">
+                                <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                                    <span class="dot-pulse" style="width:7px; height:7px;"></span>
+                                    <span style="font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                        ${u.name || "Keluarga"} ${isMe ? "<span style='color:#00F0FF;font-size:10px;'>(Anda)</span>" : ""}
+                                    </span>
+                                </div>
+                                <span class="presence-badge ${badgeCls}">${icon} ${plat}</span>
+                            </div>`;
             }).join("");
+        }
+
+        function updateControllerPillOnly() {
+            const isCtrlOk = Boolean(appData.isControllerOnline);
+            const ctrlDot = document.getElementById("controllerDot");
+            const ctrlTxt = document.getElementById("controllerStatusTxt");
+            const marqueeCtrl = document.getElementById("marqueeCtrlTxt");
+
+            if (ctrlDot && ctrlTxt) {
+                if (isCtrlOk) {
+                    ctrlDot.classList.remove("dot-off");
+                    ctrlTxt.textContent = "ESP32: ON";
+                    ctrlTxt.style.color = "#00FF88";
+                } else {
+                    ctrlDot.classList.add("dot-off");
+                    ctrlTxt.textContent = "ESP32: OFF";
+                    ctrlTxt.style.color = "#FF8A80";
+                }
+            }
+            if (marqueeCtrl) {
+                marqueeCtrl.textContent = isCtrlOk ? "AKTIF (Online 🟢)" : "TIDAK TERHUBUNG (Offline 🔴)";
+                marqueeCtrl.style.color = isCtrlOk ? "#00FF66" : "#FF5252";
+            }
+            if (isMiniPlayerMode) renderMiniPlayer();
+        }
+
+        // Cek apakah perangkat sedang dikunci sementara oleh aksi klik pengguna (Anti-Pantul 3.5 detik)
+        function isLockedByLocalAction(cat) {
+            return (Date.now() - (lastUserActionTs[cat] || 0)) < 3500;
         }
 
         // ==================== MQTT CONNECTION ====================
@@ -3052,7 +3483,6 @@
                 if (dot) dot.classList.add("dot-off");
                 const txt = document.getElementById("mqttStatusTxt");
                 if (txt) txt.textContent = "Sync...";
-                renderUI();
             });
 
             client.on("offline", () => {
@@ -3060,7 +3490,6 @@
                 if (dot) dot.classList.add("dot-off");
                 const txt = document.getElementById("mqttStatusTxt");
                 if (txt) txt.textContent = "Offline";
-                renderUI();
             });
 
             client.on("message", (topic, payload) => {
@@ -3083,19 +3512,37 @@
                     return;
                 }
 
-                if (topic === `${TOPIC_PREFIX}/state/controller`) {
-                    if (val === "ONLINE") { appData.isControllerOnline = true; controllerLastHeartbeat = Date.now(); }
-                    else appData.isControllerOnline = false;
-                } else if (topic === `${TOPIC_PREFIX}/state/controller_hb`) {
-                    appData.isControllerOnline = true;
+                // FAST-PATH HEARTBEAT: Jangan render ulang seluruh halaman saat terima heartbeat ESP32!
+                if (topic === `${TOPIC_PREFIX}/state/controller_hb`) {
                     controllerLastHeartbeat = Date.now();
-                } else if (topic === `${TOPIC_PREFIX}/state/suhu`) {
+                    if (!appData.isControllerOnline) {
+                        appData.isControllerOnline = true;
+                        updateControllerPillOnly();
+                        renderUI();
+                    }
+                    return;
+                }
+
+                if (topic === `${TOPIC_PREFIX}/state/controller`) {
+                    const nextCtrl = (val === "ONLINE");
+                    if (nextCtrl) controllerLastHeartbeat = Date.now();
+                    if (appData.isControllerOnline !== nextCtrl) {
+                        appData.isControllerOnline = nextCtrl;
+                        updateControllerPillOnly();
+                        renderUI();
+                    }
+                    return;
+                }
+
+                let stateChanged = false;
+
+                if (topic === `${TOPIC_PREFIX}/state/suhu`) {
                     const n = Number(val);
-                    if (!isNaN(n)) appData.suhu = n;
+                    if (!isNaN(n) && appData.suhu !== n) { appData.suhu = n; stateChanged = true; }
                     appData.isControllerOnline = true; controllerLastHeartbeat = Date.now();
                 } else if (topic === `${TOPIC_PREFIX}/state/kelembapan`) {
                     const n = Number(val);
-                    if (!isNaN(n)) appData.kelembapan = n;
+                    if (!isNaN(n) && appData.kelembapan !== n) { appData.kelembapan = n; stateChanged = true; }
                     appData.isControllerOnline = true; controllerLastHeartbeat = Date.now();
                 } else if (topic === `${TOPIC_PREFIX}/state/house_title` && val) {
                     window.setDynamicBranding(val, appData.houseTagline);
@@ -3104,48 +3551,93 @@
                 } else if (topic === `${TOPIC_PREFIX}/state/branding_json`) {
                     try { const b = JSON.parse(val); window.setDynamicBranding(b.houseTitle, b.houseTagline); } catch { }
                 } else if (topic === `${TOPIC_PREFIX}/state/devices_json`) {
-                    try { const list = JSON.parse(val); if (Array.isArray(list)) appData.devices = list; } catch { }
+                    try { const list = JSON.parse(val); if (Array.isArray(list)) { appData.devices = list; stateChanged = true; } } catch { }
                 } else if (topic === `${TOPIC_PREFIX}/state/schedules_json`) {
-                    try { const list = JSON.parse(val); if (Array.isArray(list)) appData.schedules = list; } catch { }
+                    try { const list = JSON.parse(val); if (Array.isArray(list)) { appData.schedules = list; stateChanged = true; } } catch { }
                 } else if (topic === `${TOPIC_PREFIX}/state/cameras_json`) {
-                    try { const list = JSON.parse(val); if (Array.isArray(list)) appData.cameras = list; } catch { }
+                    try { const list = JSON.parse(val); if (Array.isArray(list)) { appData.cameras = list; stateChanged = true; } } catch { }
                 } else if (topic === `${TOPIC_PREFIX}/state/cctv_status`) {
-                    appData.cctvStatusText = val || "Offline";
+                    appData.cctvStatusText = val || "Offline"; stateChanged = true;
                 } else if (topic === `${TOPIC_PREFIX}/state/lamp`) {
-                    appData.isLampOn = (val === "ON");
+                    if (!isLockedByLocalAction("lamp")) {
+                        const nextOn = (val === "ON");
+                        if (appData.isLampOn !== nextOn) {
+                            appData.isLampOn = nextOn;
+                            syncDeviceStateByCategory("Lampu", nextOn);
+                            recalculateLocalWatt();
+                            stateChanged = true;
+                        }
+                    }
                 } else if (topic === `${TOPIC_PREFIX}/state/lamp_badge`) {
-                    appData.lampBadgeText = val || (appData.isLampOn ? "Nyala" : "Padam");
+                    if (!isLockedByLocalAction("lamp")) {
+                        appData.lampBadgeText = val || (appData.isLampOn ? "Nyala" : "Padam");
+                        stateChanged = true;
+                    }
                 } else if (topic === `${TOPIC_PREFIX}/state/fan`) {
-                    appData.isFanOn = (val === "ON");
+                    if (!isLockedByLocalAction("fan")) {
+                        const nextOn = (val === "ON");
+                        if (appData.isFanOn !== nextOn) {
+                            appData.isFanOn = nextOn;
+                            syncDeviceStateByCategory("Kipas", nextOn);
+                            recalculateLocalWatt();
+                            stateChanged = true;
+                        }
+                    }
                 } else if (topic === `${TOPIC_PREFIX}/state/pump`) {
-                    appData.isPumpOn = (val === "ON");
+                    if (!isLockedByLocalAction("pump")) {
+                        const nextOn = (val === "ON");
+                        if (appData.isPumpOn !== nextOn) {
+                            appData.isPumpOn = nextOn;
+                            syncDeviceStateByCategory("Pompa Air", nextOn);
+                            recalculateLocalWatt();
+                            stateChanged = true;
+                        }
+                    }
                 } else if (topic === `${TOPIC_PREFIX}/state/ac`) {
-                    appData.isAcOn = (val === "ON");
+                    if (!isLockedByLocalAction("ac")) {
+                        const nextOn = (val === "ON");
+                        if (appData.isAcOn !== nextOn) {
+                            appData.isAcOn = nextOn;
+                            syncDeviceStateByCategory("AC", nextOn);
+                            recalculateLocalWatt();
+                            stateChanged = true;
+                        }
+                    }
                 } else if (topic === `${TOPIC_PREFIX}/state/ac_temp`) {
-                    const n = Number(val);
-                    if (!isNaN(n) && n > 0) appData.acTemp = n;
+                    if (!isLockedByLocalAction("ac_temp")) {
+                        const n = Number(val);
+                        if (!isNaN(n) && n > 0 && appData.acTemp !== n) { appData.acTemp = n; stateChanged = true; }
+                    }
                 } else if (topic === `${TOPIC_PREFIX}/state/lock`) {
-                    appData.isDoorLocked = (val === "LOCK");
+                    if (!isLockedByLocalAction("lock")) {
+                        const nextLock = (val === "LOCK");
+                        if (appData.isDoorLocked !== nextLock) { appData.isDoorLocked = nextLock; stateChanged = true; }
+                    }
                 } else if (topic === `${TOPIC_PREFIX}/state/total_watt`) {
-                    const n = Number(val);
-                    if (!isNaN(n)) appData.currentTotalWatt = n;
+                    if (!isLockedByLocalAction("lamp") && !isLockedByLocalAction("fan") && !isLockedByLocalAction("pump") && !isLockedByLocalAction("ac")) {
+                        const n = Number(val);
+                        if (!isNaN(n) && appData.currentTotalWatt !== n) { appData.currentTotalWatt = n; stateChanged = true; }
+                    }
                 } else if (topic === `${TOPIC_PREFIX}/state/pln_watt`) {
                     const n = Number(val);
-                    if (!isNaN(n)) appData.houseCapacityWatt = n;
+                    if (!isNaN(n) && appData.houseCapacityWatt !== n) { appData.houseCapacityWatt = n; stateChanged = true; }
                 } else if (topic === `${TOPIC_PREFIX}/state/wa_target`) {
                     appData.waTargetPhone = val;
                     applyDynamicTitle();
+                    stateChanged = true;
                 }
 
-                saveAndRender();
-                const modalLamps = document.getElementById("modalLamps");
-                if (modalLamps && !modalLamps.classList.contains("hidden")) renderLampWindow();
+                if (stateChanged) {
+                    saveAndRender();
+                    const modalLamps = document.getElementById("modalLamps");
+                    if (modalLamps && !modalLamps.classList.contains("hidden")) renderLampWindow();
+                }
             });
         }
 
         setInterval(() => {
-            if (controllerLastHeartbeat > 0 && (Date.now() - controllerLastHeartbeat > 20000)) {
-                if (appData.isControllerOnline) { appData.isControllerOnline = false; renderUI(); }
+            if (controllerLastHeartbeat > 0 && (Date.now() - controllerLastHeartbeat > 60000)) {
+                if (appData.isControllerOnline) { appData.isControllerOnline = false; updateControllerPillOnly(); renderUI(); }
             }
             renderPresenceUI();
         }, 5000);
@@ -3199,23 +3691,28 @@
                     if (r.status) ok++;
                 } catch { }
             }
-            if (ok > 0) showToast(`💬 Notif WA terkirim: ${deviceLabel} -> ${statusText}`);
+            if (ok > 0) showToast(`💬 Notif WA: ${deviceLabel} -> ${statusText}`);
+        }
+
+        // Anti-Double Tap helper (minimal jeda 550ms per tombol agar tidak sensitif berlebih)
+        function canTriggerClick(key) {
+            const now = Date.now();
+            if (now - (lastClickTs[key] || 0) < 550) return false;
+            lastClickTs[key] = now;
+            lastUserActionTs[key] = now;
+            return true;
         }
 
         function toggleDevice(cat) {
+            if (!canTriggerClick(cat)) return;
+
             if (cat === "lamp") {
                 appData.isLampOn = !appData.isLampOn;
-                if (Array.isArray(appData.devices)) {
-                    appData.devices.forEach(d => {
-                        const c = (d.Category || d.category || "");
-                        if (c.toLowerCase() === "lampu") { if (d.IsActive !== undefined) d.IsActive = appData.isLampOn; d.active = appData.isLampOn; }
-                    });
-                }
+                syncDeviceStateByCategory("Lampu", appData.isLampOn);
                 appData.lampBadgeText = appData.isLampOn ? "Semua Nyala" : "Padam";
                 if (client?.connected) {
                     const st = appData.isLampOn ? "ON" : "OFF";
                     client.publish(`${TOPIC_PREFIX}/cmd/lamp`, st);
-                    client.publish(`${TOPIC_PREFIX}/cmd/all_lamps`, st);
                     client.publish(`${TOPIC_PREFIX}/state/lamp`, st, { retain: true });
                 }
                 sendAutoDeviceWaNotif("💡 Lampu Rumah", appData.isLampOn ? "MENYALA (ON)" : "PADAM (OFF)");
@@ -3257,12 +3754,16 @@
             if (Array.isArray(appData.devices)) {
                 appData.devices.forEach(d => {
                     const c = (d.Category || d.category || "").toLowerCase();
-                    if (c.includes(catName.toLowerCase())) { if (d.IsActive !== undefined) d.IsActive = state; d.active = state; }
+                    if (c.includes(catName.toLowerCase())) {
+                        if (d.IsActive !== undefined) d.IsActive = state;
+                        d.active = state;
+                    }
                 });
             }
         }
 
         function toggleLampItem(id) {
+            if (!canTriggerClick("lamp")) return;
             const dev = appData.devices.find(d => (d.Id !== undefined ? d.Id : d.id) === id);
             if (dev) {
                 const nextState = !(dev.IsActive !== undefined ? dev.IsActive : dev.active);
@@ -3277,6 +3778,7 @@
                 appData.lampBadgeText = countOn > 0 ? `${countOn} Titik Nyala` : "Padam";
 
                 if (client?.connected) {
+                    client.publish(`${TOPIC_PREFIX}/cmd/lamp`, anyOn ? "ON" : "OFF");
                     client.publish(`${TOPIC_PREFIX}/state/lamp`, anyOn ? "ON" : "OFF", { retain: true });
                     client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
                 }
@@ -3290,19 +3792,14 @@
         }
 
         function setAllLampsFromWeb(state) {
+            if (!canTriggerClick("lamp")) return;
             appData.isLampOn = state;
-            if (Array.isArray(appData.devices)) {
-                appData.devices.forEach(d => {
-                    const c = (d.Category || d.category || "").toLowerCase();
-                    if (c === "lampu") { if (d.IsActive !== undefined) d.IsActive = state; d.active = state; }
-                });
-            }
+            syncDeviceStateByCategory("Lampu", state);
             appData.lampBadgeText = state ? "Semua Nyala" : "Padam";
 
             if (client?.connected) {
                 const st = state ? "ON" : "OFF";
                 client.publish(`${TOPIC_PREFIX}/cmd/lamp`, st);
-                client.publish(`${TOPIC_PREFIX}/cmd/all_lamps`, st);
                 client.publish(`${TOPIC_PREFIX}/state/lamp`, st, { retain: true });
                 client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
             }
@@ -3314,6 +3811,7 @@
         }
 
         function changeAcTemp(delta) {
+            if (!canTriggerClick("ac_temp")) return;
             appData.acTemp = Math.max(16, Math.min(30, (appData.acTemp || 24) + delta));
             if (client?.connected) {
                 client.publish(`${TOPIC_PREFIX}/cmd/ac_temp`, String(appData.acTemp));
@@ -3324,6 +3822,7 @@
         }
 
         function toggleLock() {
+            if (!canTriggerClick("lock")) return;
             if (appData.isDoorLocked && !confirm("🛡️ Buka Kunci Pintu Utama?")) return;
             appData.isDoorLocked = !appData.isDoorLocked;
             if (client?.connected) {
@@ -3379,8 +3878,15 @@
             showToast(successCount === cleanNumbers.length ? `✓ Terkirim ke SEMUA (${successCount}) nomor!` : `⚠️ Terkirim ke ${successCount} dari ${cleanNumbers.length} nomor.`);
         }
 
+        function scheduleSave() {
+            clearTimeout(saveDebounceTimer);
+            saveDebounceTimer = setTimeout(() => {
+                try { localStorage.setItem("dinis_home_app_data", JSON.stringify(appData)); } catch { }
+            }, 800);
+        }
+
         function saveAndRender() {
-            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+            scheduleSave();
             renderUI();
         }
 
@@ -3390,7 +3896,7 @@
             const el = document.createElement("div");
             el.className = "toast-item"; el.textContent = msg;
             box.appendChild(el);
-            setTimeout(() => el.remove(), 3500);
+            setTimeout(() => el.remove(), 3000);
         }
 
         function openWindowModal(name) {
@@ -3430,17 +3936,17 @@
                 const active = l.IsActive !== undefined ? l.IsActive : (l.active || false);
                 const id = l.Id !== undefined ? l.Id : l.id;
                 return `
-                        <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                            <div style="font-size:20px;">💡</div>
-                            <div style="flex:2;">
-                                <div style="font-weight:bold; font-size:14px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
-                                <div style="font-size:11px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
-                            </div>
-                            <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
-                            <button class="toggle-pill ${active ? 'on' : ''}" style="width:82px; height:32px;" onclick="toggleLampItem(${id})">
-                                <span class="knob" style="width:18px; height:18px;"></span><span>${active ? 'ON' : 'OFF'}</span>
-                            </button>
-                        </div>`;
+                            <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                                <div style="font-size:20px;">💡</div>
+                                <div style="flex:2;">
+                                    <div style="font-weight:bold; font-size:14px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
+                                    <div style="font-size:11px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
+                                </div>
+                                <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
+                                <button class="toggle-pill ${active ? 'on' : ''}" style="width:82px; height:32px;" onclick="toggleLampItem(${id})">
+                                    <span class="knob" style="width:18px; height:18px;"></span><span>${active ? 'ON' : 'OFF'}</span>
+                                </button>
+                            </div>`;
             }).join("");
         }
 
@@ -3482,26 +3988,7 @@
             const remain = capWatt > 0 ? Math.max(0, capWatt - totalWatt) : 0;
             const isOverloaded = capWatt > 0 && totalWatt > capWatt;
 
-            const isCtrlOk = Boolean(d.isControllerOnline);
-            const ctrlDot = document.getElementById("controllerDot");
-            const ctrlTxt = document.getElementById("controllerStatusTxt");
-            const marqueeCtrl = document.getElementById("marqueeCtrlTxt");
-
-            if (ctrlDot && ctrlTxt) {
-                if (isCtrlOk) {
-                    ctrlDot.classList.remove("dot-off");
-                    ctrlTxt.textContent = "ESP32: ON";
-                    ctrlTxt.style.color = "#00FF88";
-                } else {
-                    ctrlDot.classList.add("dot-off");
-                    ctrlTxt.textContent = "ESP32: OFF";
-                    ctrlTxt.style.color = "#FF8A80";
-                }
-            }
-            if (marqueeCtrl) {
-                marqueeCtrl.textContent = isCtrlOk ? "AKTIF (Online 🟢)" : "TIDAK TERHUBUNG (Offline 🔴)";
-                marqueeCtrl.style.color = isCtrlOk ? "#00FF66" : "#FF5252";
-            }
+            updateControllerPillOnly();
 
             document.getElementById("suhuVal").textContent = `${d.suhu || 0}°C`;
             document.getElementById("humVal").textContent = `${d.kelembapan || 0}%`;
@@ -3585,6 +4072,7 @@
                 badgeCctv.className = `dev-badge ${isCamLive ? "safe" : ""}`;
             }
 
+            const isCtrlOk = Boolean(d.isControllerOnline);
             const isMqttOk = Boolean(client?.connected);
             const rows = [
                 ["🤖 Controller Alat", isCtrlOk ? "ON (Online)" : "OFF (Mati)", isCtrlOk ? "#00FF66" : "#FF5252"],
@@ -3596,29 +4084,39 @@
                 ["🌀 Kipas Angin", d.isFanOn ? "Aktif" : "Mati", d.isFanOn ? "#00FF66" : "#8EB1DC"],
                 ["📶 Cloud Server", isMqttOk ? "Online" : "Menghubungkan...", isMqttOk ? "#00FF66" : "#FFB300"]
             ];
-            document.getElementById("statusSummaryList").innerHTML = rows.map(([k, v, c]) =>
+            const statusHtml = rows.map(([k, v, c]) =>
                 `<div class="status-row"><span>${k}</span><strong style="color:${c};">${v}</strong></div>`
             ).join("");
+            if (statusHtml !== lastStatusSummaryHtml) {
+                lastStatusSummaryHtml = statusHtml;
+                document.getElementById("statusSummaryList").innerHTML = statusHtml;
+            }
 
             const activeSchedules = (d.schedules || []).filter(s => (s.IsActive !== undefined ? s.IsActive : s.active));
-            const agendaBox = document.getElementById("agendaScrollList");
+            let agendaHtml = "";
             if (activeSchedules.length === 0) {
-                agendaBox.innerHTML = `<div style="width:100%; text-align:center; color:#7FA3CE; font-size:12px; padding:12px;">📅 Belum ada agenda tersimpan</div>`;
+                agendaHtml = `<div style="width:100%; text-align:center; color:#7FA3CE; font-size:12px; padding:12px;">📅 Belum ada agenda tersimpan</div>`;
             } else {
                 const catIcon = c => c === "Sekolah" ? "🎓" : c === "Keamanan" ? "🛡️" : c === "Edukasi" ? "📚" : "👨‍👩‍👧";
-                agendaBox.innerHTML = activeSchedules.map(s => {
+                agendaHtml = activeSchedules.map(s => {
                     const time = s.Time || s.time || "-";
                     const title = s.Title || s.title || "Agenda";
                     const category = s.Category || s.category || "Umum";
                     return `
-                            <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
-                                <div style="font-size:18px;">${catIcon(category)}</div>
-                                <div class="agenda-time">${time} WIB</div>
-                                <div class="agenda-title">${title}</div>
-                                <div class="agenda-cat">${category}</div>
-                            </div>`;
+                                <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
+                                    <div style="font-size:18px;">${catIcon(category)}</div>
+                                    <div class="agenda-time">${time} WIB</div>
+                                    <div class="agenda-title">${title}</div>
+                                    <div class="agenda-cat">${category}</div>
+                                </div>`;
                 }).join("");
             }
+            if (agendaHtml !== lastAgendaHtml) {
+                lastAgendaHtml = agendaHtml;
+                document.getElementById("agendaScrollList").innerHTML = agendaHtml;
+            }
+
+            renderMiniPlayer();
         }
 
         function updateClock() {
@@ -3635,10 +4133,12 @@
             appData.houseTitle = title;
             appData.houseTagline = tagline;
             applyDynamicTitle();
-            localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+            scheduleSave();
         };
 
         async function syncLocalServerStatus() {
+            if (client?.connected) return;
+
             try {
                 const res = await fetch('/api/status');
                 if (res.status === 200) {
@@ -3670,9 +4170,7 @@
             initCloudMqtt();
             loadDynamicWebVersion();
 
-            setTimeout(checkWebAndAndroidUpdate, 2000);
-            // Hanya cek update otomatis jika sedang berjalan di dalam APK Android (port 18080)
-            // dan jika setNativeAndroidVersion belum memanggilnya
+            // Cek update APK HANYA jika dibuka dari dalam Aplikasi Android (port 18080)
             if (window.location.port === "18080") {
                 setTimeout(() => {
                     if (!window.IS_NATIVE_ANDROID) checkWebAndAndroidUpdate();
