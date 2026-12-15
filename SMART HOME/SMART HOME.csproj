@@ -8,8 +8,8 @@
 		<UseWPF>true</UseWPF>
 
 		<!-- VERSI APLIKASI -->
-		<Version>1.0.33</Version>
-		<InformationalVersion>1.0.33</InformationalVersion>
+		<Version>1.0.38</Version>
+		<InformationalVersion>1.0.38</InformationalVersion>
 
 		<Platforms>AnyCPU;x64</Platforms>
 	</PropertyGroup>

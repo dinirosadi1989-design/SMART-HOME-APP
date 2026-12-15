@@ -2230,7 +2230,7 @@
             <div class="cat-group">
                 <div class="cat-header">🔌 DAYA MENENGAH</div>
                 <div class="cat-cards">
-                    <div id="cardFan" class="glass-card device-card" onclick="openWpfView('views/device-settings.html')">
+                    <div id="cardFan" class="glass-card device-card" onclick="openWpfView('views/fan-settings.html')">
                         <div class="card-top-bar">
                             <span id="badgeFan" class="dev-badge">Mati</span>
                             <div class="gear-btn" title="Detail Peralatan">⚙</div>
@@ -2480,7 +2480,7 @@
             <div id="mpActiveChips" class="mp-active-chips"></div>
             <div class="mp-controls-row">
                 <button id="mpBtnLamp" class="mp-ctrl-btn" onclick="openWpfView('views/lamp-settings.html')"><span>💡</span><span>Lampu</span></button>
-                <button id="mpBtnFan" class="mp-ctrl-btn" onclick="openWpfView('views/device-settings.html')"><span>🌀</span><span>Kipas</span></button>
+                <button id="mpBtnFan" class="mp-ctrl-btn" onclick="openWpfView('views/fan-settings.html')"><span>🌀</span><span>Kipas</span></button>
                 <button id="mpBtnPump" class="mp-ctrl-btn" onclick="openWpfView('views/water-monitor.html')"><span>💧</span><span>Pompa</span></button>
                 <button id="mpBtnAc" class="mp-ctrl-btn" onclick="openWpfView('views/ac-remote.html')"><span>❄️</span><span>AC</span></button>
                 <button id="mpBtnLock" class="mp-ctrl-btn" onclick="openWpfView('views/security-gate.html')"><span>🔒</span><span>Pintu</span></button>
@@ -3197,6 +3197,14 @@
             } else if (event.data?.type === "SEND_WA_NOTIF") {
                 sendAutoDeviceWaNotif(event.data.label, event.data.status);
             }
+
+            else if (event.data?.type === "PUBLISH_MQTT" && Array.isArray(event.data.packets)) {
+                if (client?.connected) {
+                    event.data.packets.forEach(p => {
+                        client.publish(`${TOPIC_PREFIX}/${p.subTopic}`, String(p.payload), { retain: !!p.retain });
+                    });
+                }
+            }
         });
 
         function applyDynamicTitle() {
@@ -3306,15 +3314,15 @@
                 const icon = plat.includes("Android") ? "📱" : (plat.includes("Desktop") ? "🖥️" : "🌐");
                 const badgeCls = plat.includes("Android") ? "android" : (plat.includes("Desktop") ? "desktop" : "");
                 return `
-                            <div class="presence-item">
-                                <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-                                    <span class="dot-pulse" style="width:7px; height:7px;"></span>
-                                    <span style="font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                        ${u.name || "Keluarga"} ${isMe ? "<span style='color:#00F0FF;font-size:10px;'>(Anda)</span>" : ""}
-                                    </span>
-                                </div>
-                                <span class="presence-badge ${badgeCls}">${icon} ${plat}</span>
-                            </div>`;
+                                <div class="presence-item">
+                                    <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                                        <span class="dot-pulse" style="width:7px; height:7px;"></span>
+                                        <span style="font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                            ${u.name || "Keluarga"} ${isMe ? "<span style='color:#00F0FF;font-size:10px;'>(Anda)</span>" : ""}
+                                        </span>
+                                    </div>
+                                    <span class="presence-badge ${badgeCls}">${icon} ${plat}</span>
+                                </div>`;
             }).join("");
         }
 
@@ -3858,12 +3866,12 @@
                     const title = s.Title || s.title || "Agenda";
                     const category = s.Category || s.category || "Umum";
                     return `
-                                <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
-                                    <div style="font-size:18px;">${catIcon(category)}</div>
-                                    <div class="agenda-time">${time} WIB</div>
-                                    <div class="agenda-title">${title}</div>
-                                    <div class="agenda-cat">${category}</div>
-                                </div>`;
+                                    <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
+                                        <div style="font-size:18px;">${catIcon(category)}</div>
+                                        <div class="agenda-time">${time} WIB</div>
+                                        <div class="agenda-title">${title}</div>
+                                        <div class="agenda-cat">${category}</div>
+                                    </div>`;
                 }).join("");
             }
             if (agendaHtml !== lastAgendaHtml) {
