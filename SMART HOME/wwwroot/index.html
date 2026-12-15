@@ -413,7 +413,7 @@
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.14);
             position: relative;
             overflow: hidden;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
             backdrop-filter: blur(12px);
         }
 
@@ -586,7 +586,6 @@
                 border-color: #00F0FF;
             }
 
-        /* Label kecil untuk tombol header */
         .btn-icon-label {
             height: 34px;
             padding: 0 11px;
@@ -932,7 +931,17 @@
             justify-content: space-between;
             height: 100%;
             text-align: center;
+            cursor: pointer;
         }
+
+            .device-card:hover {
+                border-color: rgba(0, 240, 255, 0.65);
+                transform: translateY(-2px);
+            }
+
+            .device-card:active {
+                transform: scale(0.98);
+            }
 
             .device-card.is-active {
                 border-color: var(--border-active);
@@ -1025,7 +1034,7 @@
                 color: #00F0FF;
             }
 
-        /* Ikon murni visual (tidak sensitif saat scroll sentuh) */
+        /* Ikon murni visual */
         .dev-icon-wrap {
             width: 78px;
             height: 70px;
@@ -1126,111 +1135,53 @@
         .dev-sublink {
             font-size: 10.5px;
             color: #7DA2CC;
-            cursor: pointer;
             margin-bottom: 8px;
             transition: 0.2s;
         }
 
-            .dev-sublink:hover {
-                color: #00F0FF;
-            }
-
-        .toggle-pill {
-            width: 92px;
-            height: 34px;
+        /* Indikator Status Kartu (pengganti saklar ON/OFF di dashboard depan) */
+        .card-open-pill {
+            min-width: 106px;
+            height: 32px;
+            padding: 0 13px;
             border-radius: 99px;
-            border: 1px solid rgba(110, 150, 200, 0.28);
-            background: rgba(16, 28, 48, 0.9);
-            color: #8EB1DC;
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            background: rgba(0, 110, 235, 0.24);
+            color: #8EEFFF;
             font-weight: 800;
-            font-size: 12px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 7px;
-            transition: 0.22s;
-            white-space: nowrap;
-            touch-action: manipulation;
-        }
-
-            .toggle-pill:active {
-                transform: scale(0.95);
-            }
-
-            .toggle-pill .knob {
-                width: 22px;
-                height: 22px;
-                border-radius: 50%;
-                background: radial-gradient(circle at 35% 30%, #ffffff, #DCE9FA 60%, #96B0D4 100%);
-                box-shadow: 0 2px 6px rgba(0,0,0,0.5);
-            }
-
-            .toggle-pill.on {
-                background: linear-gradient(135deg, #0066FF, #00A8FF);
-                border-color: #70EFFF;
-                color: #fff;
-                flex-direction: row-reverse;
-                box-shadow: 0 0 16px rgba(0, 229, 255, 0.45);
-            }
-
-        .lock-pill {
-            min-width: 108px;
-            padding: 0 12px;
-            height: 34px;
-            border-radius: 99px;
-            font-weight: 800;
-            font-size: 11.5px;
-            cursor: pointer;
+            font-size: 11px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 5px;
             white-space: nowrap;
             transition: 0.2s;
-            touch-action: manipulation;
         }
 
-            .lock-pill.safe {
-                background: rgba(0, 175, 70, 0.28);
-                border: 1px solid rgba(0, 255, 102, 0.65);
+            .card-open-pill.on {
+                background: linear-gradient(135deg, rgba(0, 102, 255, 0.85), rgba(0, 175, 255, 0.85));
+                border-color: #70EFFF;
+                color: #ffffff;
+                box-shadow: 0 0 14px rgba(0, 229, 255, 0.38);
+            }
+
+            .card-open-pill.gold {
+                background: linear-gradient(135deg, rgba(205, 135, 0, 0.85), rgba(255, 196, 0, 0.85));
+                border-color: #FFE885;
+                color: #161000;
+                box-shadow: 0 0 14px rgba(255, 200, 0, 0.4);
+            }
+
+            .card-open-pill.safe {
+                background: rgba(0, 175, 70, 0.26);
+                border-color: rgba(0, 255, 102, 0.65);
                 color: #70FFB0;
             }
 
-            .lock-pill.open {
+            .card-open-pill.warn {
                 background: rgba(200, 40, 40, 0.45);
-                border: 1px solid #FF5252;
-                color: #fff;
-            }
-
-        .ac-ctrl {
-            width: 108px;
-            height: 34px;
-            border-radius: 99px;
-            border: 1px solid rgba(110, 150, 200, 0.28);
-            background: rgba(16, 28, 48, 0.9);
-            display: inline-flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 6px;
-            transition: 0.22s;
-            touch-action: manipulation;
-        }
-
-            .ac-ctrl.on {
-                background: linear-gradient(135deg, #0058CC, #0095FF);
-                border-color: var(--cyan-soft);
-                box-shadow: 0 0 14px rgba(0,229,255,0.4);
-            }
-
-            .ac-ctrl button {
-                background: transparent;
-                border: none;
-                color: #fff;
-                font-weight: 800;
-                font-size: 13px;
-                cursor: pointer;
-                padding: 4px 6px;
+                border-color: #FF5252;
+                color: #ffffff;
             }
 
         /* ROW 3 */
@@ -1600,10 +1551,6 @@
                 letter-spacing: 0.2px;
             }
 
-            .mp-icon-btn:active {
-                transform: scale(0.92);
-            }
-
         .mp-active-chips {
             display: flex;
             flex-wrap: wrap;
@@ -1669,12 +1616,10 @@
                 box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
             }
 
-        /* Saat Mini-Player diaktifkan di dalam aplikasi */
         body.mini-player-active #dashboardScreen {
             display: none !important;
         }
 
-        /* Saat masuk mode Picture-in-Picture (PiP) Android ala YouTube */
         body.android-pip-mode .aura-tl,
         body.android-pip-mode .aura-br,
         body.android-pip-mode .neon-waves,
@@ -1877,7 +1822,7 @@
             }
 
             .device-card {
-                min-height: 170px !important;
+                min-height: 165px !important;
                 padding: 10px 8px 12px !important;
                 border-radius: 18px !important;
             }
@@ -1912,27 +1857,10 @@
                 margin-bottom: 6px !important;
             }
 
-            .toggle-pill {
-                width: 84px !important;
-                height: 30px !important;
-                font-size: 11px !important;
-            }
-
-                .toggle-pill .knob {
-                    width: 19px !important;
-                    height: 19px !important;
-                }
-
-            .ac-ctrl {
-                width: 94px !important;
-                height: 30px !important;
-                font-size: 11.5px !important;
-            }
-
-            .lock-pill {
+            .card-open-pill {
                 min-width: 96px !important;
                 height: 30px !important;
-                font-size: 11px !important;
+                font-size: 10.5px !important;
                 padding: 0 10px !important;
             }
 
@@ -2270,15 +2198,15 @@
             </div>
         </section>
 
-        <!-- ROW 2 -->
+        <!-- ROW 2: KARTU STATUS KLIK AREA (KONTROL UTAMA DI MENU MASING-MASING) -->
         <section class="row-2">
             <div class="cat-group">
                 <div class="cat-header">⚡ DAYA BESAR</div>
                 <div class="cat-cards">
-                    <div id="cardAc" class="glass-card device-card">
+                    <div id="cardAc" class="glass-card device-card" onclick="openWpfView('views/ac-remote.html')">
                         <div class="card-top-bar">
                             <span id="badgeAc" class="dev-badge">Mati</span>
-                            <div class="gear-btn" onclick="openWpfView('views/ac-remote.html')" title="Remote Virtual AC">⚙</div>
+                            <div class="gear-btn" title="Remote Virtual AC">⚙</div>
                         </div>
                         <div id="iconAc" class="dev-icon-wrap">
                             <div class="dev-aura"></div>
@@ -2292,12 +2220,8 @@
                         </div>
                         <div>
                             <div class="dev-name">AC Ruangan</div>
-                            <div class="dev-sublink" onclick="openWpfView('views/ac-remote.html')">Remote &amp; Suhu</div>
-                            <div id="acCtrlBox" class="ac-ctrl">
-                                <button onclick="changeAcTemp(-1)">-</button>
-                                <button onclick="toggleDevice('ac')" id="acPowerTxt">OFF</button>
-                                <button onclick="changeAcTemp(1)">+</button>
-                            </div>
+                            <div class="dev-sublink">Ketuk untuk Remote</div>
+                            <div id="acStatusPill" class="card-open-pill">Buka Remote ❯</div>
                         </div>
                     </div>
                 </div>
@@ -2306,10 +2230,10 @@
             <div class="cat-group">
                 <div class="cat-header">🔌 DAYA MENENGAH</div>
                 <div class="cat-cards">
-                    <div id="cardFan" class="glass-card device-card">
+                    <div id="cardFan" class="glass-card device-card" onclick="openWpfView('views/device-settings.html')">
                         <div class="card-top-bar">
                             <span id="badgeFan" class="dev-badge">Mati</span>
-                            <div class="gear-btn" onclick="openWpfView('views/device-settings.html')" title="Detail Peralatan">⚙</div>
+                            <div class="gear-btn" title="Detail Peralatan">⚙</div>
                         </div>
                         <div id="iconFan" class="dev-icon-wrap">
                             <div class="dev-aura"></div>
@@ -2328,10 +2252,8 @@
                         </div>
                         <div>
                             <div class="dev-name">Kipas Angin</div>
-                            <div class="dev-sublink" onclick="openWpfView('views/device-settings.html')">Ruang Tamu</div>
-                            <button id="btnFan" class="toggle-pill" onclick="toggleDevice('fan')">
-                                <span class="knob"></span><span id="txtFan">OFF</span>
-                            </button>
+                            <div class="dev-sublink">Ruang Tamu</div>
+                            <div id="fanStatusPill" class="card-open-pill">Buka Kontrol ❯</div>
                         </div>
                     </div>
                 </div>
@@ -2340,10 +2262,10 @@
             <div class="cat-group">
                 <div class="cat-header">💡 DAYA KECIL</div>
                 <div class="cat-cards">
-                    <div id="cardLamp" class="glass-card device-card">
+                    <div id="cardLamp" class="glass-card device-card" onclick="openWpfView('views/lamp-settings.html')">
                         <div class="card-top-bar">
                             <span id="badgeLamp" class="dev-badge">Padam</span>
-                            <div class="gear-btn" onclick="openWpfView('views/lamp-settings.html')" title="Pengaturan Lampu">⚙</div>
+                            <div class="gear-btn" title="Pengaturan Lampu">⚙</div>
                         </div>
                         <div id="iconLamp" class="dev-icon-wrap">
                             <div class="dev-aura"></div>
@@ -2357,10 +2279,8 @@
                         </div>
                         <div>
                             <div class="dev-name">Lampu Rumah</div>
-                            <div class="dev-sublink" onclick="openWindowModal('lamps')">Kelola Ruangan</div>
-                            <button id="btnLamp" class="toggle-pill" onclick="toggleDevice('lamp')">
-                                <span class="knob"></span><span id="txtLamp">OFF</span>
-                            </button>
+                            <div class="dev-sublink">Ketuk Kelola Ruangan</div>
+                            <div id="lampStatusPill" class="card-open-pill">Kelola Lampu ❯</div>
                         </div>
                     </div>
                 </div>
@@ -2369,10 +2289,10 @@
             <div class="cat-group">
                 <div class="cat-header">💧 SISTEM AIR</div>
                 <div class="cat-cards">
-                    <div id="cardPump" class="glass-card device-card">
+                    <div id="cardPump" class="glass-card device-card" onclick="openWpfView('views/water-monitor.html')">
                         <div class="card-top-bar">
                             <span id="badgePump" class="dev-badge">Mati</span>
-                            <div class="gear-btn" onclick="openWpfView('views/water-monitor.html')" title="Monitor Toren & Taman">⚙</div>
+                            <div class="gear-btn" title="Monitor Toren & Taman">⚙</div>
                         </div>
 
                         <div id="iconPump" class="dev-icon-wrap">
@@ -2405,10 +2325,8 @@
 
                         <div>
                             <div class="dev-name">Monitor Air</div>
-                            <div class="dev-sublink" onclick="openWpfView('views/water-monitor.html')">Toren &amp; Taman</div>
-                            <button id="btnPump" class="toggle-pill" onclick="toggleDevice('pump')">
-                                <span class="knob"></span><span id="txtPump">OFF</span>
-                            </button>
+                            <div class="dev-sublink">Toren &amp; Taman</div>
+                            <div id="pumpStatusPill" class="card-open-pill">Buka Monitor ❯</div>
                         </div>
                     </div>
                 </div>
@@ -2417,10 +2335,10 @@
             <div class="cat-group span-2-mobile">
                 <div class="cat-header">🛡️ KEAMANAN &amp; LAINNYA</div>
                 <div class="cat-cards cols-2">
-                    <div class="glass-card device-card">
+                    <div class="glass-card device-card" onclick="openWpfView('views/all-cctv.html')">
                         <div class="card-top-bar">
                             <span id="badgeCctv" class="dev-badge">Offline</span>
-                            <div class="gear-btn" onclick="openWpfView('views/all-cctv.html')" title="Config CCTV">⚙</div>
+                            <div class="gear-btn" title="Config CCTV">⚙</div>
                         </div>
                         <div class="dev-icon-wrap active">
                             <div class="dev-aura"></div>
@@ -2432,15 +2350,15 @@
                         </div>
                         <div>
                             <div class="dev-name">Monitoring CCTV</div>
-                            <div class="dev-sublink" onclick="openWpfView('views/all-cctv.html')">Kamera Rumah</div>
-                            <button class="btn-view-all" style="height:34px; padding:0 16px;" onclick="openWpfView('views/all-cctv.html')">Buka CCTV</button>
+                            <div class="dev-sublink">Kamera Rumah</div>
+                            <div class="card-open-pill">Buka CCTV ❯</div>
                         </div>
                     </div>
 
-                    <div id="cardLock" class="glass-card device-card">
+                    <div id="cardLock" class="glass-card device-card" onclick="openWpfView('views/security-gate.html')">
                         <div class="card-top-bar">
                             <span id="badgeLock" class="dev-badge safe">Terkunci</span>
-                            <div class="gear-btn" onclick="openWpfView('views/security-gate.html')" title="Pintu, Pagar & Alarm">⚙</div>
+                            <div class="gear-btn" title="Pintu, Pagar & Alarm">⚙</div>
                         </div>
                         <div id="iconLock" class="dev-icon-wrap lock-safe">
                             <div class="dev-aura"></div>
@@ -2453,10 +2371,8 @@
                         </div>
                         <div>
                             <div class="dev-name">Kunci &amp; Gate</div>
-                            <div class="dev-sublink" onclick="openWpfView('views/security-gate.html')">Pintu &amp; Pagar</div>
-                            <button id="btnLock" class="lock-pill safe" onclick="toggleLock()">
-                                <span id="txtLock">🔒 Terkunci</span>
-                            </button>
+                            <div class="dev-sublink">Pintu &amp; Pagar</div>
+                            <div id="lockStatusPill" class="card-open-pill safe">🔒 Terkunci ❯</div>
                         </div>
                     </div>
                 </div>
@@ -2563,11 +2479,11 @@
         <div id="mpExpandArea">
             <div id="mpActiveChips" class="mp-active-chips"></div>
             <div class="mp-controls-row">
-                <button id="mpBtnLamp" class="mp-ctrl-btn" onclick="toggleDevice('lamp')"><span>💡</span><span>Lampu</span></button>
-                <button id="mpBtnFan" class="mp-ctrl-btn" onclick="toggleDevice('fan')"><span>🌀</span><span>Kipas</span></button>
-                <button id="mpBtnPump" class="mp-ctrl-btn" onclick="toggleDevice('pump')"><span>💧</span><span>Pompa</span></button>
-                <button id="mpBtnAc" class="mp-ctrl-btn" onclick="toggleDevice('ac')"><span>❄️</span><span>AC</span></button>
-                <button id="mpBtnLock" class="mp-ctrl-btn" onclick="toggleLock()"><span>🔒</span><span>Pintu</span></button>
+                <button id="mpBtnLamp" class="mp-ctrl-btn" onclick="openWpfView('views/lamp-settings.html')"><span>💡</span><span>Lampu</span></button>
+                <button id="mpBtnFan" class="mp-ctrl-btn" onclick="openWpfView('views/device-settings.html')"><span>🌀</span><span>Kipas</span></button>
+                <button id="mpBtnPump" class="mp-ctrl-btn" onclick="openWpfView('views/water-monitor.html')"><span>💧</span><span>Pompa</span></button>
+                <button id="mpBtnAc" class="mp-ctrl-btn" onclick="openWpfView('views/ac-remote.html')"><span>❄️</span><span>AC</span></button>
+                <button id="mpBtnLock" class="mp-ctrl-btn" onclick="openWpfView('views/security-gate.html')"><span>🔒</span><span>Pintu</span></button>
             </div>
         </div>
     </div>
@@ -2622,32 +2538,6 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; border-top:1px solid rgba(45,85,140,0.3); padding-top:12px;">
                 <div style="font-size:12px; color:#8EB1DC;">Mode Koneksi: <b id="modalSyncModeTxt" style="color:#00E5FF;">Cloud MQTT Mandiri</b></div>
                 <button class="btn-header" style="background:#0C203F; padding:8px 22px;" onclick="closeWindowModal('mainSettings')">Tutup</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL 2: MANAJEMEN LAMPU -->
-    <div id="modalLamps" class="modal-backdrop hidden">
-        <div class="wpf-window-box">
-            <div class="wpf-win-header">
-                <div style="display:flex; align-items:center;">
-                    <div class="wpf-icon-badge" style="border-color:#FFD700; color:#FFD700;">💡</div>
-                    <div><h2 style="font-size:20px; font-weight:800; color:#fff;">Manajemen Lampu Ruangan</h2><p style="font-size:12px; color:#8EB1DC;">Daftar titik lampu yang tersimpan pada sistem Anda</p></div>
-                </div>
-                <button class="btn-win-close" onclick="closeWindowModal('lamps')">✕</button>
-            </div>
-            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:14px;">
-                <div style="background:#0C1D38; border:1px solid rgba(0,136,255,0.45); border-radius:14px; padding:12px;"><div style="font-size:10.5px; font-weight:700; color:#8EB1DC;">TOTAL TITIK</div><div style="font-size:22px; font-weight:900; color:#fff;"><span id="winTotalLampCount">0</span> Titik</div></div>
-                <div style="background:#0C1D38; border:1px solid rgba(0,255,102,0.45); border-radius:14px; padding:12px;"><div style="font-size:10.5px; font-weight:700; color:#8EB1DC;">LAMPU AKTIF</div><div style="font-size:22px; font-weight:900; color:#00FF66;"><span id="winActiveLampCount">0</span> ON</div></div>
-                <div style="background:#0C1D38; border:1px solid rgba(255,208,0,0.45); border-radius:14px; padding:12px;"><div style="font-size:10.5px; font-weight:700; color:#8EB1DC;">BEBAN DAYA</div><div style="font-size:22px; font-weight:900; color:#FFD700;"><span id="winTotalLampWatt">0</span> W</div></div>
-            </div>
-            <div class="wpf-sub-box" id="lampListContainer"></div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
-                <div style="display:flex; gap:10px;">
-                    <button class="btn-primary" style="width:auto; padding:8px 16px; margin:0;" onclick="setAllLampsFromWeb(true)">Nyalakan Semua</button>
-                    <button class="btn-header" style="background:#1D2A3D;" onclick="setAllLampsFromWeb(false)">Matikan Semua</button>
-                </div>
-                <button class="btn-header" style="background:#0C203F; padding:8px 22px;" onclick="closeWindowModal('lamps')">Tutup</button>
             </div>
         </div>
     </div>
@@ -2767,7 +2657,6 @@
         let isMiniBarCollapsed = false;
 
         // ANTI-SENSITIF & ANTI-PANTUL (Mencegah tombol tertekan sendiri / double tap)
-        const lastClickTs = {};
         const lastUserActionTs = {};
         let saveDebounceTimer = null;
         let lastStatusSummaryHtml = "";
@@ -3303,6 +3192,10 @@
                 if (savedData) appData = { ...appData, ...JSON.parse(savedData) };
                 recalculateLocalWatt();
                 renderUI();
+            } else if (event.data?.type === "LOCK_LOCAL_ACTION" && event.data.key) {
+                lastUserActionTs[event.data.key] = Date.now();
+            } else if (event.data?.type === "SEND_WA_NOTIF") {
+                sendAutoDeviceWaNotif(event.data.label, event.data.status);
             }
         });
 
@@ -3413,15 +3306,15 @@
                 const icon = plat.includes("Android") ? "📱" : (plat.includes("Desktop") ? "🖥️" : "🌐");
                 const badgeCls = plat.includes("Android") ? "android" : (plat.includes("Desktop") ? "desktop" : "");
                 return `
-                                <div class="presence-item">
-                                    <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-                                        <span class="dot-pulse" style="width:7px; height:7px;"></span>
-                                        <span style="font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                            ${u.name || "Keluarga"} ${isMe ? "<span style='color:#00F0FF;font-size:10px;'>(Anda)</span>" : ""}
-                                        </span>
-                                    </div>
-                                    <span class="presence-badge ${badgeCls}">${icon} ${plat}</span>
-                                </div>`;
+                            <div class="presence-item">
+                                <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                                    <span class="dot-pulse" style="width:7px; height:7px;"></span>
+                                    <span style="font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                        ${u.name || "Keluarga"} ${isMe ? "<span style='color:#00F0FF;font-size:10px;'>(Anda)</span>" : ""}
+                                    </span>
+                                </div>
+                                <span class="presence-badge ${badgeCls}">${icon} ${plat}</span>
+                            </div>`;
             }).join("");
         }
 
@@ -3449,7 +3342,7 @@
             if (isMiniPlayerMode) renderMiniPlayer();
         }
 
-        // Cek apakah perangkat sedang dikunci sementara oleh aksi klik pengguna (Anti-Pantul 3.5 detik)
+        // Anti-Pantul MQTT (3.5 detik setelah aksi klik di sub-menu kontrol)
         function isLockedByLocalAction(cat) {
             return (Date.now() - (lastUserActionTs[cat] || 0)) < 3500;
         }
@@ -3512,7 +3405,7 @@
                     return;
                 }
 
-                // FAST-PATH HEARTBEAT: Jangan render ulang seluruh halaman saat terima heartbeat ESP32!
+                // FAST-PATH HEARTBEAT
                 if (topic === `${TOPIC_PREFIX}/state/controller_hb`) {
                     controllerLastHeartbeat = Date.now();
                     if (!appData.isControllerOnline) {
@@ -3551,7 +3444,9 @@
                 } else if (topic === `${TOPIC_PREFIX}/state/branding_json`) {
                     try { const b = JSON.parse(val); window.setDynamicBranding(b.houseTitle, b.houseTagline); } catch { }
                 } else if (topic === `${TOPIC_PREFIX}/state/devices_json`) {
-                    try { const list = JSON.parse(val); if (Array.isArray(list)) { appData.devices = list; stateChanged = true; } } catch { }
+                    if (!isLockedByLocalAction("lamp")) {
+                        try { const list = JSON.parse(val); if (Array.isArray(list)) { appData.devices = list; recalculateLocalWatt(); stateChanged = true; } } catch { }
+                    }
                 } else if (topic === `${TOPIC_PREFIX}/state/schedules_json`) {
                     try { const list = JSON.parse(val); if (Array.isArray(list)) { appData.schedules = list; stateChanged = true; } } catch { }
                 } else if (topic === `${TOPIC_PREFIX}/state/cameras_json`) {
@@ -3629,8 +3524,6 @@
 
                 if (stateChanged) {
                     saveAndRender();
-                    const modalLamps = document.getElementById("modalLamps");
-                    if (modalLamps && !modalLamps.classList.contains("hidden")) renderLampWindow();
                 }
             });
         }
@@ -3694,62 +3587,6 @@
             if (ok > 0) showToast(`💬 Notif WA: ${deviceLabel} -> ${statusText}`);
         }
 
-        // Anti-Double Tap helper (minimal jeda 550ms per tombol agar tidak sensitif berlebih)
-        function canTriggerClick(key) {
-            const now = Date.now();
-            if (now - (lastClickTs[key] || 0) < 550) return false;
-            lastClickTs[key] = now;
-            lastUserActionTs[key] = now;
-            return true;
-        }
-
-        function toggleDevice(cat) {
-            if (!canTriggerClick(cat)) return;
-
-            if (cat === "lamp") {
-                appData.isLampOn = !appData.isLampOn;
-                syncDeviceStateByCategory("Lampu", appData.isLampOn);
-                appData.lampBadgeText = appData.isLampOn ? "Semua Nyala" : "Padam";
-                if (client?.connected) {
-                    const st = appData.isLampOn ? "ON" : "OFF";
-                    client.publish(`${TOPIC_PREFIX}/cmd/lamp`, st);
-                    client.publish(`${TOPIC_PREFIX}/state/lamp`, st, { retain: true });
-                }
-                sendAutoDeviceWaNotif("💡 Lampu Rumah", appData.isLampOn ? "MENYALA (ON)" : "PADAM (OFF)");
-            } else if (cat === "fan") {
-                appData.isFanOn = !appData.isFanOn;
-                syncDeviceStateByCategory("Kipas", appData.isFanOn);
-                if (client?.connected) {
-                    const st = appData.isFanOn ? "ON" : "OFF";
-                    client.publish(`${TOPIC_PREFIX}/cmd/fan`, st);
-                    client.publish(`${TOPIC_PREFIX}/state/fan`, st, { retain: true });
-                }
-                sendAutoDeviceWaNotif("🌀 Kipas Angin", appData.isFanOn ? "MENYALA (ON)" : "MATI (OFF)");
-            } else if (cat === "pump") {
-                appData.isPumpOn = !appData.isPumpOn;
-                syncDeviceStateByCategory("Pompa Air", appData.isPumpOn);
-                if (client?.connected) {
-                    const st = appData.isPumpOn ? "ON" : "OFF";
-                    client.publish(`${TOPIC_PREFIX}/cmd/pump`, st);
-                    client.publish(`${TOPIC_PREFIX}/state/pump`, st, { retain: true });
-                }
-                sendAutoDeviceWaNotif("🚰 Pompa Air", appData.isPumpOn ? "AKTIF (ON)" : "MATI (OFF)");
-            } else if (cat === "ac") {
-                appData.isAcOn = !appData.isAcOn;
-                syncDeviceStateByCategory("AC", appData.isAcOn);
-                if (client?.connected) {
-                    const st = appData.isAcOn ? "ON" : "OFF";
-                    client.publish(`${TOPIC_PREFIX}/cmd/ac`, st);
-                    client.publish(`${TOPIC_PREFIX}/state/ac`, st, { retain: true });
-                }
-                sendAutoDeviceWaNotif("❄️ AC Ruangan", appData.isAcOn ? `MENYALA (${appData.acTemp}°C)` : "MATI (OFF)");
-            }
-
-            recalculateLocalWatt();
-            if (client?.connected) client.publish(`${TOPIC_PREFIX}/state/total_watt`, String(appData.currentTotalWatt), { retain: true });
-            saveAndRender();
-        }
-
         function syncDeviceStateByCategory(catName, state) {
             if (Array.isArray(appData.devices)) {
                 appData.devices.forEach(d => {
@@ -3760,78 +3597,6 @@
                     }
                 });
             }
-        }
-
-        function toggleLampItem(id) {
-            if (!canTriggerClick("lamp")) return;
-            const dev = appData.devices.find(d => (d.Id !== undefined ? d.Id : d.id) === id);
-            if (dev) {
-                const nextState = !(dev.IsActive !== undefined ? dev.IsActive : dev.active);
-                if (dev.IsActive !== undefined) dev.IsActive = nextState;
-                dev.active = nextState;
-
-                const lamps = appData.devices.filter(d => (d.Category || d.category || "").toLowerCase() === "lampu");
-                const anyOn = lamps.some(l => (l.IsActive !== undefined ? l.IsActive : l.active));
-                const countOn = lamps.filter(l => (l.IsActive !== undefined ? l.IsActive : l.active)).length;
-
-                appData.isLampOn = anyOn;
-                appData.lampBadgeText = countOn > 0 ? `${countOn} Titik Nyala` : "Padam";
-
-                if (client?.connected) {
-                    client.publish(`${TOPIC_PREFIX}/cmd/lamp`, anyOn ? "ON" : "OFF");
-                    client.publish(`${TOPIC_PREFIX}/state/lamp`, anyOn ? "ON" : "OFF", { retain: true });
-                    client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
-                }
-
-                const label = dev.Room || dev.room || dev.DeviceName || dev.name || "Lampu Ruangan";
-                sendAutoDeviceWaNotif(`💡 ${label}`, nextState ? "MENYALA (ON)" : "PADAM (OFF)");
-                recalculateLocalWatt();
-                saveAndRender();
-                renderLampWindow();
-            }
-        }
-
-        function setAllLampsFromWeb(state) {
-            if (!canTriggerClick("lamp")) return;
-            appData.isLampOn = state;
-            syncDeviceStateByCategory("Lampu", state);
-            appData.lampBadgeText = state ? "Semua Nyala" : "Padam";
-
-            if (client?.connected) {
-                const st = state ? "ON" : "OFF";
-                client.publish(`${TOPIC_PREFIX}/cmd/lamp`, st);
-                client.publish(`${TOPIC_PREFIX}/state/lamp`, st, { retain: true });
-                client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
-            }
-
-            sendAutoDeviceWaNotif("💡 Semua Lampu Rumah", state ? "MENYALA SEMUA (ON)" : "PADAM SEMUA (OFF)");
-            recalculateLocalWatt();
-            saveAndRender();
-            renderLampWindow();
-        }
-
-        function changeAcTemp(delta) {
-            if (!canTriggerClick("ac_temp")) return;
-            appData.acTemp = Math.max(16, Math.min(30, (appData.acTemp || 24) + delta));
-            if (client?.connected) {
-                client.publish(`${TOPIC_PREFIX}/cmd/ac_temp`, String(appData.acTemp));
-                client.publish(`${TOPIC_PREFIX}/state/ac_temp`, String(appData.acTemp), { retain: true });
-            }
-            sendAutoDeviceWaNotif("❄️ Suhu AC Ruangan", `Diatur ke ${appData.acTemp}°C`);
-            saveAndRender();
-        }
-
-        function toggleLock() {
-            if (!canTriggerClick("lock")) return;
-            if (appData.isDoorLocked && !confirm("🛡️ Buka Kunci Pintu Utama?")) return;
-            appData.isDoorLocked = !appData.isDoorLocked;
-            if (client?.connected) {
-                const st = appData.isDoorLocked ? "LOCK" : "UNLOCK";
-                client.publish(`${TOPIC_PREFIX}/cmd/lock`, st);
-                client.publish(`${TOPIC_PREFIX}/state/lock`, st, { retain: true });
-            }
-            sendAutoDeviceWaNotif("🔐 Kunci Pintu Utama", appData.isDoorLocked ? "TERKUNCI 🔒" : "TERBUKA 🔓");
-            saveAndRender();
         }
 
         async function sendWaReport() {
@@ -3901,53 +3666,23 @@
 
         function openWindowModal(name) {
             closeAllWindows();
-            const map = { mainSettings: 'modalMainSettings', lamps: 'modalLamps', arduino: 'modalArduino', notif: 'modalNotif' };
+            const map = { mainSettings: 'modalMainSettings', arduino: 'modalArduino', notif: 'modalNotif' };
             if (map[name]) {
                 document.getElementById(map[name]).classList.remove('hidden');
-                if (name === 'lamps') renderLampWindow();
                 if (name === 'notif') applyDynamicTitle();
             }
         }
 
         function closeWindowModal(name) {
-            const map = { mainSettings: 'modalMainSettings', lamps: 'modalLamps', arduino: 'modalArduino', notif: 'modalNotif' };
+            const map = { mainSettings: 'modalMainSettings', arduino: 'modalArduino', notif: 'modalNotif' };
             if (map[name]) document.getElementById(map[name]).classList.add('hidden');
         }
 
         function closeAllWindows() {
-            ['modalMainSettings', 'modalLamps', 'modalArduino', 'modalNotif'].forEach(id => {
+            ['modalMainSettings', 'modalArduino', 'modalNotif'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.add('hidden');
             });
-        }
-
-        function renderLampWindow() {
-            const lamps = (appData.devices || []).filter(d => (d.Category || d.category || "").toLowerCase() === "lampu");
-            document.getElementById("winTotalLampCount").textContent = lamps.length;
-            document.getElementById("winActiveLampCount").textContent = lamps.filter(l => (l.IsActive !== undefined ? l.IsActive : l.active)).length;
-            document.getElementById("winTotalLampWatt").textContent = lamps.filter(l => (l.IsActive !== undefined ? l.IsActive : l.active)).reduce((a, b) => a + (b.Watt !== undefined ? b.Watt : (b.watt || 0)), 0);
-
-            if (lamps.length === 0) {
-                document.getElementById("lampListContainer").innerHTML = `<div style="text-align:center; padding:24px; color:#8EB1DC; font-size:13px;">💡 Belum ada titik lampu terdaftar.<br/><span style="font-size:11.5px; color:#5A7EA8;">Silakan tambahkan melalui Pengaturan -> Peralatan &amp; Daya Listrik.</span></div>`;
-                return;
-            }
-
-            document.getElementById("lampListContainer").innerHTML = lamps.map(l => {
-                const active = l.IsActive !== undefined ? l.IsActive : (l.active || false);
-                const id = l.Id !== undefined ? l.Id : l.id;
-                return `
-                                <div class="item-row" style="background:#0D1E36; border:1px solid #1F3C64; border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                                    <div style="font-size:20px;">💡</div>
-                                    <div style="flex:2;">
-                                        <div style="font-weight:bold; font-size:14px; color:#fff;">${l.Room || l.room || "Ruang"}</div>
-                                        <div style="font-size:11px; color:#38C8FF;">${l.DeviceName || l.name} • ${l.PinArduino || l.pin || "-"}</div>
-                                    </div>
-                                    <div style="background:#162744; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; color:#FFD700;">${l.Watt || l.watt || 0} W</div>
-                                    <button class="toggle-pill ${active ? 'on' : ''}" style="width:82px; height:32px;" onclick="toggleLampItem(${id})">
-                                        <span class="knob" style="width:18px; height:18px;"></span><span>${active ? 'ON' : 'OFF'}</span>
-                                    </button>
-                                </div>`;
-            }).join("");
         }
 
         function saveNotifConfig() {
@@ -4019,40 +3754,60 @@
                 secCircle.textContent = "✓"; secCircle.style.borderColor = "#00FF66"; secCircle.style.color = "#00FF66";
             }
 
+            // AC Ruangan (klik kartu -> buka menu ac-remote.html)
             document.getElementById("cardAc").classList.toggle("is-active", d.isAcOn);
             document.getElementById("badgeAc").textContent = d.isAcOn ? `${d.acTemp}°C` : "Mati";
             document.getElementById("badgeAc").className = `dev-badge ${d.isAcOn ? "on" : ""}`;
             document.getElementById("iconAc").className = `dev-icon-wrap ${d.isAcOn ? "active" : ""}`;
-            document.getElementById("acCtrlBox").className = `ac-ctrl ${d.isAcOn ? "on" : ""}`;
-            document.getElementById("acPowerTxt").textContent = d.isAcOn ? `❄ ${d.acTemp}°C` : "OFF";
+            const acPill = document.getElementById("acStatusPill");
+            if (acPill) {
+                acPill.className = `card-open-pill ${d.isAcOn ? "on" : ""}`;
+                acPill.textContent = d.isAcOn ? `❄ ${d.acTemp}°C • Atur ❯` : "Buka Remote ❯";
+            }
 
+            // Kipas Angin (klik kartu -> buka menu device-settings.html)
             document.getElementById("cardFan").classList.toggle("is-active", d.isFanOn);
             document.getElementById("badgeFan").textContent = d.isFanOn ? "Aktif" : "Mati";
             document.getElementById("badgeFan").className = `dev-badge ${d.isFanOn ? "on" : ""}`;
             document.getElementById("iconFan").className = `dev-icon-wrap ${d.isFanOn ? "active fan-spinning" : ""}`;
-            document.getElementById("btnFan").className = `toggle-pill ${d.isFanOn ? "on" : ""}`;
-            document.getElementById("txtFan").textContent = d.isFanOn ? "ON" : "OFF";
+            const fanPill = document.getElementById("fanStatusPill");
+            if (fanPill) {
+                fanPill.className = `card-open-pill ${d.isFanOn ? "on" : ""}`;
+                fanPill.textContent = d.isFanOn ? "ON • Kontrol ❯" : "Buka Kontrol ❯";
+            }
 
+            // Lampu Rumah (klik kartu -> buka menu views/lamp-settings.html)
             document.getElementById("cardLamp").classList.toggle("is-active", d.isLampOn);
             document.getElementById("badgeLamp").textContent = d.isLampOn ? (d.lampBadgeText || "Nyala") : "Padam";
             document.getElementById("badgeLamp").className = `dev-badge ${d.isLampOn ? "gold" : ""}`;
             document.getElementById("iconLamp").className = `dev-icon-wrap ${d.isLampOn ? "lamp-active" : ""}`;
-            document.getElementById("btnLamp").className = `toggle-pill ${d.isLampOn ? "on" : ""}`;
-            document.getElementById("txtLamp").textContent = d.isLampOn ? "ON" : "OFF";
+            const lampPill = document.getElementById("lampStatusPill");
+            if (lampPill) {
+                lampPill.className = `card-open-pill ${d.isLampOn ? "gold" : ""}`;
+                lampPill.textContent = d.isLampOn ? `${d.lampBadgeText || "Nyala"} • Atur ❯` : "Kelola Lampu ❯";
+            }
 
+            // Monitor Air (klik kartu -> buka menu water-monitor.html)
             document.getElementById("cardPump").classList.toggle("is-active", d.isPumpOn);
             document.getElementById("badgePump").textContent = d.isPumpOn ? "Aktif" : "Mati";
             document.getElementById("badgePump").className = `dev-badge ${d.isPumpOn ? "on" : ""}`;
             document.getElementById("iconPump").className = `dev-icon-wrap ${d.isPumpOn ? "active" : ""}`;
-            document.getElementById("btnPump").className = `toggle-pill ${d.isPumpOn ? "on" : ""}`;
-            document.getElementById("txtPump").textContent = d.isPumpOn ? "ON" : "OFF";
+            const pumpPill = document.getElementById("pumpStatusPill");
+            if (pumpPill) {
+                pumpPill.className = `card-open-pill ${d.isPumpOn ? "on" : ""}`;
+                pumpPill.textContent = d.isPumpOn ? "ON • Monitor ❯" : "Buka Monitor ❯";
+            }
 
+            // Kunci & Gate (klik kartu -> buka menu security-gate.html)
             document.getElementById("cardLock").classList.toggle("is-active", !d.isDoorLocked);
             document.getElementById("badgeLock").textContent = d.isDoorLocked ? "Terkunci" : "Terbuka";
             document.getElementById("badgeLock").className = `dev-badge ${d.isDoorLocked ? "safe" : "warn"}`;
             document.getElementById("iconLock").className = `dev-icon-wrap ${d.isDoorLocked ? "lock-safe" : "lock-warn"}`;
-            document.getElementById("btnLock").className = `lock-pill ${d.isDoorLocked ? "safe" : "open"}`;
-            document.getElementById("txtLock").textContent = d.isDoorLocked ? "🔒 Terkunci" : "🔓 Terbuka";
+            const lockPill = document.getElementById("lockStatusPill");
+            if (lockPill) {
+                lockPill.className = `card-open-pill ${d.isDoorLocked ? "safe" : "warn"}`;
+                lockPill.textContent = d.isDoorLocked ? "🔒 Terkunci ❯" : "🔓 Terbuka ❯";
+            }
 
             const activeCam = (d.cameras || []).find(c => c.IsStreaming) || (d.cameras || [])[0];
             const isCamLive = (d.cameras || []).some(c => c.IsStreaming);
@@ -4103,12 +3858,12 @@
                     const title = s.Title || s.title || "Agenda";
                     const category = s.Category || s.category || "Umum";
                     return `
-                                    <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
-                                        <div style="font-size:18px;">${catIcon(category)}</div>
-                                        <div class="agenda-time">${time} WIB</div>
-                                        <div class="agenda-title">${title}</div>
-                                        <div class="agenda-cat">${category}</div>
-                                    </div>`;
+                                <div class="agenda-card" onclick="openWpfView('views/agenda-settings.html')">
+                                    <div style="font-size:18px;">${catIcon(category)}</div>
+                                    <div class="agenda-time">${time} WIB</div>
+                                    <div class="agenda-title">${title}</div>
+                                    <div class="agenda-cat">${category}</div>
+                                </div>`;
                 }).join("");
             }
             if (agendaHtml !== lastAgendaHtml) {
@@ -4170,7 +3925,6 @@
             initCloudMqtt();
             loadDynamicWebVersion();
 
-            // Cek update APK HANYA jika dibuka dari dalam Aplikasi Android (port 18080)
             if (window.location.port === "18080") {
                 setTimeout(() => {
                     if (!window.IS_NATIVE_ANDROID) checkWebAndAndroidUpdate();

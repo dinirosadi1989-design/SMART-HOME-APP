@@ -43,6 +43,9 @@
     <Content Update="wwwroot\views\device-settings.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Update="wwwroot\views\fan-settings.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Update="wwwroot\views\lamp-settings.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

@@ -15,7 +15,7 @@ namespace SMART_HOME.Mobile;
     ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
 public class MainActivity : MauiAppCompatActivity
 {
-    public static Action<string>? ExecuteJsOnWebView;
+    public static Action<string>? ExecuteJsOnWebView { get; set; }
 
     public void EnterSmartHomePip()
     {
@@ -25,17 +25,23 @@ public class MainActivity : MauiAppCompatActivity
             {
                 var builder = new PictureInPictureParams.Builder();
                 builder.SetAspectRatio(new Rational(16, 9));
-                EnterPictureInPictureMode(builder.Build());
+                var pipParams = builder.Build();
+                if (pipParams != null)
+                {
+                    EnterPictureInPictureMode(pipParams);
+                }
             }
             catch { }
         }
     }
 
-    public override void OnPictureInPictureModeChanged(bool isInPictureInPictureMode, Configuration newConfig)
+#pragma warning disable CA1416
+    public override void OnPictureInPictureModeChanged(bool isInPictureInPictureMode, Configuration? newConfig)
     {
         base.OnPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
 
         string js = $"if(window.setAndroidPipMode) window.setAndroidPipMode({(isInPictureInPictureMode ? "true" : "false")});";
         ExecuteJsOnWebView?.Invoke(js);
     }
+#pragma warning restore CA1416
 }

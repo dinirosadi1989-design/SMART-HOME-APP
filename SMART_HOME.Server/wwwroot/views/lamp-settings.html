@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Manajemen Lampu Ruangan</title>
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <style>
@@ -10,6 +10,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
@@ -60,11 +61,13 @@
             align-items: center;
             margin-bottom: 18px;
             flex-shrink: 0;
+            gap: 10px;
         }
 
         .header-left {
             display: flex;
             align-items: center;
+            min-width: 0;
         }
 
         .bulb-header-badge {
@@ -73,7 +76,7 @@
             border-radius: 16px;
             background: #162E52;
             border: 1.8px solid #FFD700;
-            box-shadow: 0 0 30px rgba(255, 200, 0, 0.85); /* BulbAura */
+            box-shadow: 0 0 30px rgba(255, 200, 0, 0.85);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -227,6 +230,7 @@
             justify-content: center;
             font-size: 20px;
             transition: 0.22s;
+            pointer-events: none;
         }
 
         .lamp-item.is-on .lamp-icon-box {
@@ -302,7 +306,12 @@
             justify-content: space-between;
             transition: 0.22s;
             flex-shrink: 0;
+            touch-action: manipulation;
         }
+
+            .pearl-toggle:active {
+                transform: scale(0.95);
+            }
 
         .pearl-knob {
             width: 24px;
@@ -321,7 +330,7 @@
         .pearl-toggle.on {
             background: #0072FF;
             border-color: #70EFFF;
-            box-shadow: 0 0 18px rgba(0, 247, 255, 0.85); /* CyanFlare */
+            box-shadow: 0 0 18px rgba(0, 247, 255, 0.85);
             flex-direction: row-reverse;
         }
 
@@ -343,17 +352,20 @@
         .footer-left {
             display: flex;
             gap: 10px;
+            flex-wrap: wrap;
         }
 
         .btn-all-on {
             background: #0066D6;
             border: 1.5px solid #00D2FF;
+            border-radius: 12px;
             padding: 10px 18px;
             color: #FFFFFF;
             font-weight: 900;
             font-size: 13px;
             cursor: pointer;
             transition: 0.2s;
+            touch-action: manipulation;
         }
 
             .btn-all-on:hover {
@@ -363,12 +375,14 @@
         .btn-all-off {
             background: #1D2A3D;
             border: 1.5px solid #3D567B;
+            border-radius: 12px;
             padding: 10px 18px;
             color: #B0C4DE;
             font-weight: bold;
             font-size: 13px;
             cursor: pointer;
             transition: 0.2s;
+            touch-action: manipulation;
         }
 
             .btn-all-off:hover {
@@ -379,12 +393,14 @@
         .btn-footer-close {
             background: #0C203F;
             border: 1.8px solid #0088FF;
+            border-radius: 12px;
             padding: 10px 24px;
             color: #FFFFFF;
             font-weight: 900;
             font-size: 14px;
             cursor: pointer;
             transition: 0.2s;
+            touch-action: manipulation;
         }
 
             .btn-footer-close:hover {
@@ -407,6 +423,7 @@
             box-shadow: 0 0 16px rgba(255, 200, 0, 0.4);
             display: none;
             z-index: 99;
+            white-space: nowrap;
         }
 
         @media (max-width: 680px) {
@@ -425,31 +442,44 @@
             }
 
             .header-title {
-                font-size: 16px !important;
+                font-size: 17px !important;
             }
 
             .header-sub {
                 font-size: 11px !important;
             }
-        }
-
-            .header-title {
-                font-size: 18px;
-            }
 
             .summary-grid {
                 grid-template-columns: 1fr;
                 gap: 8px;
+                margin-bottom: 12px;
+            }
+
+            .sum-num {
+                font-size: 22px;
             }
 
             .lamp-item {
                 grid-template-columns: auto 1fr auto;
                 gap: 8px;
+                padding: 10px 12px;
+            }
+
+            .lamp-icon-box {
+                width: 36px;
+                height: 36px;
+                margin-right: 6px;
+                font-size: 17px;
             }
 
             .watt-badge {
                 display: none;
             }
+
+            .footer-row {
+                margin-top: 12px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -463,7 +493,7 @@
                     <div class="bulb-header-badge">💡</div>
                     <div>
                         <div class="header-title">Manajemen Lampu Ruangan</div>
-                        <div class="header-sub">Daftar lampu yang terdaftar otomatis dari Menu Pengaturan Peralatan</div>
+                        <div class="header-sub">Kontrol utama lampu ruangan &amp; pantau beban daya listrik</div>
                     </div>
                 </div>
                 <button class="btn-close-circle" onclick="closeWindow()" title="Tutup">✕</button>
@@ -502,8 +532,8 @@
             <!-- ROW 3: FOOTER -->
             <div class="footer-row">
                 <div class="footer-left">
-                    <button class="btn-all-on" onclick="turnAllLamps('ON')">Nyalakan Semua</button>
-                    <button class="btn-all-off" onclick="turnAllLamps('OFF')">Matikan Semua</button>
+                    <button class="btn-all-on" onclick="turnAllLamps('ON')">💡 Nyalakan Semua</button>
+                    <button class="btn-all-off" onclick="turnAllLamps('OFF')">🌙 Matikan Semua</button>
                 </div>
                 <button class="btn-footer-close" onclick="closeWindow()">Tutup</button>
             </div>
@@ -515,13 +545,19 @@
         const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
         let client = null;
 
+        // Anti-Double Tap (550ms) & Anti-Pantul MQTT (3.5 detik)
+        let lastTapTs = 0;
+        let lastLocalLampActionTs = 0;
+
         if (window.self === window.top) {
             document.body.classList.add("standalone");
         }
 
         let appData = {
             devices: [],
-            isLampOn: false
+            isLampOn: false,
+            lampBadgeText: "Padam",
+            currentTotalWatt: 0
         };
 
         function loadLocal() {
@@ -531,20 +567,37 @@
             } catch { }
         }
 
+        function getLamps() {
+            return (appData.devices || []).filter(d => (d.Category || d.category || "").toLowerCase() === "lampu");
+        }
+
+        function recalcTotalWattAllDevices() {
+            let total = 0;
+            (appData.devices || []).forEach(d => {
+                const active = !!(d.IsActive !== undefined ? d.IsActive : d.active);
+                if (active) total += (Number(d.Watt !== undefined ? d.Watt : d.watt) || 0);
+            });
+            appData.currentTotalWatt = total;
+        }
+
         function saveLocalAndNotifyParent() {
             const lamps = getLamps();
-            appData.isLampOn = lamps.some(l => (l.IsActive !== undefined ? l.IsActive : l.active));
             const activeCount = lamps.filter(l => (l.IsActive !== undefined ? l.IsActive : l.active)).length;
+            appData.isLampOn = activeCount > 0;
             appData.lampBadgeText = activeCount > 0 ? `${activeCount} Nyala` : "Padam";
+            recalcTotalWattAllDevices();
 
             localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
             if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'LOCK_LOCAL_ACTION', key: 'lamp' }, '*');
                 window.parent.postMessage({ type: 'DATA_UPDATED' }, '*');
             }
         }
 
-        function getLamps() {
-            return (appData.devices || []).filter(d => (d.Category || d.category) === "Lampu");
+        function notifyWa(label, statusText) {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'SEND_WA_NOTIF', label: label, status: statusText }, '*');
+            }
         }
 
         function renderLamps() {
@@ -558,7 +611,7 @@
 
             const box = document.getElementById("lampListContainer");
             if (lamps.length === 0) {
-                box.innerHTML = `<div class="empty-text">Belum ada lampu terdaftar. Silakan tambahkan peralatan jenis 'Lampu' di Menu Pengaturan Alat.</div>`;
+                box.innerHTML = `<div class="empty-text">Belum ada lampu terdaftar. Silakan tambahkan peralatan jenis 'Lampu' di Menu Pengaturan Peralatan.</div>`;
                 return;
             }
 
@@ -571,29 +624,63 @@
                 const isOn = !!(l.IsActive !== undefined ? l.IsActive : l.active);
 
                 return `
-                <div class="lamp-item ${isOn ? 'is-on' : ''}">
-                    <div class="lamp-icon-box">💡</div>
-                    <div>
-                        <div class="room-name">${escapeHtml(room)}</div>
-                        <div class="lamp-meta">
-                            <span class="lamp-name">${escapeHtml(name)}</span>
-                            <span class="pin-lbl">Kontrol:</span>
-                            <span class="pin-val">${escapeHtml(pin)}</span>
+                    <div class="lamp-item ${isOn ? 'is-on' : ''}">
+                        <div class="lamp-icon-box">💡</div>
+                        <div>
+                            <div class="room-name">${escapeHtml(room)}</div>
+                            <div class="lamp-meta">
+                                <span class="lamp-name">${escapeHtml(name)}</span>
+                                <span class="pin-lbl">Kontrol:</span>
+                                <span class="pin-val">${escapeHtml(pin)}</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="watt-badge">
-                        <span class="watt-num">${watt}</span>
-                        <span class="watt-u">W</span>
-                    </div>
-                    <button class="pearl-toggle ${isOn ? 'on' : ''}" onclick="toggleSingleLamp(${id})">
-                        <span class="pearl-knob"></span>
-                        <span class="pearl-text">${isOn ? 'ON' : 'OFF'}</span>
-                    </button>
-                </div>`;
+                        <div class="watt-badge">
+                            <span class="watt-num">${watt}</span>
+                            <span class="watt-u">W</span>
+                        </div>
+                        <button class="pearl-toggle ${isOn ? 'on' : ''}" onclick="toggleSingleLamp(${id})">
+                            <span class="pearl-knob"></span>
+                            <span class="pearl-text">${isOn ? 'ON' : 'OFF'}</span>
+                        </button>
+                    </div>`;
             }).join("");
         }
 
+        function publishLampStateToMqtt() {
+            const st = appData.isLampOn ? "ON" : "OFF";
+            const devJson = JSON.stringify(appData.devices);
+            const packets = [
+                { subTopic: "cmd/lamp", payload: st, retain: false },
+                { subTopic: "state/lamp", payload: st, retain: true },
+                { subTopic: "state/lamp_badge", payload: appData.lampBadgeText, retain: true },
+                { subTopic: "cmd/devices_json", payload: devJson, retain: false },
+                { subTopic: "state/devices_json", payload: devJson, retain: true },
+                { subTopic: "state/total_watt", payload: String(appData.currentTotalWatt), retain: true }
+            ];
+
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "PUBLISH_MQTT", packets }, "*");
+                return;
+            }
+
+            if (client && client.connected) {
+                packets.forEach(p => {
+                    client.publish(`${TOPIC_PREFIX}/${p.subTopic}`, p.payload, { retain: p.retain });
+                });
+            }
+        }
+
+        function canTap() {
+            const now = Date.now();
+            if (now - lastTapTs < 550) return false;
+            lastTapTs = now;
+            lastLocalLampActionTs = now;
+            return true;
+        }
+
         function toggleSingleLamp(id) {
+            if (!canTap()) return;
+
             const dev = appData.devices.find(d => (d.Id !== undefined ? d.Id : d.id) === id);
             if (!dev) return;
 
@@ -603,16 +690,19 @@
 
             saveLocalAndNotifyParent();
             renderLamps();
+            publishLampStateToMqtt();
 
-            if (client && client.connected) {
-                client.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
-            }
+            const label = dev.Room || dev.room || dev.DeviceName || dev.name || "Lampu Ruangan";
+            notifyWa(`💡 ${label}`, next ? "MENYALA (ON)" : "PADAM (OFF)");
+            showToast(`💡 ${label}: ${next ? "MENYALA (ON)" : "PADAM (OFF)"}`);
         }
 
         function turnAllLamps(stateStr) {
+            if (!canTap()) return;
+
             const state = (stateStr === "ON");
             appData.devices.forEach(d => {
-                if ((d.Category || d.category) === "Lampu") {
+                if ((d.Category || d.category || "").toLowerCase() === "lampu") {
                     d.IsActive = state;
                     d.active = state;
                 }
@@ -620,11 +710,10 @@
 
             saveLocalAndNotifyParent();
             renderLamps();
+            publishLampStateToMqtt();
 
-            if (client && client.connected) {
-                client.publish(`${TOPIC_PREFIX}/cmd/all_lamps`, stateStr);
-            }
-            showToast(state ? "💡 Semua lampu ruangan dinyalakan!" : "Semua lampu ruangan dimatikan!");
+            notifyWa("💡 Semua Lampu Rumah", state ? "MENYALA SEMUA (ON)" : "PADAM SEMUA (OFF)");
+            showToast(state ? "💡 Semua lampu ruangan dinyalakan!" : "🌙 Semua lampu ruangan dimatikan!");
         }
 
         function closeWindow() {
@@ -639,7 +728,8 @@
             const t = document.getElementById("toast");
             t.textContent = msg;
             t.style.display = "block";
-            setTimeout(() => t.style.display = "none", 3000);
+            clearTimeout(window._lampToastTimer);
+            window._lampToastTimer = setTimeout(() => t.style.display = "none", 2500);
         }
 
         function escapeHtml(str) {
@@ -657,6 +747,7 @@
             });
             client.on("message", (topic, payload) => {
                 if (topic === `${TOPIC_PREFIX}/state/devices_json`) {
+                    if (Date.now() - lastLocalLampActionTs < 3500) return;
                     try {
                         const list = JSON.parse(payload.toString());
                         if (Array.isArray(list)) {

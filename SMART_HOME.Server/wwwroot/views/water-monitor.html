@@ -37,6 +37,14 @@
             padding: 10px;
         }
 
+            body.standalone {
+                background: radial-gradient(ellipse at 50% 25%, #0B2454 0%, #051330 55%, #02081A 100%);
+            }
+
+        input, select {
+            user-select: text;
+        }
+
         .window-box {
             width: 100%;
             max-width: 1120px;
@@ -61,12 +69,14 @@
             padding-bottom: 14px;
             border-bottom: 1.5px solid rgba(56, 200, 255, 0.25);
             margin-bottom: 16px;
+            flex-wrap: wrap;
         }
 
         .header-left {
             display: flex;
             align-items: center;
             gap: 14px;
+            min-width: 0;
         }
 
         .icon-badge {
@@ -86,6 +96,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            flex-wrap: wrap;
         }
 
         .pill-mqtt {
@@ -93,10 +104,22 @@
             font-weight: 800;
             padding: 6px 12px;
             border-radius: 10px;
-            background: rgba(0, 255, 102, 0.12);
-            border: 1px solid var(--green);
-            color: var(--green);
+            background: rgba(255, 179, 0, 0.12);
+            border: 1px solid #FFB300;
+            color: #FFB300;
         }
+
+            .pill-mqtt.online {
+                background: rgba(0, 255, 102, 0.12);
+                border-color: var(--green);
+                color: var(--green);
+            }
+
+            .pill-mqtt.offline {
+                background: rgba(255, 77, 77, 0.12);
+                border-color: var(--red);
+                color: var(--red);
+            }
 
         .btn-esp {
             background: rgba(0, 240, 255, 0.15);
@@ -108,6 +131,7 @@
             font-weight: 800;
             cursor: pointer;
             transition: 0.2s;
+            touch-action: manipulation;
         }
 
             .btn-esp:hover {
@@ -129,6 +153,8 @@
             align-items: center;
             justify-content: center;
             transition: 0.2s;
+            touch-action: manipulation;
+            flex-shrink: 0;
         }
 
             .btn-close:hover {
@@ -154,6 +180,7 @@
             flex-direction: column;
             justify-content: space-between;
             gap: 12px;
+            min-width: 0;
         }
 
         .panel-title {
@@ -165,6 +192,7 @@
             color: var(--cyan-soft);
             padding-bottom: 8px;
             border-bottom: 1px solid rgba(56, 200, 255, 0.2);
+            gap: 8px;
         }
 
         /* ==================== KOLOM 1: VISUAL TANGKI TOREN 3D ==================== */
@@ -187,7 +215,6 @@
             flex-shrink: 0;
         }
 
-            /* Tutup Toren di atas */
             .tank-visual::before {
                 content: "";
                 position: absolute;
@@ -260,6 +287,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+            min-width: 0;
         }
 
         .stat-mini {
@@ -340,7 +368,13 @@
             justify-content: space-between;
             padding: 0 6px;
             transition: 0.2s;
+            flex-shrink: 0;
+            touch-action: manipulation;
         }
+
+            .switch-pill:active {
+                transform: scale(0.94);
+            }
 
             .switch-pill .knob {
                 width: 18px;
@@ -450,10 +484,15 @@
             cursor: pointer;
             box-shadow: 0 0 14px rgba(0, 255, 102, 0.35);
             transition: 0.2s;
+            touch-action: manipulation;
         }
 
             .btn-action-save:hover {
                 filter: brightness(1.12);
+            }
+
+            .btn-action-save:active {
+                transform: scale(0.98);
             }
 
         /* OVERLAY PAYLOAD ESP32 */
@@ -487,7 +526,29 @@
             line-height: 1.55;
         }
 
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 28, 62, 0.96);
+            border: 1.5px solid var(--cyan);
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            display: none;
+            z-index: 99;
+            white-space: nowrap;
+        }
+
         @media (max-width: 920px) {
+            body {
+                padding: 4px;
+            }
+
             .content-grid {
                 grid-template-columns: 1fr;
             }
@@ -495,13 +556,14 @@
             .window-box {
                 padding: 14px;
                 border-radius: 20px;
+                max-height: 96dvh;
             }
         }
     </style>
     <link rel="stylesheet" href="mobile-responsive.css" />
-
 </head>
 <body>
+    <div id="toast"></div>
 
     <div class="window-box">
         <!-- HEADER -->
@@ -519,7 +581,7 @@
             </div>
 
             <div class="header-actions">
-                <span id="mqttBadge" class="pill-mqtt">● Cloud Siap</span>
+                <span id="mqttBadge" class="pill-mqtt">● Menghubungkan...</span>
                 <button class="btn-esp" onclick="openEspInfo()">📡 Topic MQTT ESP32</button>
                 <button class="btn-close" onclick="closeWindow()" title="Tutup">✕</button>
             </div>
@@ -542,7 +604,6 @@
                     </div>
 
                     <div class="tank-container" style="margin-top:10px;">
-                        <!-- Visual Tangki Air Animasi -->
                         <div class="tank-visual">
                             <div id="waterFillBar" class="water-fill" style="height: 0%;">
                                 <div class="water-wave"></div>
@@ -553,7 +614,6 @@
                             </div>
                         </div>
 
-                        <!-- Stat Detail Sensor -->
                         <div class="tank-stats">
                             <div class="stat-mini">
                                 <label>Status Air Toren:</label>
@@ -571,7 +631,6 @@
                     </div>
                 </div>
 
-                <!-- Otomatisasi Pengisian Toren -->
                 <div class="auto-box">
                     <div class="row-between">
                         <span style="font-size:12px; font-weight:800; color:#fff;">🤖 Mode Isi Toren Otomatis</span>
@@ -598,18 +657,16 @@
                         <span id="txtPipeLeakBadge" style="font-size:11px; color:var(--green);">Pipa Aman</span>
                     </div>
 
-                    <!-- Hero Switch Pompa Sumur Utama -->
                     <div id="pumpHeroBox" class="pump-hero" style="margin-top:10px; margin-bottom:10px;">
                         <div>
                             <div style="font-size:14.5px; font-weight:900; color:#fff;">Pompa Air Utama</div>
-                            <div id="txtPumpSub" style="font-size:11px; color:#8EB1DC;">Status: Mati • Daya: 125 W</div>
+                            <div id="txtPumpSub" class="text-sub" style="font-size:11px; color:#8EB1DC;">Status: Mati • Daya: 125 W</div>
                         </div>
                         <button id="btnMainPump" class="switch-pill" style="width:80px; height:34px;" onclick="toggleMainPump()">
                             <span class="knob"></span><span id="txtMainPump">OFF</span>
                         </button>
                     </div>
 
-                    <!-- Flow Meter Sensor Pipa -->
                     <div class="flow-grid" style="margin-bottom:10px;">
                         <div class="flow-card">
                             <div style="font-size:10.5px; color:#8EB1DC; font-weight:700;">🌊 Debit Air (Flow):</div>
@@ -621,7 +678,6 @@
                         </div>
                     </div>
 
-                    <!-- Kontrol Keran Elektrik (Solenoid Valve) -->
                     <div style="font-size:11px; font-weight:800; color:#8EB1DC; margin-bottom:6px;">🚰 KONTROL KERAN ELEKTRIK (SOLENOID VALVE):</div>
                     <div style="display:flex; flex-direction:column; gap:8px;">
                         <div class="valve-item">
@@ -629,7 +685,7 @@
                                 <div style="font-size:13px; font-weight:800;">Keran Distribusi Utama</div>
                                 <div style="font-size:10.5px; color:#38C8FF;">Valve Pipa Rumah • Sensor Aliran</div>
                             </div>
-                            <button id="btnValveMain" class="switch-pill on" onclick="toggleValve('valveMain', 'valve_main')">
+                            <button id="btnValveMain" class="switch-pill on" onclick="toggleValve('valveMain', 'valve_main', '🚰 Keran Distribusi Utama')">
                                 <span class="knob"></span><span id="txtValveMain">BUKA</span>
                             </button>
                         </div>
@@ -639,7 +695,7 @@
                                 <div style="font-size:13px; font-weight:800;">Keran Garasi / Cuci</div>
                                 <div style="font-size:10.5px; color:#38C8FF;">Valve Pipa Depan • Solenoid 12V</div>
                             </div>
-                            <button id="btnValveGarage" class="switch-pill" onclick="toggleValve('valveGarage', 'valve_garage')">
+                            <button id="btnValveGarage" class="switch-pill" onclick="toggleValve('valveGarage', 'valve_garage', '🚗 Keran Garasi / Cuci')">
                                 <span class="knob"></span><span id="txtValveGarage">TUTUP</span>
                             </button>
                         </div>
@@ -659,7 +715,6 @@
                         <span id="txtSoilStatusBadge" style="font-size:11px; color:var(--gold);">Normal</span>
                     </div>
 
-                    <!-- Sensor Kelembapan Tanah -->
                     <div class="soil-gauge-box" style="margin-top:10px; margin-bottom:10px;">
                         <div class="row-between">
                             <span style="font-size:11.5px; font-weight:800; color:#CFE4FF;">Kelembapan Tanah (Soil):</span>
@@ -675,18 +730,16 @@
                         </div>
                     </div>
 
-                    <!-- Kontrol Keran / Pompa Penyiram Tanaman -->
                     <div class="valve-item" style="margin-bottom:10px;">
                         <div>
                             <div style="font-size:13px; font-weight:800;">💦 Keran Siram Taman</div>
                             <div style="font-size:10.5px; color:#00FF66;">Sprinkler / Tetes Otomatis</div>
                         </div>
-                        <button id="btnValveGarden" class="switch-pill green-on" onclick="toggleValve('valveGarden', 'valve_garden')">
+                        <button id="btnValveGarden" class="switch-pill green-on" onclick="toggleValve('valveGarden', 'valve_garden', '💦 Keran Siram Taman')">
                             <span class="knob"></span><span id="txtValveGarden">OFF</span>
                         </button>
                     </div>
 
-                    <!-- Aturan Siram Otomatis -->
                     <div class="auto-box">
                         <div class="row-between">
                             <span style="font-size:12px; font-weight:800; color:#fff;">🌿 Auto-Siram Saat Kering</span>
@@ -730,27 +783,34 @@
         const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
         let mqttClient = null;
 
+        // Anti-Double Tap (550ms) & Anti-Pantul MQTT (3.5 detik)
+        const lastTapTs = {};
+        const lastActionTs = {};
+
+        if (window.self === window.top) {
+            document.body.classList.add("standalone");
+        }
+
         let waterState = {
             isPumpOn: false,
             pumpWatt: 125,
             tankCapacity: 1000,
-            tankLevelPct: 0,      // Real input dari ESP32 (0-100%)
-            wellSafe: true,       // Sensor sumur kering
+            tankLevelPct: 0,
+            wellSafe: true,
             autoTank: true,
             minTankPct: 25,
             maxTankPct: 95,
-            flowRate: 0.0,        // L/menit dari sensor YF-S201
-            waterTodayLiters: 0,  // Total Liter hari ini
-            valveMain: true,      // Keran utama
-            valveGarage: false,   // Keran garasi
-            soilPct: 0,           // Real input sensor tanah (0-100%)
-            valveGarden: false,   // Keran siram taman
+            flowRate: 0.0,
+            waterTodayLiters: 0,
+            valveMain: true,
+            valveGarage: false,
+            soilPct: 0,
+            valveGarden: false,
             autoGarden: true,
             minSoilPct: 35,
             gardenSchedule: "06:30, 17:30"
         };
 
-        // Muat data dari localStorage Dashboard utama
         function loadFromStorage() {
             try {
                 const raw = localStorage.getItem("dinis_home_app_data");
@@ -768,7 +828,8 @@
             } catch { }
         }
 
-        function saveToStorage() {
+        function saveToStorage(lockPumpInParent) {
+            let totalWatt = 0;
             try {
                 const raw = localStorage.getItem("dinis_home_app_data");
                 let d = raw ? JSON.parse(raw) : {};
@@ -782,18 +843,57 @@
                             if (x.IsActive !== undefined) x.IsActive = waterState.isPumpOn;
                             x.active = waterState.isPumpOn;
                         }
+                        const isActive = !!(x.IsActive !== undefined ? x.IsActive : x.active);
+                        if (isActive) totalWatt += (Number(x.Watt !== undefined ? x.Watt : x.watt) || 0);
                     });
                 }
+                d.currentTotalWatt = totalWatt;
 
                 localStorage.setItem("dinis_home_app_data", JSON.stringify(d));
-                window.parent.postMessage({ type: "DATA_UPDATED" }, "*");
+                if (window.parent && window.parent !== window) {
+                    if (lockPumpInParent) {
+                        window.parent.postMessage({ type: "LOCK_LOCAL_ACTION", key: "pump" }, "*");
+                    }
+                    window.parent.postMessage({ type: "DATA_UPDATED" }, "*");
+                }
             } catch { }
+            return totalWatt;
         }
 
-        function publishMqtt(subTopic, val) {
+        function publishMqtt(subTopic, val, alsoRetainState = false) {
             if (mqttClient && mqttClient.connected) {
                 mqttClient.publish(`${TOPIC_PREFIX}/cmd/${subTopic}`, String(val));
+                if (alsoRetainState) {
+                    mqttClient.publish(`${TOPIC_PREFIX}/state/${subTopic}`, String(val), { retain: true });
+                }
             }
+        }
+
+        function notifyWa(label, statusText) {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "SEND_WA_NOTIF", label: label, status: statusText }, "*");
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            if (!t) return;
+            t.textContent = msg;
+            t.style.display = "block";
+            clearTimeout(window._waterToastTimer);
+            window._waterToastTimer = setTimeout(() => t.style.display = "none", 2600);
+        }
+
+        function canTap(key) {
+            const now = Date.now();
+            if (now - (lastTapTs[key] || 0) < 550) return false;
+            lastTapTs[key] = now;
+            lastActionTs[key] = now;
+            return true;
+        }
+
+        function isLocked(key) {
+            return (Date.now() - (lastActionTs[key] || 0)) < 3500;
         }
 
         function publishFullWaterConfig() {
@@ -810,35 +910,61 @@
                 min_soil: waterState.minSoilPct,
                 schedule: waterState.gardenSchedule
             });
-            publishMqtt("water_system_json", payload);
-            alert("✓ Pengaturan Toren, Keran & Irigasi Tanaman berhasil disimpan dan dikirim ke ESP32!");
+            publishMqtt("water_system_json", payload, false);
+            showToast("✓ Konfigurasi Toren, Keran & Irigasi dikirim ke ESP32!");
         }
 
         // ==================== AKSI TOMBOL ====================
         function toggleMainPump() {
+            if (!canTap("pump")) return;
+
             waterState.isPumpOn = !waterState.isPumpOn;
-            saveToStorage();
-            publishMqtt("pump", waterState.isPumpOn ? "ON" : "OFF");
+            const totalWatt = saveToStorage(true);
+            const st = waterState.isPumpOn ? "ON" : "OFF";
+            publishMqtt("pump", st, true);
+            if (mqttClient && mqttClient.connected) {
+                mqttClient.publish(`${TOPIC_PREFIX}/state/total_watt`, String(totalWatt), { retain: true });
+            }
+            notifyWa("🚰 Pompa Air Utama", waterState.isPumpOn ? "AKTIF (ON)" : "MATI (OFF)");
+            showToast(`🚰 Pompa Air Utama: ${waterState.isPumpOn ? "AKTIF (ON)" : "MATI (OFF)"}`);
             renderUI();
         }
 
         function toggleAutoTank() {
+            if (!canTap("water_auto")) return;
+
             waterState.autoTank = !waterState.autoTank;
-            saveConfig();
-            publishMqtt("water_auto", waterState.autoTank ? "ON" : "OFF");
+            saveToStorage(false);
+            publishMqtt("water_auto", waterState.autoTank ? "ON" : "OFF", true);
+            showToast(`🤖 Isi Toren Otomatis: ${waterState.autoTank ? "ON" : "OFF"}`);
+            renderUI();
         }
 
-        function toggleValve(prop, mqttSubTopic) {
+        function toggleValve(prop, mqttSubTopic, waLabel) {
+            if (!canTap(mqttSubTopic)) return;
+
             waterState[prop] = !waterState[prop];
-            saveToStorage();
-            publishMqtt(mqttSubTopic, waterState[prop] ? "ON" : "OFF");
+            saveToStorage(false);
+            publishMqtt(mqttSubTopic, waterState[prop] ? "ON" : "OFF", true);
+
+            const isGarden = (prop === "valveGarden");
+            const stLabel = isGarden
+                ? (waterState[prop] ? "AKTIF (ON)" : "MATI (OFF)")
+                : (waterState[prop] ? "TERBUKA (BUKA)" : "TERTUTUP (TUTUP)");
+
+            notifyWa(waLabel || prop, stLabel);
+            showToast(`${waLabel || prop}: ${stLabel}`);
             renderUI();
         }
 
         function toggleAutoGarden() {
+            if (!canTap("garden_auto")) return;
+
             waterState.autoGarden = !waterState.autoGarden;
-            saveConfig();
-            publishMqtt("garden_auto", waterState.autoGarden ? "ON" : "OFF");
+            saveToStorage(false);
+            publishMqtt("garden_auto", waterState.autoGarden ? "ON" : "OFF", true);
+            showToast(`🌿 Auto-Siram Tanaman: ${waterState.autoGarden ? "ON" : "OFF"}`);
+            renderUI();
         }
 
         function saveConfig() {
@@ -847,17 +973,21 @@
             waterState.maxTankPct = Number(document.getElementById("inMaxPct").value) || 95;
             waterState.minSoilPct = Number(document.getElementById("inMinSoil").value) || 35;
             waterState.gardenSchedule = document.getElementById("inGardenSched").value.trim();
-            saveToStorage();
+            saveToStorage(false);
             renderUI();
         }
 
         function closeWindow() {
-            window.parent.postMessage({ type: "CLOSE_MODAL" }, "*");
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "CLOSE_MODAL" }, "*");
+            } else {
+                window.location.href = "../index.html";
+            }
         }
 
         function openEspInfo() {
             const infoText =
-`// 1. DATA SENSOR YANG DIKIRIM ESP32 KE WEB (PUBLISH):
+                `// 1. DATA SENSOR YANG DIKIRIM ESP32 KE WEB (PUBLISH):
 ${TOPIC_PREFIX}/state/water_level    -> angka "0" sampai "100" (%)
 ${TOPIC_PREFIX}/state/water_flow     -> angka debit air "12.5" (L/menit)
 ${TOPIC_PREFIX}/state/water_today    -> total liter hari ini "340"
@@ -881,10 +1011,17 @@ ${TOPIC_PREFIX}/cmd/water_system_json -> JSON Lengkap Pengaturan Otomatis`;
 
         // ==================== RENDER TAMPILAN ====================
         function renderUI() {
-            // 1. Toren
-            document.getElementById("selTankCap").value = String(waterState.tankCapacity);
-            document.getElementById("inMinPct").value = waterState.minTankPct;
-            document.getElementById("inMaxPct").value = waterState.maxTankPct;
+            const selCap = document.getElementById("selTankCap");
+            const inMin = document.getElementById("inMinPct");
+            const inMax = document.getElementById("inMaxPct");
+            const inSoil = document.getElementById("inMinSoil");
+            const inSched = document.getElementById("inGardenSched");
+
+            if (selCap && document.activeElement !== selCap) selCap.value = String(waterState.tankCapacity);
+            if (inMin && document.activeElement !== inMin) inMin.value = waterState.minTankPct;
+            if (inMax && document.activeElement !== inMax) inMax.value = waterState.maxTankPct;
+            if (inSoil && document.activeElement !== inSoil) inSoil.value = waterState.minSoilPct;
+            if (inSched && document.activeElement !== inSched) inSched.value = waterState.gardenSchedule;
 
             const pct = Math.max(0, Math.min(100, waterState.tankLevelPct));
             const liters = Math.round((pct / 100) * waterState.tankCapacity);
@@ -902,7 +1039,6 @@ ${TOPIC_PREFIX}/cmd/water_system_json -> JSON Lengkap Pengaturan Otomatis`;
             wellEl.textContent = waterState.wellSafe ? "✓ Air Sumur Aman" : "⚠️ Sumur Kering!";
             wellEl.style.color = waterState.wellSafe ? "var(--green)" : "var(--red)";
 
-            // Auto Tank Switch
             const btnAutoTank = document.getElementById("btnAutoTank");
             btnAutoTank.className = `switch-pill ${waterState.autoTank ? 'green-on' : ''}`;
             document.getElementById("txtAutoTank").textContent = waterState.autoTank ? "ON" : "OFF";
@@ -916,7 +1052,6 @@ ${TOPIC_PREFIX}/cmd/water_system_json -> JSON Lengkap Pengaturan Otomatis`;
             document.getElementById("txtFlowRate").innerHTML = `${Number(waterState.flowRate).toFixed(1)} <span style="font-size:11px;">L/m</span>`;
             document.getElementById("txtWaterToday").innerHTML = `${waterState.waterTodayLiters} <span style="font-size:11px;">Liter</span>`;
 
-            // Valves
             document.getElementById("btnValveMain").className = `switch-pill ${waterState.valveMain ? 'on' : ''}`;
             document.getElementById("txtValveMain").textContent = waterState.valveMain ? "BUKA" : "TUTUP";
 
@@ -927,8 +1062,6 @@ ${TOPIC_PREFIX}/cmd/water_system_json -> JSON Lengkap Pengaturan Otomatis`;
             const soil = Math.max(0, Math.min(100, waterState.soilPct));
             document.getElementById("txtSoilPct").textContent = `${soil}%`;
             document.getElementById("soilBarFill").style.width = `${soil}%`;
-            document.getElementById("inMinSoil").value = waterState.minSoilPct;
-            document.getElementById("inGardenSched").value = waterState.gardenSchedule;
 
             const soilBadge = document.getElementById("txtSoilStatusBadge");
             if (soil === 0) { soilBadge.textContent = "Menunggu Sensor"; soilBadge.style.color = "var(--gold)"; }
@@ -951,8 +1084,22 @@ ${TOPIC_PREFIX}/cmd/water_system_json -> JSON Lengkap Pengaturan Otomatis`;
                 });
 
                 mqttClient.on("connect", () => {
-                    document.getElementById("mqttBadge").textContent = "● Sensor Cloud Aktif";
+                    const badge = document.getElementById("mqttBadge");
+                    badge.textContent = "● Sensor Cloud Aktif";
+                    badge.className = "pill-mqtt online";
                     mqttClient.subscribe(`${TOPIC_PREFIX}/state/#`);
+                });
+
+                mqttClient.on("reconnect", () => {
+                    const badge = document.getElementById("mqttBadge");
+                    badge.textContent = "● Menghubungkan...";
+                    badge.className = "pill-mqtt";
+                });
+
+                mqttClient.on("offline", () => {
+                    const badge = document.getElementById("mqttBadge");
+                    badge.textContent = "● Offline";
+                    badge.className = "pill-mqtt offline";
                 });
 
                 mqttClient.on("message", (topic, payload) => {
@@ -970,11 +1117,33 @@ ${TOPIC_PREFIX}/cmd/water_system_json -> JSON Lengkap Pengaturan Otomatis`;
                     } else if (topic === `${TOPIC_PREFIX}/state/well_safe`) {
                         waterState.wellSafe = (val === "1" || val.toUpperCase() === "TRUE"); changed = true;
                     } else if (topic === `${TOPIC_PREFIX}/state/pump`) {
-                        waterState.isPumpOn = (val === "ON"); changed = true;
+                        if (!isLocked("pump")) {
+                            waterState.isPumpOn = (val === "ON"); changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/valve_main`) {
+                        if (!isLocked("valve_main")) {
+                            waterState.valveMain = (val === "ON"); changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/valve_garage`) {
+                        if (!isLocked("valve_garage")) {
+                            waterState.valveGarage = (val === "ON"); changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/valve_garden`) {
+                        if (!isLocked("valve_garden")) {
+                            waterState.valveGarden = (val === "ON"); changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/water_auto`) {
+                        if (!isLocked("water_auto")) {
+                            waterState.autoTank = (val === "ON"); changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/garden_auto`) {
+                        if (!isLocked("garden_auto")) {
+                            waterState.autoGarden = (val === "ON"); changed = true;
+                        }
                     }
 
                     if (changed) {
-                        saveToStorage();
+                        saveToStorage(false);
                         renderUI();
                     }
                 });

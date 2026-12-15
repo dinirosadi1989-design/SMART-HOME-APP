@@ -1,0 +1,1470 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Kontrol &amp; Manajemen Kipas Angin</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        :root {
+            --cyan: #00F0FF;
+            --cyan-soft: #70EFFF;
+            --green: #00FF66;
+            --gold: #FFDE43;
+            --red: #FF4D4D;
+            --card-bg: linear-gradient(180deg, #1D3866 0%, #0F2242 20%, #061224 60%, #020814 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Poppins, Arial, sans-serif;
+            color: #ffffff;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+
+            body.standalone {
+                background: radial-gradient(ellipse at 50% 25%, #0B2454 0%, #051330 55%, #02081A 100%);
+            }
+
+        /* Outer Border NeonBorder3D */
+        .wpf-window-border {
+            width: 100%;
+            max-width: 1040px;
+            height: 100%;
+            max-height: 760px;
+            border-radius: 28px;
+            padding: 2.5px;
+            background: linear-gradient(135deg, #70EFFF 0%, #0088FF 45%, #0040B8 100%);
+            box-shadow: 0 0 32px rgba(0, 166, 255, 0.85);
+            display: flex;
+        }
+
+        .wpf-window-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 25.5px;
+            background: var(--card-bg);
+            padding: 22px 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* HEADER */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-shrink: 0;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .fan-header-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            background: #162E52;
+            border: 1.8px solid var(--cyan);
+            box-shadow: 0 0 22px rgba(0, 229, 255, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            font-size: 21px;
+            font-weight: 900;
+            color: #FFFFFF;
+            line-height: 1.15;
+        }
+
+        .header-sub {
+            font-size: 12px;
+            color: #8EB1DC;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .pill-mqtt {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 6px 11px;
+            border-radius: 99px;
+            background: rgba(255, 179, 0, 0.12);
+            border: 1px solid #FFB300;
+            color: #FFB300;
+        }
+
+            .pill-mqtt.online {
+                background: rgba(0, 255, 102, 0.12);
+                border-color: var(--green);
+                color: var(--green);
+            }
+
+            .pill-mqtt.offline {
+                background: rgba(255, 77, 77, 0.12);
+                border-color: var(--red);
+                color: var(--red);
+            }
+
+        .btn-esp {
+            background: rgba(0, 240, 255, 0.14);
+            border: 1.4px solid var(--cyan);
+            color: var(--cyan-soft);
+            padding: 6px 11px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+            touch-action: manipulation;
+        }
+
+            .btn-esp:hover {
+                background: rgba(0, 240, 255, 0.28);
+                color: #fff;
+            }
+
+        .btn-close-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #14284A;
+            border: 1.5px solid #00D2FF;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            flex-shrink: 0;
+            touch-action: manipulation;
+        }
+
+            .btn-close-circle:hover {
+                background: #E74A3B;
+                border-color: #fff;
+            }
+
+        /* KONTEN 2 KOLOM */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 16px;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .panel-col {
+            background: rgba(7, 18, 38, 0.9);
+            border: 1.5px solid #204275;
+            border-radius: 22px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        /* ================= KOLOM KIRI: KONTROL UTAMA KIPAS ================= */
+        .fan-hero-box {
+            background: linear-gradient(160deg, #0E2650, #07142C);
+            border: 1.5px solid #26508A;
+            border-radius: 18px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: 0.25s;
+        }
+
+            .fan-hero-box.is-on {
+                border-color: var(--cyan);
+                box-shadow: 0 0 24px rgba(0, 229, 255, 0.28);
+            }
+
+        .fan-visual-wrap {
+            width: 78px;
+            height: 78px;
+            border-radius: 20px;
+            background: #08152C;
+            border: 1.5px solid rgba(56, 200, 255, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+            .fan-visual-wrap svg {
+                width: 66px;
+                height: 66px;
+                opacity: 0.5;
+                transition: 0.25s;
+            }
+
+        .fan-hero-box.is-on .fan-visual-wrap svg {
+            opacity: 1;
+            filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.85));
+        }
+
+        @keyframes spinFan {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .fan-blades {
+            transform-origin: 50px 44px;
+        }
+
+        .fan-spin-low .fan-blades {
+            animation: spinFan 1.6s linear infinite;
+        }
+
+        .fan-spin-med .fan-blades {
+            animation: spinFan 0.9s linear infinite;
+        }
+
+        .fan-spin-high .fan-blades {
+            animation: spinFan 0.48s linear infinite;
+        }
+
+        .fan-spin-turbo .fan-blades {
+            animation: spinFan 0.25s linear infinite;
+        }
+
+        .sec-lbl {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #8EB1DC;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        /* Speed Selector */
+        .speed-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .btn-speed {
+            padding: 10px 4px;
+            border-radius: 12px;
+            border: 1.3px solid #284C82;
+            background: #0C1E3D;
+            color: #9ADFFF;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.15s;
+            text-align: center;
+            touch-action: manipulation;
+        }
+
+            .btn-speed:active {
+                transform: scale(0.95);
+            }
+
+            .btn-speed.active {
+                background: linear-gradient(135deg, #0066FF, #00A8FF);
+                border-color: var(--cyan);
+                color: #fff;
+                box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+            }
+
+        /* Fitur Toggle Grid */
+        .feat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .feat-card {
+            background: #0C1D38;
+            border: 1.3px solid #204275;
+            border-radius: 14px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.18s;
+            touch-action: manipulation;
+        }
+
+            .feat-card:active {
+                transform: scale(0.97);
+            }
+
+            .feat-card.active {
+                background: #122D5B;
+                border-color: var(--cyan);
+                box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+            }
+
+        .feat-badge {
+            font-size: 10.5px;
+            font-weight: 900;
+            padding: 3px 8px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #8EB1DC;
+        }
+
+        .feat-card.active .feat-badge {
+            background: rgba(0, 255, 102, 0.18);
+            color: #00FF88;
+        }
+
+        /* Auto Suhu Box */
+        .auto-box {
+            background: #0B1B36;
+            border: 1.3px solid #204275;
+            border-radius: 14px;
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .row-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-num {
+            width: 66px;
+            height: 28px;
+            background: #061022;
+            border: 1.2px solid #2E5B96;
+            border-radius: 8px;
+            color: var(--cyan);
+            font-weight: 900;
+            font-size: 12.5px;
+            text-align: center;
+            outline: none;
+        }
+
+        /* Pearl Toggle */
+        .pearl-toggle {
+            width: 86px;
+            height: 34px;
+            border-radius: 17px;
+            background: #1A2638;
+            border: 1.5px solid #354B6B;
+            padding: 0 7px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.22s;
+            flex-shrink: 0;
+            touch-action: manipulation;
+        }
+
+            .pearl-toggle:active {
+                transform: scale(0.95);
+            }
+
+        .pearl-knob {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E8F1FC 55%, #9AB3D6 100%);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+        }
+
+        .pearl-text {
+            color: #A2B7D4;
+            font-weight: 900;
+            font-size: 12px;
+        }
+
+        .pearl-toggle.on {
+            background: #0072FF;
+            border-color: #70EFFF;
+            box-shadow: 0 0 16px rgba(0, 247, 255, 0.75);
+            flex-direction: row-reverse;
+        }
+
+            .pearl-toggle.on .pearl-text {
+                color: #FFFFFF;
+            }
+
+        /* ================= KOLOM KANAN: KIPAS PER RUANGAN ================= */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .sum-card {
+            background: #0C1D38;
+            border-radius: 14px;
+            padding: 10px 12px;
+            border: 1.4px solid #0088FF;
+        }
+
+            .sum-card.green {
+                border-color: #00FF66;
+            }
+
+            .sum-card.gold {
+                border-color: #FFD000;
+            }
+
+        .sum-label {
+            color: #8EB1DC;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .sum-num {
+            font-size: 22px;
+            font-weight: 900;
+            margin-top: 2px;
+            line-height: 1.1;
+        }
+
+        /* Form Tambah Kipas Mini */
+        .add-fan-box {
+            background: #0A182E;
+            border: 1.3px solid #1F4270;
+            border-radius: 14px;
+            padding: 10px 12px;
+            flex-shrink: 0;
+        }
+
+        .add-fan-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1.2fr 0.7fr 0.9fr auto;
+            gap: 6px;
+            margin-top: 8px;
+            align-items: end;
+        }
+
+            .add-fan-grid.hidden {
+                display: none;
+            }
+
+        .mini-lbl {
+            display: block;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #8EB1DC;
+            margin-bottom: 2px;
+        }
+
+        .mini-in {
+            width: 100%;
+            height: 30px;
+            background: #12243D;
+            border: 1px solid #0088FF;
+            border-radius: 8px;
+            padding: 3px 7px;
+            color: #fff;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .btn-add-mini {
+            height: 30px;
+            padding: 0 12px;
+            border-radius: 8px;
+            border: 1px solid var(--cyan);
+            background: #0077FE;
+            color: #fff;
+            font-weight: 800;
+            font-size: 11.5px;
+            cursor: pointer;
+            white-space: nowrap;
+            touch-action: manipulation;
+        }
+
+        .list-container {
+            flex: 1;
+            min-height: 150px;
+            border-radius: 16px;
+            background: #061224;
+            border: 1.4px solid #1C3C66;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .fan-item {
+            background: #0D1E36;
+            border: 1.2px solid #1F3C64;
+            border-radius: 14px;
+            margin-bottom: 8px;
+            padding: 10px 12px;
+            display: grid;
+            grid-template-columns: auto 1fr auto auto auto;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+            .fan-item.is-on {
+                background: #12274A;
+                border-color: #00D2FF;
+            }
+
+        .fan-item-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: #162740;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            pointer-events: none;
+        }
+
+        .fan-item.is-on .fan-item-icon {
+            background: rgba(0, 229, 255, 0.18);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+        }
+
+        .watt-badge {
+            background: #162947;
+            border: 1px solid #254A78;
+            border-radius: 9px;
+            padding: 4px 9px;
+            color: #00FF66;
+            font-weight: 900;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .btn-del {
+            background: rgba(255, 82, 82, 0.12);
+            border: 1px solid rgba(255, 82, 82, 0.35);
+            border-radius: 8px;
+            width: 28px;
+            height: 28px;
+            color: #FF7066;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        /* FOOTER */
+        .footer-row {
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .footer-left {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-all-on {
+            background: #0066D6;
+            border: 1.5px solid #00D2FF;
+            border-radius: 12px;
+            padding: 9px 16px;
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: 12.5px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .btn-all-off {
+            background: #1D2A3D;
+            border: 1.5px solid #3D567B;
+            border-radius: 12px;
+            padding: 9px 16px;
+            color: #B0C4DE;
+            font-weight: bold;
+            font-size: 12.5px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .btn-footer-close {
+            background: #0C203F;
+            border: 1.5px solid #0088FF;
+            border-radius: 12px;
+            padding: 9px 22px;
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        /* OVERLAY ESP32 */
+        .esp-modal {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 11, 24, 0.96);
+            backdrop-filter: blur(10px);
+            z-index: 30;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+            .esp-modal.hidden {
+                display: none;
+            }
+
+        .code-box {
+            background: #091326;
+            border: 1.5px solid #2A528A;
+            border-radius: 14px;
+            padding: 14px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            color: #00FF66;
+            white-space: pre-wrap;
+            overflow-y: auto;
+            max-height: 55vh;
+            line-height: 1.55;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 28, 62, 0.96);
+            border: 1.5px solid var(--cyan);
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            display: none;
+            z-index: 99;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 860px) {
+            body {
+                padding: 4px !important;
+            }
+
+            .wpf-window-border {
+                border-radius: 18px !important;
+                max-height: 98dvh !important;
+            }
+
+            .wpf-window-bg {
+                padding: 12px !important;
+                border-radius: 16px !important;
+                overflow-y: auto !important;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+                overflow: visible;
+                flex: none;
+            }
+
+            .panel-col {
+                overflow: visible;
+            }
+
+            .header-title {
+                font-size: 17px;
+            }
+
+            .header-sub {
+                font-size: 11px;
+            }
+
+            .add-fan-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .btn-add-mini {
+                grid-column: span 2;
+            }
+
+            .watt-badge {
+                display: none;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="mobile-responsive.css" />
+</head>
+<body>
+    <div id="toast"></div>
+
+    <div class="wpf-window-border">
+        <div class="wpf-window-bg">
+            <!-- HEADER -->
+            <div class="header-row">
+                <div class="header-left">
+                    <div class="fan-header-badge">🌀</div>
+                    <div>
+                        <div class="header-title">Kontrol &amp; Manajemen Kipas Angin</div>
+                        <div class="header-sub">Atur kecepatan, mode angin, timer otomatis &amp; kipas tiap ruangan</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <span id="mqttBadge" class="pill-mqtt">● Menghubungkan...</span>
+                    <button class="btn-esp" onclick="openEspInfo()">📡 Topic ESP32</button>
+                    <button class="btn-close-circle" onclick="closeWindow()" title="Tutup">✕</button>
+                </div>
+            </div>
+
+            <!-- KONTEN 2 KOLOM -->
+            <div class="main-grid">
+                <!-- KOLOM KIRI: KONTROL UTAMA KIPAS -->
+                <div class="panel-col">
+                    <!-- Hero Status + Power Utama -->
+                    <div id="fanHeroBox" class="fan-hero-box">
+                        <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                            <div id="fanVisualWrap" class="fan-visual-wrap">
+                                <svg viewBox="0 0 100 95">
+                                    <rect x="46" y="64" width="8" height="18" rx="3" fill="#7EA6D4" />
+                                    <ellipse cx="50" cy="84" rx="22" ry="6" fill="#7EA6D4" stroke="#70EFFF" stroke-width="1" />
+                                    <circle cx="50" cy="44" r="32" fill="rgba(12, 40, 86, 0.55)" stroke="#9ADFFF" stroke-width="3" />
+                                    <g class="fan-blades">
+                                        <path d="M50 44 C44 26, 46 15, 55 17 C63 19, 60 34, 50 44 Z" fill="#0088FF" />
+                                        <path d="M50 44 C68 38, 79 40, 77 49 C75 57, 60 54, 50 44 Z" fill="#0088FF" />
+                                        <path d="M50 44 C56 62, 54 73, 45 71 C37 69, 40 54, 50 44 Z" fill="#0088FF" />
+                                        <path d="M50 44 C32 50, 21 48, 23 39 C25 31, 40 34, 50 44 Z" fill="#0088FF" />
+                                    </g>
+                                    <circle cx="50" cy="44" r="6" fill="#FFFFFF" stroke="#00B4FF" stroke-width="2" />
+                                </svg>
+                            </div>
+                            <div style="min-width:0;">
+                                <div id="txtHeroStatus" style="font-size:15px; font-weight:900; color:#8EB1DC;">KIPAS MATI</div>
+                                <div id="txtHeroSub" style="font-size:11.5px; color:#70EFFF; margin-top:2px;">Speed: - • Mode: Normal</div>
+                            </div>
+                        </div>
+                        <button id="btnMainFan" class="pearl-toggle" onclick="toggleMainFan()">
+                            <span class="pearl-knob"></span>
+                            <span id="txtMainFan" class="pearl-text">OFF</span>
+                        </button>
+                    </div>
+
+                    <!-- Kecepatan Kipas -->
+                    <div>
+                        <div class="sec-lbl">⚡ KECEPATAN PUTARAN (SPEED):</div>
+                        <div class="speed-grid">
+                            <button id="spdLOW" class="btn-speed" onclick="setFanSpeed('LOW')">1 • LOW</button>
+                            <button id="spdMED" class="btn-speed" onclick="setFanSpeed('MED')">2 • MED</button>
+                            <button id="spdHIGH" class="btn-speed" onclick="setFanSpeed('HIGH')">3 • HIGH</button>
+                            <button id="spdTURBO" class="btn-speed" onclick="setFanSpeed('TURBO')">🚀 TURBO</button>
+                        </div>
+                    </div>
+
+                    <!-- Fitur Swing, Mode, Timer -->
+                    <div>
+                        <div class="sec-lbl">🎛️ FITUR PINTAR KIPAS:</div>
+                        <div class="feat-grid">
+                            <div id="cardSwing" class="feat-card" onclick="toggleSwing()">
+                                <div>
+                                    <div style="font-size:12.5px; font-weight:800;">🔄 Swing</div>
+                                    <div style="font-size:10px; color:#8EB1DC;">Putar Kiri-Kanan</div>
+                                </div>
+                                <span id="badgeSwing" class="feat-badge">OFF</span>
+                            </div>
+
+                            <div id="cardMode" class="feat-card active" onclick="cycleFanMode()">
+                                <div>
+                                    <div style="font-size:12.5px; font-weight:800;">🌬️ Mode Angin</div>
+                                    <div id="txtModeSub" style="font-size:10px; color:#70EFFF;">Normal</div>
+                                </div>
+                                <span class="feat-badge">Ganti</span>
+                            </div>
+
+                            <div id="cardTimer" class="feat-card" onclick="cycleFanTimer()">
+                                <div>
+                                    <div style="font-size:12.5px; font-weight:800;">⏱️ Timer Mati</div>
+                                    <div style="font-size:10px; color:#8EB1DC;">Otomatis Padam</div>
+                                </div>
+                                <span id="badgeTimer" class="feat-badge">OFF</span>
+                            </div>
+
+                            <div class="feat-card active" style="cursor:default;">
+                                <div>
+                                    <div style="font-size:12.5px; font-weight:800;">🌡️ Suhu Ruang</div>
+                                    <div style="font-size:10px; color:#8EB1DC;">Sensor Real-Time</div>
+                                </div>
+                                <span id="txtRoomTemp" class="feat-badge" style="color:#00F0FF;">0°C</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Auto-Nyala Jika Suhu Panas -->
+                    <div class="auto-box">
+                        <div class="row-between">
+                            <span style="font-size:12px; font-weight:800; color:#fff;">🤖 Auto-Nyala Saat Panas</span>
+                            <button id="btnAutoTemp" class="pearl-toggle" style="width:70px; height:28px;" onclick="toggleAutoTemp()">
+                                <span class="pearl-knob" style="width:18px; height:18px;"></span>
+                                <span id="txtAutoTemp" class="pearl-text" style="font-size:10.5px;">OFF</span>
+                            </button>
+                        </div>
+                        <div class="row-between" style="font-size:11px; color:#8EB1DC;">
+                            <span>Nyalakan kipas otomatis jika suhu &ge; (°C):</span>
+                            <input id="inTargetTemp" type="number" min="22" max="38" value="30" class="input-num" onchange="saveFanConfigOnly()" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: RINGKASAN & DAFTAR KIPAS PER RUANGAN -->
+                <div class="panel-col">
+                    <div class="summary-grid">
+                        <div class="sum-card">
+                            <div class="sum-label">UNIT KIPAS</div>
+                            <div id="sumTotalFan" class="sum-num" style="color:#fff;">0</div>
+                        </div>
+                        <div class="sum-card green">
+                            <div class="sum-label">KIPAS AKTIF</div>
+                            <div id="sumActiveFan" class="sum-num" style="color:#00FF66;">0 ON</div>
+                        </div>
+                        <div class="sum-card gold">
+                            <div class="sum-label">BEBAN DAYA</div>
+                            <div id="sumWattFan" class="sum-num" style="color:#FFD700;">0 W</div>
+                        </div>
+                    </div>
+
+                    <!-- Tambah Kipas Ruangan -->
+                    <div class="add-fan-box">
+                        <div class="row-between" style="cursor:pointer;" onclick="toggleAddFanForm()">
+                            <span style="font-size:11.5px; font-weight:800; color:#38C8FF;">➕ TAMBAH KIPAS RUANGAN BARU</span>
+                            <span id="txtFoldAdd" style="font-size:11px; font-weight:800; color:#9ADFFF;">Buka ▾</span>
+                        </div>
+                        <div id="addFanGrid" class="add-fan-grid hidden">
+                            <div>
+                                <label class="mini-lbl">Nama Kipas:</label>
+                                <input id="inFanName" type="text" class="mini-in" placeholder="Kipas Kamar" />
+                            </div>
+                            <div>
+                                <label class="mini-lbl">Ruangan:</label>
+                                <input id="inFanRoom" type="text" class="mini-in" value="Kamar Tidur" />
+                            </div>
+                            <div>
+                                <label class="mini-lbl">Watt:</label>
+                                <input id="inFanWatt" type="number" class="mini-in" value="45" style="color:#00FF66; font-weight:800;" />
+                            </div>
+                            <div>
+                                <label class="mini-lbl">Pin ESP32:</label>
+                                <input id="inFanPin" type="text" class="mini-in" value="Pin D4" style="color:#00E5FF;" />
+                            </div>
+                            <button class="btn-add-mini" onclick="addFanDevice()">Simpan</button>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Kipas Terdaftar -->
+                    <div class="list-container" id="fanListContainer"></div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="footer-row">
+                <div class="footer-left">
+                    <button class="btn-all-on" onclick="turnAllFans(true)">🌀 Nyalakan Semua</button>
+                    <button class="btn-all-off" onclick="turnAllFans(false)">🌙 Matikan Semua</button>
+                </div>
+                <button class="btn-footer-close" onclick="closeWindow()">Tutup</button>
+            </div>
+
+            <!-- OVERLAY INFO TOPIC ESP32 -->
+            <div id="espOverlay" class="esp-modal hidden">
+                <div>
+                    <div class="row-between" style="margin-bottom:12px;">
+                        <h3 style="color:var(--cyan); font-size:16px;">📡 Integrasi Kipas Angin ke ESP32 (MQTT)</h3>
+                        <button class="btn-close-circle" onclick="closeEspInfo()">✕</button>
+                    </div>
+                    <p style="font-size:12px; color:#8EB1DC; margin-bottom:10px;">
+                        Gunakan topik MQTT berikut pada ESP32 untuk mengontrol relay / dimmer kecepatan kipas angin:
+                    </p>
+                    <div id="espCodeBox" class="code-box"></div>
+                </div>
+                <button class="btn-all-on" style="width:200px; align-self:flex-end;" onclick="closeEspInfo()">Tutup Panduan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
+        const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
+        let mqttClient = null;
+        let isAddFormOpen = false;
+
+        // Anti-Double Tap (550ms) & Anti-Pantul MQTT (3.5 detik)
+        const lastTapTs = {};
+        const lastActionTs = {};
+
+        if (window.self === window.top) {
+            document.body.classList.add("standalone");
+        }
+
+        const fanModes = [
+            { id: "NORMAL", label: "Normal (Stabil)" },
+            { id: "NATURAL", label: "Alami (Natural)" },
+            { id: "SLEEP", label: "Tidur (Hening)" }
+        ];
+        const timerSteps = [0, 1, 2, 4, 8];
+
+        let appData = {
+            isFanOn: false,
+            suhu: 0,
+            currentTotalWatt: 0,
+            devices: [],
+            fanConfig: {
+                speed: "MED",
+                swing: false,
+                mode: "NORMAL",
+                timerHours: 0,
+                autoTempEnabled: false,
+                targetTemp: 30
+            }
+        };
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem("dinis_home_app_data");
+                if (raw) {
+                    const d = JSON.parse(raw);
+                    appData = {
+                        ...appData,
+                        ...d,
+                        fanConfig: { ...appData.fanConfig, ...(d.fanConfig || {}) }
+                    };
+                    if (!Array.isArray(appData.devices)) appData.devices = [];
+                }
+            } catch { }
+        }
+
+        function getFans() {
+            return (appData.devices || []).filter(d => (d.Category || d.category || "").toLowerCase().includes("kipas"));
+        }
+
+        function recalcTotalWattAllDevices() {
+            let total = 0;
+            (appData.devices || []).forEach(d => {
+                const active = !!(d.IsActive !== undefined ? d.IsActive : d.active);
+                if (active) total += (Number(d.Watt !== undefined ? d.Watt : d.watt) || 0);
+            });
+            appData.currentTotalWatt = total;
+        }
+
+        function saveToStorage(lockFanInParent = true) {
+            recalcTotalWattAllDevices();
+            try {
+                localStorage.setItem("dinis_home_app_data", JSON.stringify(appData));
+                if (window.parent && window.parent !== window) {
+                    if (lockFanInParent) {
+                        window.parent.postMessage({ type: "LOCK_LOCAL_ACTION", key: "fan" }, "*");
+                    }
+                    window.parent.postMessage({ type: "DATA_UPDATED" }, "*");
+                }
+            } catch { }
+        }
+
+        function canTap(key) {
+            const now = Date.now();
+            if (now - (lastTapTs[key] || 0) < 550) return false;
+            lastTapTs[key] = now;
+            lastActionTs[key] = now;
+            return true;
+        }
+
+        function isLocked(key) {
+            return (Date.now() - (lastActionTs[key] || 0)) < 3500;
+        }
+
+        function notifyWa(label, statusText) {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "SEND_WA_NOTIF", label: label, status: statusText }, "*");
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            if (!t) return;
+            t.textContent = msg;
+            t.style.display = "block";
+            clearTimeout(window._fanToastTimer);
+            window._fanToastTimer = setTimeout(() => t.style.display = "none", 2600);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        }
+
+        function publishFanJsonAndState(includeDevices = false) {
+            if (!mqttClient || !mqttClient.connected) return;
+            const st = appData.isFanOn ? "ON" : "OFF";
+            const cfg = appData.fanConfig;
+
+            mqttClient.publish(`${TOPIC_PREFIX}/cmd/fan`, st);
+            mqttClient.publish(`${TOPIC_PREFIX}/state/fan`, st, { retain: true });
+            mqttClient.publish(`${TOPIC_PREFIX}/cmd/fan_speed`, cfg.speed);
+            mqttClient.publish(`${TOPIC_PREFIX}/state/fan_speed`, cfg.speed, { retain: true });
+            mqttClient.publish(`${TOPIC_PREFIX}/cmd/fan_swing`, cfg.swing ? "ON" : "OFF");
+            mqttClient.publish(`${TOPIC_PREFIX}/state/fan_swing`, cfg.swing ? "ON" : "OFF", { retain: true });
+            mqttClient.publish(`${TOPIC_PREFIX}/cmd/fan_mode`, cfg.mode);
+            mqttClient.publish(`${TOPIC_PREFIX}/state/fan_mode`, cfg.mode, { retain: true });
+            mqttClient.publish(`${TOPIC_PREFIX}/cmd/fan_timer`, String(cfg.timerHours));
+            mqttClient.publish(`${TOPIC_PREFIX}/state/fan_timer`, String(cfg.timerHours), { retain: true });
+            mqttClient.publish(`${TOPIC_PREFIX}/cmd/fan_json`, JSON.stringify({
+                power: appData.isFanOn,
+                speed: cfg.speed,
+                swing: cfg.swing,
+                mode: cfg.mode,
+                timer_hours: cfg.timerHours,
+                auto_temp: cfg.autoTempEnabled,
+                target_temp: cfg.targetTemp
+            }));
+            mqttClient.publish(`${TOPIC_PREFIX}/state/total_watt`, String(appData.currentTotalWatt), { retain: true });
+
+            if (includeDevices) {
+                mqttClient.publish(`${TOPIC_PREFIX}/cmd/devices_json`, JSON.stringify(appData.devices));
+                mqttClient.publish(`${TOPIC_PREFIX}/state/devices_json`, JSON.stringify(appData.devices), { retain: true });
+            }
+        }
+
+        // ==================== AKSI KONTROL ====================
+        function toggleMainFan() {
+            if (!canTap("fan")) return;
+
+            appData.isFanOn = !appData.isFanOn;
+            (appData.devices || []).forEach(d => {
+                if ((d.Category || d.category || "").toLowerCase().includes("kipas")) {
+                    d.IsActive = appData.isFanOn;
+                    d.active = appData.isFanOn;
+                }
+            });
+
+            saveToStorage(true);
+            publishFanJsonAndState(true);
+            notifyWa("🌀 Kipas Angin", appData.isFanOn ? `MENYALA (${appData.fanConfig.speed})` : "MATI (OFF)");
+            showToast(appData.isFanOn ? `🌀 Kipas Menyala (${appData.fanConfig.speed})` : "🌙 Kipas Dimatikan");
+            renderUI();
+        }
+
+        function setFanSpeed(speed) {
+            if (!canTap("fan_speed")) return;
+            lastActionTs["fan"] = Date.now();
+
+            appData.fanConfig.speed = speed;
+            if (!appData.isFanOn) {
+                appData.isFanOn = true;
+                (appData.devices || []).forEach(d => {
+                    if ((d.Category || d.category || "").toLowerCase().includes("kipas")) {
+                        d.IsActive = true;
+                        d.active = true;
+                    }
+                });
+            }
+
+            saveToStorage(true);
+            publishFanJsonAndState(true);
+            notifyWa("🌀 Kecepatan Kipas", `Diatur ke ${speed}`);
+            showToast(`⚡ Kecepatan Kipas: ${speed}`);
+            renderUI();
+        }
+
+        function toggleSwing() {
+            if (!canTap("fan_swing")) return;
+            appData.fanConfig.swing = !appData.fanConfig.swing;
+            saveToStorage(false);
+            publishFanJsonAndState(false);
+            showToast(`🔄 Swing Kipas: ${appData.fanConfig.swing ? "AKTIF" : "MATI"}`);
+            renderUI();
+        }
+
+        function cycleFanMode() {
+            if (!canTap("fan_mode")) return;
+            const idx = fanModes.findIndex(m => m.id === appData.fanConfig.mode);
+            appData.fanConfig.mode = fanModes[(idx + 1) % fanModes.length].id;
+            saveToStorage(false);
+            publishFanJsonAndState(false);
+            const lbl = fanModes.find(m => m.id === appData.fanConfig.mode)?.label || appData.fanConfig.mode;
+            showToast(`🌬️ Mode Kipas: ${lbl}`);
+            renderUI();
+        }
+
+        function cycleFanTimer() {
+            if (!canTap("fan_timer")) return;
+            const idx = timerSteps.indexOf(appData.fanConfig.timerHours);
+            appData.fanConfig.timerHours = timerSteps[(idx + 1) % timerSteps.length];
+            saveToStorage(false);
+            publishFanJsonAndState(false);
+            showToast(appData.fanConfig.timerHours > 0 ? `⏱️ Timer Mati: ${appData.fanConfig.timerHours} Jam` : "⏱️ Timer Dimatikan");
+            renderUI();
+        }
+
+        function toggleAutoTemp() {
+            if (!canTap("fan_auto")) return;
+            appData.fanConfig.autoTempEnabled = !appData.fanConfig.autoTempEnabled;
+            saveFanConfigOnly();
+            showToast(`🤖 Auto-Nyala Suhu Panas: ${appData.fanConfig.autoTempEnabled ? "AKTIF" : "MATI"}`);
+        }
+
+        function saveFanConfigOnly() {
+            const val = Number(document.getElementById("inTargetTemp").value);
+            if (!isNaN(val) && val >= 22 && val <= 38) {
+                appData.fanConfig.targetTemp = val;
+            }
+            saveToStorage(false);
+            publishFanJsonAndState(false);
+            renderUI();
+        }
+
+        function toggleAddFanForm() {
+            isAddFormOpen = !isAddFormOpen;
+            document.getElementById("addFanGrid").classList.toggle("hidden", !isAddFormOpen);
+            document.getElementById("txtFoldAdd").textContent = isAddFormOpen ? "Tutup ▴" : "Buka ▾";
+        }
+
+        function addFanDevice() {
+            const name = document.getElementById("inFanName").value.trim();
+            const room = document.getElementById("inFanRoom").value.trim() || "Ruangan";
+            const watt = parseInt(document.getElementById("inFanWatt").value, 10) || 45;
+            const pin = document.getElementById("inFanPin").value.trim() || "Pin D4";
+
+            if (!name) {
+                showToast("⚠️ Isi nama kipas terlebih dahulu!");
+                return;
+            }
+
+            const newId = appData.devices.length ? Math.max(...appData.devices.map(d => d.Id || d.id || 0)) + 1 : 1;
+            appData.devices.push({
+                Id: newId,
+                Category: "Kipas",
+                DeviceName: name,
+                Brand: "Smart Fan",
+                Watt: watt,
+                Room: room,
+                PinArduino: pin,
+                IsActive: false,
+                IconSymbol: "🌀"
+            });
+
+            document.getElementById("inFanName").value = "";
+            lastActionTs["fan"] = Date.now();
+            saveToStorage(false);
+            publishFanJsonAndState(true);
+            showToast(`✓ '${name}' berhasil ditambahkan!`);
+            renderUI();
+        }
+
+        function toggleSingleFan(id) {
+            if (!canTap("fan")) return;
+            const dev = appData.devices.find(d => (d.Id !== undefined ? d.Id : d.id) === id);
+            if (!dev) return;
+
+            const next = !(dev.IsActive !== undefined ? dev.IsActive : dev.active);
+            dev.IsActive = next;
+            dev.active = next;
+
+            const fans = getFans();
+            appData.isFanOn = fans.some(f => !!(f.IsActive !== undefined ? f.IsActive : f.active));
+
+            saveToStorage(true);
+            publishFanJsonAndState(true);
+
+            const label = dev.Room || dev.room || dev.DeviceName || dev.name || "Kipas Ruangan";
+            notifyWa(`🌀 ${label}`, next ? "MENYALA (ON)" : "MATI (OFF)");
+            showToast(`🌀 ${label}: ${next ? "ON" : "OFF"}`);
+            renderUI();
+        }
+
+        function deleteSingleFan(id) {
+            const idx = appData.devices.findIndex(d => (d.Id !== undefined ? d.Id : d.id) === id);
+            if (idx < 0) return;
+            const dev = appData.devices[idx];
+            if (!confirm(`Hapus kipas '${dev.DeviceName || dev.name}'?`)) return;
+
+            lastActionTs["fan"] = Date.now();
+            appData.devices.splice(idx, 1);
+            const fans = getFans();
+            if (fans.length > 0) {
+                appData.isFanOn = fans.some(f => !!(f.IsActive !== undefined ? f.IsActive : f.active));
+            }
+            saveToStorage(true);
+            publishFanJsonAndState(true);
+            showToast("🗑 Unit kipas dihapus.");
+            renderUI();
+        }
+
+        function turnAllFans(state) {
+            if (!canTap("fan")) return;
+
+            appData.isFanOn = state;
+            (appData.devices || []).forEach(d => {
+                if ((d.Category || d.category || "").toLowerCase().includes("kipas")) {
+                    d.IsActive = state;
+                    d.active = state;
+                }
+            });
+
+            saveToStorage(true);
+            publishFanJsonAndState(true);
+            notifyWa("🌀 Semua Kipas Angin", state ? "MENYALA SEMUA (ON)" : "MATI SEMUA (OFF)");
+            showToast(state ? "🌀 Semua kipas dinyalakan!" : "🌙 Semua kipas dimatikan!");
+            renderUI();
+        }
+
+        function openEspInfo() {
+            const infoText =
+`// 1. PERINTAH KIPAS YANG DITERIMA ESP32 (SUBSCRIBE):
+${TOPIC_PREFIX}/cmd/fan        -> "ON" / "OFF"
+${TOPIC_PREFIX}/cmd/fan_speed  -> "LOW" / "MED" / "HIGH" / "TURBO"
+${TOPIC_PREFIX}/cmd/fan_swing  -> "ON" / "OFF"
+${TOPIC_PREFIX}/cmd/fan_mode   -> "NORMAL" / "NATURAL" / "SLEEP"
+${TOPIC_PREFIX}/cmd/fan_timer  -> "0" / "1" / "2" / "4" / "8" (Jam)
+${TOPIC_PREFIX}/cmd/fan_json   -> JSON lengkap semua parameter kipas
+
+// 2. STATUS YANG DIKIRIM BALIK OLEH ESP32 (PUBLISH):
+${TOPIC_PREFIX}/state/fan      -> "ON" / "OFF"
+${TOPIC_PREFIX}/state/fan_speed -> "LOW" / "MED" / "HIGH" / "TURBO"`;
+            document.getElementById("espCodeBox").textContent = infoText;
+            document.getElementById("espOverlay").classList.remove("hidden");
+        }
+
+        function closeEspInfo() {
+            document.getElementById("espOverlay").classList.add("hidden");
+        }
+
+        function closeWindow() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "CLOSE_MODAL" }, "*");
+            } else {
+                window.location.href = "../index.html";
+            }
+        }
+
+        // ==================== RENDER UI ====================
+        function renderUI() {
+            const on = !!appData.isFanOn;
+            const cfg = appData.fanConfig;
+
+            // Hero & Animasi Putaran
+            document.getElementById("fanHeroBox").classList.toggle("is-on", on);
+            const wrap = document.getElementById("fanVisualWrap");
+            wrap.className = "fan-visual-wrap";
+            if (on) {
+                const spdClass = cfg.speed === "LOW" ? "fan-spin-low" :
+                    (cfg.speed === "HIGH" ? "fan-spin-high" :
+                        (cfg.speed === "TURBO" ? "fan-spin-turbo" : "fan-spin-med"));
+                wrap.classList.add(spdClass);
+            }
+
+            const heroTitle = document.getElementById("txtHeroStatus");
+            heroTitle.textContent = on ? `KIPAS MENYALA (${cfg.speed})` : "KIPAS MATI";
+            heroTitle.style.color = on ? "#00FF66" : "#8EB1DC";
+
+            const modeObj = fanModes.find(m => m.id === cfg.mode) || fanModes[0];
+            document.getElementById("txtHeroSub").textContent = `Mode: ${modeObj.label} • Swing: ${cfg.swing ? "ON" : "OFF"}`;
+
+            document.getElementById("btnMainFan").className = `pearl-toggle ${on ? 'on' : ''}`;
+            document.getElementById("txtMainFan").textContent = on ? "ON" : "OFF";
+
+            // Speed buttons
+            ["LOW", "MED", "HIGH", "TURBO"].forEach(s => {
+                document.getElementById(`spd${s}`)?.classList.toggle("active", cfg.speed === s);
+            });
+
+            // Fitur Cards
+            document.getElementById("cardSwing").classList.toggle("active", !!cfg.swing);
+            document.getElementById("badgeSwing").textContent = cfg.swing ? "ON" : "OFF";
+
+            document.getElementById("txtModeSub").textContent = modeObj.label;
+
+            document.getElementById("cardTimer").classList.toggle("active", cfg.timerHours > 0);
+            document.getElementById("badgeTimer").textContent = cfg.timerHours > 0 ? `${cfg.timerHours} Jam` : "OFF";
+
+            document.getElementById("txtRoomTemp").textContent = `${appData.suhu || 0}°C`;
+
+            // Auto Temp
+            document.getElementById("btnAutoTemp").className = `pearl-toggle ${cfg.autoTempEnabled ? 'on' : ''}`;
+            document.getElementById("txtAutoTemp").textContent = cfg.autoTempEnabled ? "ON" : "OFF";
+            const inTemp = document.getElementById("inTargetTemp");
+            if (inTemp && document.activeElement !== inTemp) inTemp.value = cfg.targetTemp || 30;
+
+            // Daftar Unit Kipas
+            const fans = getFans();
+            const activeFans = fans.filter(f => !!(f.IsActive !== undefined ? f.IsActive : f.active));
+            const totalFanWatt = activeFans.reduce((sum, f) => sum + (Number(f.Watt !== undefined ? f.Watt : f.watt) || 0), 0);
+
+            document.getElementById("sumTotalFan").textContent = fans.length;
+            document.getElementById("sumActiveFan").textContent = `${activeFans.length} ON`;
+            document.getElementById("sumWattFan").textContent = `${totalFanWatt} W`;
+
+            const listEl = document.getElementById("fanListContainer");
+            if (fans.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:32px 14px; color:#6B8CB8; font-size:12.5px;">🌀 Belum ada unit kipas per ruangan.<br/><span style="font-size:11px; color:#8EB1DC;">Anda tetap bisa memakai saklar utama di kiri, atau klik <b>+ Tambah Kipas</b> di atas.</span></div>`;
+                return;
+            }
+
+            listEl.innerHTML = fans.map(f => {
+                const id = f.Id !== undefined ? f.Id : f.id;
+                const room = f.Room || f.room || "Ruangan";
+                const name = f.DeviceName || f.name || "Kipas Angin";
+                const pin = f.PinArduino || f.pin || "Pin D4";
+                const watt = f.Watt !== undefined ? f.Watt : (f.watt || 0);
+                const fOn = !!(f.IsActive !== undefined ? f.IsActive : f.active);
+
+                return `
+                <div class="fan-item ${fOn ? 'is-on' : ''}">
+                    <div class="fan-item-icon">🌀</div>
+                    <div style="min-width:0;">
+                        <div style="font-weight:800; font-size:14px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(room)}</div>
+                        <div style="font-size:11.5px; color:#38C8FF;">${escapeHtml(name)} • <span style="color:#8EB1DC;">${escapeHtml(pin)}</span></div>
+                    </div>
+                    <div class="watt-badge">${watt} W</div>
+                    <button class="pearl-toggle ${fOn ? 'on' : ''}" style="width:74px; height:30px;" onclick="toggleSingleFan(${id})">
+                        <span class="pearl-knob" style="width:18px; height:18px;"></span>
+                        <span class="pearl-text" style="font-size:11px;">${fOn ? 'ON' : 'OFF'}</span>
+                    </button>
+                    <button class="btn-del" onclick="deleteSingleFan(${id})" title="Hapus">🗑</button>
+                </div>`;
+            }).join("");
+        }
+
+        function initMqtt() {
+            try {
+                mqttClient = mqtt.connect(MQTT_BROKER, {
+                    clientId: "fan_ctrl_" + Math.random().toString(16).slice(2, 7),
+                    clean: true
+                });
+
+                mqttClient.on("connect", () => {
+                    const badge = document.getElementById("mqttBadge");
+                    badge.textContent = "● Cloud Siap";
+                    badge.className = "pill-mqtt online";
+                    mqttClient.subscribe(`${TOPIC_PREFIX}/state/#`);
+                });
+
+                mqttClient.on("reconnect", () => {
+                    const badge = document.getElementById("mqttBadge");
+                    badge.textContent = "● Menghubungkan...";
+                    badge.className = "pill-mqtt";
+                });
+
+                mqttClient.on("offline", () => {
+                    const badge = document.getElementById("mqttBadge");
+                    badge.textContent = "● Offline";
+                    badge.className = "pill-mqtt offline";
+                });
+
+                mqttClient.on("message", (topic, payload) => {
+                    const val = payload.toString().trim();
+                    let changed = false;
+
+                    if (topic === `${TOPIC_PREFIX}/state/suhu`) {
+                        const n = Number(val);
+                        if (!isNaN(n) && appData.suhu !== n) { appData.suhu = n; changed = true; }
+                    } else if (topic === `${TOPIC_PREFIX}/state/fan`) {
+                        if (!isLocked("fan")) {
+                            appData.isFanOn = (val === "ON");
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/fan_speed`) {
+                        if (!isLocked("fan_speed") && val) {
+                            appData.fanConfig.speed = val;
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/fan_swing`) {
+                        if (!isLocked("fan_swing")) {
+                            appData.fanConfig.swing = (val === "ON");
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/fan_mode`) {
+                        if (!isLocked("fan_mode") && val) {
+                            appData.fanConfig.mode = val;
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/fan_timer`) {
+                        if (!isLocked("fan_timer")) {
+                            appData.fanConfig.timerHours = Number(val) || 0;
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/devices_json`) {
+                        if (!isLocked("fan")) {
+                            try {
+                                const list = JSON.parse(val);
+                                if (Array.isArray(list)) {
+                                    appData.devices = list;
+                                    changed = true;
+                                }
+                            } catch { }
+                        }
+                    }
+
+                    if (changed) {
+                        saveToStorage(false);
+                        renderUI();
+                    }
+                });
+            } catch { }
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadFromStorage();
+            renderUI();
+            initMqtt();
+        });
+    </script>
+</body>
+</html>

@@ -36,6 +36,10 @@
             color: #fff;
         }
 
+            body.standalone {
+                background: radial-gradient(ellipse at 50% 25%, #0B2454 0%, #051330 55%, #02081A 100%);
+            }
+
         /* ==================== SHELL REMOTE 3D TITANIUM ==================== */
         .remote-shell {
             width: 100%;
@@ -107,6 +111,7 @@
             border: 1px solid #244575;
             padding: 5px 9px;
             border-radius: 10px;
+            flex-shrink: 0;
         }
 
         .ir-dot {
@@ -124,6 +129,7 @@
 
         .brand-select {
             flex: 1;
+            min-width: 0;
             background: #0A1833;
             border: 1.4px solid #2E5B96;
             color: #9EE8FF;
@@ -155,6 +161,7 @@
             justify-content: center;
             transition: 0.2s;
             flex-shrink: 0;
+            touch-action: manipulation;
         }
 
             .btn-close:hover {
@@ -183,12 +190,10 @@
             position: relative;
             overflow: hidden;
             transition: all 0.28s ease;
-            /* OFF state */
             background: linear-gradient(175deg, #0E1729 0%, #09101E 100%);
             color: #3D5475;
         }
 
-            /* Tekstur Scanline Halus */
             .lcd-screen::after {
                 content: "";
                 position: absolute;
@@ -213,6 +218,7 @@
             letter-spacing: 0.5px;
             padding-bottom: 7px;
             border-bottom: 1px solid rgba(112, 239, 255, 0.15);
+            gap: 6px;
         }
 
         .status-chip {
@@ -222,6 +228,7 @@
             padding: 2px 7px;
             border-radius: 6px;
             background: rgba(255, 255, 255, 0.06);
+            white-space: nowrap;
         }
 
         .lcd-screen.is-on .status-chip {
@@ -360,6 +367,7 @@
             font-size: 12px;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
             transition: 0.2s;
+            touch-action: manipulation;
         }
 
             .btn-power.is-on {
@@ -396,6 +404,7 @@
             justify-content: center;
             gap: 8px;
             transition: 0.15s;
+            touch-action: manipulation;
         }
 
             .btn-temp:hover {
@@ -425,12 +434,17 @@
             font-weight: 800;
             cursor: pointer;
             transition: 0.15s;
+            touch-action: manipulation;
         }
 
             .btn-preset:hover {
                 border-color: var(--cyan);
                 color: #fff;
                 background: #14366E;
+            }
+
+            .btn-preset:active {
+                transform: scale(0.95);
             }
 
         /* ==================== 9 TOMBOL FITUR SVG ==================== */
@@ -456,6 +470,7 @@
             gap: 5px;
             transition: 0.15s;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            touch-action: manipulation;
         }
 
             .btn-feat svg {
@@ -496,6 +511,7 @@
             font-size: 10.5px;
             font-weight: 700;
             color: #82A9D8;
+            gap: 6px;
         }
 
         .btn-esp-info {
@@ -507,6 +523,7 @@
             font-size: 10px;
             font-weight: 800;
             cursor: pointer;
+            touch-action: manipulation;
         }
 
             .btn-esp-info:hover {
@@ -544,10 +561,23 @@
             max-height: 290px;
             line-height: 1.5;
         }
-    </style>
-    <!-- Tambahkan baris ini tepat sebelum </head> -->
-    <link rel="stylesheet" href="mobile-responsive.css" />
 
+        @media (max-width: 420px) {
+            body {
+                padding: 4px;
+            }
+
+            .remote-shell {
+                padding: 10px 14px 14px;
+                border-radius: 28px;
+            }
+
+            .temp-num {
+                font-size: 48px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="mobile-responsive.css" />
 </head>
 <body>
 
@@ -718,7 +748,7 @@
 
         <!-- FOOTER -->
         <div class="remote-footer">
-            <span id="mqttStatus" style="color:#00FF66;">● Menghubungkan MQTT...</span>
+            <span id="mqttStatus" style="color:#FFB300;">● Menghubungkan...</span>
             <button class="btn-esp-info" onclick="openEspOverlay()">📡 Cek Topic ESP32</button>
             <span>Beban: <b id="acWattTxt" style="color:#FFDE43;">350 W</b></span>
         </div>
@@ -744,6 +774,16 @@
         const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
         const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
         let mqttClient = null;
+
+        // Anti-Double Tap & Anti-Pantul MQTT (3.5 detik)
+        let lastPowerTapTs = 0;
+        let lastFeatTapTs = 0;
+        let lastLocalAcActionTs = 0;
+        let waTempDebounceTimer = null;
+
+        if (window.self === window.top) {
+            document.body.classList.add("standalone");
+        }
 
         const modes = [
             { id: "COOL", label: "COOL (DINGIN)" },
@@ -815,7 +855,22 @@
             };
         }
 
+        function notifyParentWa(label, statusText) {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "SEND_WA_NOTIF", label: label, status: statusText }, "*");
+            }
+        }
+
+        function scheduleTempWaNotif() {
+            clearTimeout(waTempDebounceTimer);
+            waTempDebounceTimer = setTimeout(() => {
+                notifyParentWa("❄️ Suhu AC Ruangan", `Diatur ke ${remoteState.acTemp}°C (${remoteState.acMode})`);
+            }, 1200);
+        }
+
         function syncToDashboard(cmdTopic, cmdPayload) {
+            lastLocalAcActionTs = Date.now();
+
             try {
                 const raw = localStorage.getItem("dinis_home_app_data");
                 let d = raw ? JSON.parse(raw) : {};
@@ -833,6 +888,7 @@
                 d.acBrand = remoteState.acBrand;
                 d.acProtocol = remoteState.acProtocol;
 
+                let totalWatt = 0;
                 if (Array.isArray(d.devices)) {
                     d.devices.forEach(x => {
                         const cat = (x.Category || x.category || "").toLowerCase();
@@ -840,22 +896,34 @@
                             if (x.IsActive !== undefined) x.IsActive = remoteState.isAcOn;
                             x.active = remoteState.isAcOn;
                         }
+                        const isActive = !!(x.IsActive !== undefined ? x.IsActive : x.active);
+                        if (isActive) totalWatt += (Number(x.Watt !== undefined ? x.Watt : x.watt) || 0);
                     });
                 }
+                d.currentTotalWatt = totalWatt;
 
                 localStorage.setItem("dinis_home_app_data", JSON.stringify(d));
-                window.parent.postMessage({ type: "DATA_UPDATED" }, "*");
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: "LOCK_LOCAL_ACTION", key: "ac" }, "*");
+                    window.parent.postMessage({ type: "LOCK_LOCAL_ACTION", key: "ac_temp" }, "*");
+                    window.parent.postMessage({ type: "DATA_UPDATED" }, "*");
+                }
 
                 if (mqttClient && mqttClient.connected) {
+                    const acStr = remoteState.isAcOn ? "ON" : "OFF";
+
                     // 1. Kirim paket JSON lengkap khusus untuk ESP32 IR Blaster
                     mqttClient.publish(`${TOPIC_PREFIX}/cmd/ac_ir_json`, JSON.stringify(buildEsp32IrPayload()));
 
-                    // 2. Kirim juga ke topic spesifik agar WPF Desktop ikut sinkron
-                    if (cmdTopic) {
+                    // 2. Sinkronkan topic spesifik & state retained agar semua HP/Web ikut update
+                    if (cmdTopic && cmdTopic !== "ac" && cmdTopic !== "ac_temp") {
                         mqttClient.publish(`${TOPIC_PREFIX}/cmd/${cmdTopic}`, String(cmdPayload));
                     }
-                    mqttClient.publish(`${TOPIC_PREFIX}/cmd/ac`, remoteState.isAcOn ? "ON" : "OFF");
+                    mqttClient.publish(`${TOPIC_PREFIX}/cmd/ac`, acStr);
+                    mqttClient.publish(`${TOPIC_PREFIX}/state/ac`, acStr, { retain: true });
                     mqttClient.publish(`${TOPIC_PREFIX}/cmd/ac_temp`, String(remoteState.acTemp));
+                    mqttClient.publish(`${TOPIC_PREFIX}/state/ac_temp`, String(remoteState.acTemp), { retain: true });
+                    mqttClient.publish(`${TOPIC_PREFIX}/state/total_watt`, String(totalWatt), { retain: true });
                 }
             } catch { }
 
@@ -876,18 +944,32 @@
 
         // ==================== AKSI TOMBOL REMOTE ====================
         function toggleAcPower() {
+            const now = Date.now();
+            if (now - lastPowerTapTs < 550) return;
+            lastPowerTapTs = now;
+
             remoteState.isAcOn = !remoteState.isAcOn;
             syncToDashboard("ac", remoteState.isAcOn ? "ON" : "OFF");
+            notifyParentWa("❄️ AC Ruangan", remoteState.isAcOn ? `MENYALA (${remoteState.acTemp}°C)` : "MATI (OFF)");
         }
 
         function adjustTemp(delta) {
+            const now = Date.now();
+            if (now - lastFeatTapTs < 180) return;
+            lastFeatTapTs = now;
+
             if (!remoteState.isAcOn) remoteState.isAcOn = true;
             remoteState.acTemp = Math.max(16, Math.min(30, remoteState.acTemp + delta));
             remoteState.acTurbo = false;
             syncToDashboard("ac_temp", remoteState.acTemp);
+            scheduleTempWaNotif();
         }
 
         function applyPreset(temp, mode, fan) {
+            const now = Date.now();
+            if (now - lastPowerTapTs < 450) return;
+            lastPowerTapTs = now;
+
             remoteState.isAcOn = true;
             remoteState.acTemp = temp;
             remoteState.acMode = mode;
@@ -895,9 +977,14 @@
             remoteState.acTurbo = (temp <= 18);
             remoteState.acEco = (temp >= 26);
             syncToDashboard("ac_temp", temp);
+            notifyParentWa("❄️ AC Ruangan (Preset)", `MENYALA ${temp}°C • ${mode} • FAN ${fan}`);
         }
 
         function cycleMode() {
+            const now = Date.now();
+            if (now - lastFeatTapTs < 250) return;
+            lastFeatTapTs = now;
+
             if (!remoteState.isAcOn) remoteState.isAcOn = true;
             const idx = modes.findIndex(m => m.id === remoteState.acMode);
             remoteState.acMode = modes[(idx + 1) % modes.length].id;
@@ -905,6 +992,10 @@
         }
 
         function cycleFan() {
+            const now = Date.now();
+            if (now - lastFeatTapTs < 250) return;
+            lastFeatTapTs = now;
+
             if (!remoteState.isAcOn) remoteState.isAcOn = true;
             const idx = fans.indexOf(remoteState.acFan);
             remoteState.acFan = fans[(idx + 1) % fans.length];
@@ -912,12 +1003,20 @@
         }
 
         function toggleFlag(prop, topic) {
+            const now = Date.now();
+            if (now - lastFeatTapTs < 250) return;
+            lastFeatTapTs = now;
+
             if (!remoteState.isAcOn) remoteState.isAcOn = true;
             remoteState[prop] = !remoteState[prop];
             syncToDashboard(topic, remoteState[prop] ? "ON" : "OFF");
         }
 
         function toggleTurbo() {
+            const now = Date.now();
+            if (now - lastFeatTapTs < 250) return;
+            lastFeatTapTs = now;
+
             if (!remoteState.isAcOn) remoteState.isAcOn = true;
             remoteState.acTurbo = !remoteState.acTurbo;
             if (remoteState.acTurbo) {
@@ -930,6 +1029,10 @@
         }
 
         function toggleEco() {
+            const now = Date.now();
+            if (now - lastFeatTapTs < 250) return;
+            lastFeatTapTs = now;
+
             if (!remoteState.isAcOn) remoteState.isAcOn = true;
             remoteState.acEco = !remoteState.acEco;
             if (remoteState.acEco) {
@@ -942,6 +1045,10 @@
 
         function cycleTimer() {
             if (!remoteState.isAcOn) return;
+            const now = Date.now();
+            if (now - lastFeatTapTs < 250) return;
+            lastFeatTapTs = now;
+
             const steps = [0, 1, 2, 4, 8];
             const idx = steps.indexOf(remoteState.acTimer);
             remoteState.acTimer = steps[(idx + 1) % steps.length];
@@ -965,7 +1072,11 @@
         }
 
         function closeRemote() {
-            window.parent.postMessage({ type: "CLOSE_MODAL" }, "*");
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "CLOSE_MODAL" }, "*");
+            } else {
+                window.location.href = "../index.html";
+            }
         }
 
         // ==================== RENDER UI ====================
@@ -981,7 +1092,6 @@
             document.getElementById("lcdPowerChip").textContent = remoteState.isAcOn ? "● AC RUNNING" : "○ STANDBY";
             document.getElementById("lcdBrandLabel").textContent = `${remoteState.acBrand} (${remoteState.acProtocol})`;
 
-            // Sinkronkan dropdown brand
             const sel = document.getElementById("acBrandSelect");
             const expectedVal = `${remoteState.acBrand}|${remoteState.acProtocol}`;
             if ([...sel.options].some(o => o.value === expectedVal)) {
@@ -1027,7 +1137,48 @@
                     clean: true
                 });
                 mqttClient.on("connect", () => {
-                    document.getElementById("mqttStatus").textContent = "● ESP32 Cloud Siap";
+                    const stEl = document.getElementById("mqttStatus");
+                    if (stEl) {
+                        stEl.textContent = "● ESP32 Cloud Siap";
+                        stEl.style.color = "#00FF66";
+                    }
+                    mqttClient.subscribe(`${TOPIC_PREFIX}/state/ac`);
+                    mqttClient.subscribe(`${TOPIC_PREFIX}/state/ac_temp`);
+                    mqttClient.subscribe(`${TOPIC_PREFIX}/state/suhu`);
+                });
+                mqttClient.on("offline", () => {
+                    const stEl = document.getElementById("mqttStatus");
+                    if (stEl) {
+                        stEl.textContent = "● Offline";
+                        stEl.style.color = "#FF4757";
+                    }
+                });
+                mqttClient.on("message", (topic, payload) => {
+                    const val = payload.toString().trim();
+                    if (topic === `${TOPIC_PREFIX}/state/suhu`) {
+                        const n = Number(val);
+                        if (!isNaN(n) && remoteState.roomTemp !== n) {
+                            remoteState.roomTemp = n;
+                            renderRemoteUI();
+                        }
+                        return;
+                    }
+                    // Anti-Pantul 3.5 detik
+                    if (Date.now() - lastLocalAcActionTs < 3500) return;
+
+                    if (topic === `${TOPIC_PREFIX}/state/ac`) {
+                        const nextOn = (val === "ON");
+                        if (remoteState.isAcOn !== nextOn) {
+                            remoteState.isAcOn = nextOn;
+                            renderRemoteUI();
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/ac_temp`) {
+                        const n = Number(val);
+                        if (!isNaN(n) && n >= 16 && n <= 30 && remoteState.acTemp !== n) {
+                            remoteState.acTemp = n;
+                            renderRemoteUI();
+                        }
+                    }
                 });
             } catch { }
         }

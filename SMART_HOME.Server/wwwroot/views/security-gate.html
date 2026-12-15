@@ -36,6 +36,10 @@
             padding: 10px;
         }
 
+            body.standalone {
+                background: radial-gradient(ellipse at 50% 25%, #0B2454 0%, #051330 55%, #02081A 100%);
+            }
+
         .window-box {
             width: 100%;
             max-width: 1140px;
@@ -60,12 +64,14 @@
             padding-bottom: 14px;
             border-bottom: 1.5px solid rgba(56, 200, 255, 0.25);
             margin-bottom: 16px;
+            flex-wrap: wrap;
         }
 
         .header-left {
             display: flex;
             align-items: center;
             gap: 14px;
+            min-width: 0;
         }
 
         .icon-badge {
@@ -85,6 +91,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            flex-wrap: wrap;
         }
 
         .pill-mqtt {
@@ -92,10 +99,22 @@
             font-weight: 800;
             padding: 6px 12px;
             border-radius: 10px;
-            background: rgba(0, 255, 102, 0.12);
-            border: 1px solid var(--green);
-            color: var(--green);
+            background: rgba(255, 179, 0, 0.12);
+            border: 1px solid #FFB300;
+            color: #FFB300;
         }
+
+            .pill-mqtt.online {
+                background: rgba(0, 255, 102, 0.12);
+                border-color: var(--green);
+                color: var(--green);
+            }
+
+            .pill-mqtt.offline {
+                background: rgba(255, 77, 77, 0.12);
+                border-color: var(--red);
+                color: var(--red);
+            }
 
         .btn-esp {
             background: rgba(0, 240, 255, 0.15);
@@ -107,6 +126,7 @@
             font-weight: 800;
             cursor: pointer;
             transition: 0.2s;
+            touch-action: manipulation;
         }
 
             .btn-esp:hover {
@@ -128,6 +148,8 @@
             align-items: center;
             justify-content: center;
             transition: 0.2s;
+            touch-action: manipulation;
+            flex-shrink: 0;
         }
 
             .btn-close:hover {
@@ -153,6 +175,7 @@
             flex-direction: column;
             justify-content: space-between;
             gap: 12px;
+            min-width: 0;
         }
 
         .panel-title {
@@ -164,6 +187,7 @@
             color: var(--cyan-soft);
             padding-bottom: 8px;
             border-bottom: 1px solid rgba(56, 200, 255, 0.2);
+            gap: 8px;
         }
 
         /* ==================== KOLOM 1: DOOR LOCK VISUAL ==================== */
@@ -210,7 +234,12 @@
             background: linear-gradient(135deg, #007A33, #00B347);
             color: #fff;
             box-shadow: 0 0 14px rgba(0, 255, 102, 0.3);
+            touch-action: manipulation;
         }
+
+            .btn-lock-main:active {
+                transform: scale(0.97);
+            }
 
             .btn-lock-main.unlocked {
                 border-color: var(--red);
@@ -229,11 +258,16 @@
             font-size: 11.5px;
             cursor: pointer;
             transition: 0.2s;
+            touch-action: manipulation;
         }
 
             .btn-temp-unlock:hover {
                 background: rgba(0, 136, 255, 0.35);
                 color: #fff;
+            }
+
+            .btn-temp-unlock:active {
+                transform: scale(0.97);
             }
 
         .sensor-row {
@@ -245,6 +279,7 @@
             justify-content: space-between;
             align-items: center;
             font-size: 12px;
+            gap: 8px;
         }
 
         /* ==================== KOLOM 2: GATE & GARASI ==================== */
@@ -303,7 +338,12 @@
             font-size: 11.5px;
             cursor: pointer;
             transition: 0.15s;
+            touch-action: manipulation;
         }
+
+            .btn-gate:active {
+                transform: scale(0.95);
+            }
 
             .btn-gate:hover {
                 border-color: var(--cyan);
@@ -339,7 +379,13 @@
             justify-content: space-between;
             padding: 0 6px;
             transition: 0.2s;
+            flex-shrink: 0;
+            touch-action: manipulation;
         }
+
+            .switch-pill:active {
+                transform: scale(0.94);
+            }
 
             .switch-pill .knob {
                 width: 18px;
@@ -381,7 +427,12 @@
             font-weight: 800;
             cursor: pointer;
             transition: 0.15s;
+            touch-action: manipulation;
         }
+
+            .btn-sec-mode:active {
+                transform: scale(0.95);
+            }
 
             .btn-sec-mode.active {
                 background: #0066CC;
@@ -401,7 +452,12 @@
             font-size: 12.5px;
             cursor: pointer;
             transition: 0.2s;
+            touch-action: manipulation;
         }
+
+            .btn-siren:active {
+                transform: scale(0.97);
+            }
 
             .btn-siren.ringing {
                 background: linear-gradient(135deg, #DC2626, #991B1B);
@@ -479,7 +535,29 @@
             line-height: 1.55;
         }
 
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 28, 62, 0.96);
+            border: 1.5px solid var(--cyan);
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            display: none;
+            z-index: 99;
+            white-space: nowrap;
+        }
+
         @media (max-width: 960px) {
+            body {
+                padding: 4px;
+            }
+
             .content-grid {
                 grid-template-columns: 1fr;
             }
@@ -487,13 +565,14 @@
             .window-box {
                 padding: 14px;
                 border-radius: 20px;
+                max-height: 96dvh;
             }
         }
     </style>
     <link rel="stylesheet" href="mobile-responsive.css" />
-
 </head>
 <body>
+    <div id="toast"></div>
 
     <div class="window-box">
         <!-- HEADER -->
@@ -511,7 +590,7 @@
             </div>
 
             <div class="header-actions">
-                <span id="mqttBadge" class="pill-mqtt">● Cloud Siap</span>
+                <span id="mqttBadge" class="pill-mqtt">● Menghubungkan...</span>
                 <button class="btn-esp" onclick="openEspInfo()">📡 Topic MQTT ESP32</button>
                 <button class="btn-close" onclick="closeWindow()" title="Tutup">✕</button>
             </div>
@@ -568,7 +647,6 @@
                         <span id="txtGateBadge" style="font-size:11px; color:var(--cyan);">Tertutup</span>
                     </div>
 
-                    <!-- PAGAR DEPAN (MOTOR SLIDING GATE) -->
                     <div class="gate-card" style="margin-top:10px; margin-bottom:10px;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <div>
@@ -578,12 +656,10 @@
                             <span id="txtGateStatusVal" style="font-size:12px; font-weight:900; color:var(--green);">TERTUTUP</span>
                         </div>
 
-                        <!-- Visual Pagar Bergeser -->
                         <div class="gate-visual">
                             <div id="gateBarsVisual" class="gate-bars"></div>
                         </div>
 
-                        <!-- 3 Tombol Standar Motor Gate -->
                         <div class="gate-ctrl-3">
                             <button id="btnGateOpen" class="btn-gate" onclick="controlGate('OPEN')">◀ BUKA</button>
                             <button id="btnGateStop" class="btn-gate" onclick="controlGate('STOP')">■ STOP</button>
@@ -591,7 +667,6 @@
                         </div>
                     </div>
 
-                    <!-- PINTU GARASI & LAMPU TERAS KEAMANAN -->
                     <div style="display:flex; flex-direction:column; gap:8px;">
                         <div class="sensor-row" style="padding:11px 12px;">
                             <div>
@@ -628,7 +703,6 @@
                         <span id="txtAlarmBadge" style="font-size:11px; color:var(--green);">Aman</span>
                     </div>
 
-                    <!-- Pilih Mode Siaga Keamanan -->
                     <div style="margin-top:10px; margin-bottom:10px;">
                         <div style="font-size:10.5px; font-weight:800; color:#8EB1DC; margin-bottom:6px;">MODE KEAMANAN RUMAH:</div>
                         <div class="mode-grid">
@@ -638,7 +712,6 @@
                         </div>
                     </div>
 
-                    <!-- Pembacaan Sensor Keamanan Real-Time -->
                     <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
                         <div class="sensor-row">
                             <span style="color:#CFE4FF; font-weight:700;">🏃 Sensor Gerak (PIR):</span>
@@ -650,10 +723,8 @@
                         </div>
                     </div>
 
-                    <!-- Tombol Sirene Darurat -->
                     <button id="btnSiren" class="btn-siren" onclick="toggleSiren()">🚨 NYALAKAN SIRENE DARURAT</button>
 
-                    <!-- Log Riwayat Aktivitas Keamanan -->
                     <div style="margin-top:10px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
                             <span style="font-size:10.5px; font-weight:800; color:#8EB1DC;">📜 LOG AKTIVITAS TERBARU:</span>
@@ -685,6 +756,15 @@
         const TOPIC_PREFIX = "dinishome/dini_rahasia_99";
         const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
         let mqttClient = null;
+        let tempUnlockTimer = null;
+
+        // Anti-Double Tap (550ms) & Anti-Pantul MQTT (3.5 detik)
+        const lastTapTs = {};
+        const lastActionTs = {};
+
+        if (window.self === window.top) {
+            document.body.classList.add("standalone");
+        }
 
         let secState = {
             isDoorLocked: true,
@@ -707,15 +787,17 @@
                 const raw = localStorage.getItem("dinis_home_app_data");
                 if (raw) {
                     const d = JSON.parse(raw);
-                    secState.isDoorLocked = (d.isDoorLocked !== undefined) ? d.isDoorLocked : true;
+                    const locked = (d.isDoorLocked !== undefined) ? d.isDoorLocked : true;
                     if (d.securityConfig) {
-                        secState = { ...secState, ...d.securityConfig, isDoorLocked: secState.isDoorLocked };
+                        secState = { ...secState, ...d.securityConfig, isDoorLocked: locked };
+                    } else {
+                        secState.isDoorLocked = locked;
                     }
                 }
             } catch { }
         }
 
-        function saveToStorage() {
+        function saveToStorage(lockKeyInParent) {
             try {
                 const raw = localStorage.getItem("dinis_home_app_data");
                 let d = raw ? JSON.parse(raw) : {};
@@ -723,7 +805,12 @@
                 d.securityConfig = secState;
 
                 localStorage.setItem("dinis_home_app_data", JSON.stringify(d));
-                window.parent.postMessage({ type: "DATA_UPDATED" }, "*");
+                if (window.parent && window.parent !== window) {
+                    if (lockKeyInParent) {
+                        window.parent.postMessage({ type: "LOCK_LOCAL_ACTION", key: lockKeyInParent }, "*");
+                    }
+                    window.parent.postMessage({ type: "DATA_UPDATED" }, "*");
+                }
             } catch { }
         }
 
@@ -734,100 +821,181 @@
             secState.lastAccess = `${actionText} (${now})`;
         }
 
-        function publishMqtt(subTopic, val) {
+        function publishMqtt(subTopic, val, stateSubTopic = null) {
             if (mqttClient && mqttClient.connected) {
                 mqttClient.publish(`${TOPIC_PREFIX}/cmd/${subTopic}`, String(val));
+                const stTopic = stateSubTopic || subTopic;
+                mqttClient.publish(`${TOPIC_PREFIX}/state/${stTopic}`, String(val), { retain: true });
             }
+        }
+
+        function notifyWa(label, statusText) {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "SEND_WA_NOTIF", label: label, status: statusText }, "*");
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            if (!t) return;
+            t.textContent = msg;
+            t.style.display = "block";
+            clearTimeout(window._secToastTimer);
+            window._secToastTimer = setTimeout(() => t.style.display = "none", 2600);
+        }
+
+        function canTap(key) {
+            const now = Date.now();
+            if (now - (lastTapTs[key] || 0) < 550) return false;
+            lastTapTs[key] = now;
+            lastActionTs[key] = now;
+            return true;
+        }
+
+        function isLocked(key) {
+            return (Date.now() - (lastActionTs[key] || 0)) < 3500;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
         }
 
         // ==================== AKSI KONTROL ====================
         function toggleMainLock() {
+            if (!canTap("lock")) return;
             if (secState.isDoorLocked && !confirm("🛡️ Konfirmasi buka kunci pintu utama?")) return;
+
+            clearTimeout(tempUnlockTimer);
             secState.isDoorLocked = !secState.isDoorLocked;
+            const st = secState.isDoorLocked ? "LOCK" : "UNLOCK";
+
             addLog(secState.isDoorLocked ? "Pintu Utama Dikunci" : "Pintu Utama Dibuka");
-            saveToStorage();
-            publishMqtt("lock", secState.isDoorLocked ? "LOCK" : "UNLOCK");
+            saveToStorage("lock");
+            publishMqtt("lock", st, "lock");
+
+            notifyWa("🔐 Kunci Pintu Utama", secState.isDoorLocked ? "TERKUNCI 🔒" : "TERBUKA 🔓");
+            showToast(secState.isDoorLocked ? "🔒 Pintu Utama Dikunci!" : "🔓 Pintu Utama Dibuka!");
             renderUI();
         }
 
         function tempUnlock5Sec() {
+            if (!canTap("lock")) return;
             if (!confirm("⏱️ Buka pintu utama selama 5 detik lalu mengunci otomatis?")) return;
+
+            clearTimeout(tempUnlockTimer);
             secState.isDoorLocked = false;
             addLog("Buka Sesaat (5 Detik)");
-            saveToStorage();
-            publishMqtt("lock", "UNLOCK");
+            saveToStorage("lock");
+            publishMqtt("lock", "UNLOCK", "lock");
+            notifyWa("⏱️ Kunci Pintu Utama", "TERBUKA SESAAT (5 Detik)");
+            showToast("⏱️ Pintu terbuka selama 5 detik...");
             renderUI();
 
-            setTimeout(() => {
+            tempUnlockTimer = setTimeout(() => {
+                lastActionTs["lock"] = Date.now();
                 secState.isDoorLocked = true;
                 addLog("Auto-Lock Terkunci Kembali");
-                saveToStorage();
-                publishMqtt("lock", "LOCK");
+                saveToStorage("lock");
+                publishMqtt("lock", "LOCK", "lock");
+                notifyWa("🔐 Kunci Pintu Utama", "TERKUNCI OTOMATIS 🔒");
+                showToast("🔒 Pintu otomatis terkunci kembali!");
                 renderUI();
             }, 5000);
         }
 
         function toggleSubLock(prop, topic) {
+            if (!canTap(topic)) return;
+
             secState[prop] = !secState[prop];
+            const st = secState[prop] ? "LOCK" : "UNLOCK";
             addLog(secState[prop] ? "Pintu Belakang Dikunci" : "Pintu Belakang Dibuka");
-            saveToStorage();
-            publishMqtt(topic, secState[prop] ? "LOCK" : "UNLOCK");
+            saveToStorage(null);
+            publishMqtt(topic, st, topic);
+            notifyWa("🚪 Pintu Belakang / Dapur", secState[prop] ? "TERKUNCI 🔒" : "TERBUKA 🔓");
+            showToast(secState[prop] ? "🔒 Pintu Belakang Dikunci!" : "🔓 Pintu Belakang Dibuka!");
             renderUI();
         }
 
         function toggleFlag(prop, topic) {
+            if (!canTap(topic)) return;
+
             secState[prop] = !secState[prop];
-            saveToStorage();
-            publishMqtt(topic, secState[prop] ? "ON" : "OFF");
+            saveToStorage(null);
+            publishMqtt(topic, secState[prop] ? "ON" : "OFF", topic);
+            showToast(`${topic === "auto_lock" ? "🤖 Auto-Lock" : "💳 Akses RFID"}: ${secState[prop] ? "AKTIF" : "MATI"}`);
             renderUI();
         }
 
         function controlGate(cmd) {
+            if (!canTap("gate")) return;
+
             secState.gateStatus = cmd;
             const label = cmd === "OPEN" ? "Membuka Pagar Gate" : (cmd === "STOP" ? "Pagar Gate Dijeda" : "Menutup Pagar Gate");
             addLog(label);
-            saveToStorage();
-            publishMqtt("gate", cmd);
+            saveToStorage(null);
+            publishMqtt("gate", cmd, "gate_status");
+
+            const waTxt = cmd === "OPEN" ? "DIBUKA ◀" : (cmd === "STOP" ? "DIJEDA (STOP) ■" : "DITUTUP ▶");
+            notifyWa("🚧 Pagar Gerbang Utama", waTxt);
+            showToast(`🚧 ${label}`);
             renderUI();
         }
 
         function toggleGarage() {
+            if (!canTap("garage")) return;
+
             secState.garageOpen = !secState.garageOpen;
+            const st = secState.garageOpen ? "OPEN" : "CLOSE";
             addLog(secState.garageOpen ? "Pintu Garasi Dibuka" : "Pintu Garasi Ditutup");
-            saveToStorage();
-            publishMqtt("garage", secState.garageOpen ? "OPEN" : "CLOSE");
+            saveToStorage(null);
+            publishMqtt("garage", st, "garage");
+            notifyWa("🚗 Pintu Garasi Mobil", secState.garageOpen ? "TERBUKA" : "TERTUTUP");
+            showToast(secState.garageOpen ? "🚗 Pintu Garasi Dibuka!" : "🚗 Pintu Garasi Ditutup!");
             renderUI();
         }
 
         function setSecurityMode(mode) {
+            if (!canTap("security_mode")) return;
+
             secState.securityMode = mode;
             addLog(`Mode Keamanan: ${mode}`);
-            saveToStorage();
-            publishMqtt("security_mode", mode);
+            saveToStorage(null);
+            publishMqtt("security_mode", mode, "security_mode");
+            const modeLabel = mode === "HOME" ? "DI RUMAH 🏠" : (mode === "AWAY" ? "KELUAR RUMAH ✈️" : "MODE MALAM 🌙");
+            notifyWa("🛡️ Mode Keamanan Rumah", modeLabel);
+            showToast(`🛡️ Mode Keamanan: ${modeLabel}`);
             renderUI();
         }
 
         function toggleSiren() {
+            if (!canTap("alarm_siren")) return;
+
             secState.sirenOn = !secState.sirenOn;
             addLog(secState.sirenOn ? "🚨 SIRENE ALARM DINYALAKAN!" : "Sirene Alarm Dimatikan");
-            saveToStorage();
-            publishMqtt("alarm_siren", secState.sirenOn ? "ON" : "OFF");
+            saveToStorage(null);
+            publishMqtt("alarm_siren", secState.sirenOn ? "ON" : "OFF", "alarm_siren");
+            notifyWa("🚨 Sirene Alarm Rumah", secState.sirenOn ? "MENYALA (DARURAT!)" : "DIMATIKAN");
+            showToast(secState.sirenOn ? "🚨 SIRENE DARURAT MENYALA!" : "🔕 Sirene Alarm Dimatikan");
             renderUI();
         }
 
         function clearLogs() {
             secState.logs = [];
-            saveToStorage();
+            saveToStorage(null);
             renderUI();
         }
 
         function closeWindow() {
-            window.parent.postMessage({ type: "CLOSE_MODAL" }, "*");
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "CLOSE_MODAL" }, "*");
+            } else {
+                window.location.href = "../index.html";
+            }
         }
 
         function openEspInfo() {
             const infoText =
-`// 1. DATA SENSOR YANG DIKIRIM ESP32 KE WEB (PUBLISH):
+                `// 1. DATA SENSOR YANG DIKIRIM ESP32 KE WEB (PUBLISH):
 ${TOPIC_PREFIX}/state/door_sensor    -> "CLOSED" / "OPEN" (Reed Switch Pintu)
 ${TOPIC_PREFIX}/state/gate_status    -> "OPEN" / "STOP" / "CLOSE" (Limit Switch Gate)
 ${TOPIC_PREFIX}/state/pir_motion     -> "1" (Gerakan Terdeteksi) / "0" (Aman)
@@ -852,7 +1020,6 @@ ${TOPIC_PREFIX}/cmd/security_mode    -> "HOME" / "AWAY" / "NIGHT"`;
 
         // ==================== RENDER UI ====================
         function renderUI() {
-            // 1. Door Lock
             const locked = secState.isDoorLocked;
             document.getElementById("lockRing").classList.toggle("unlocked", !locked);
             document.getElementById("lockSvg").setAttribute("fill", locked ? "#00FF66" : "#FF4D4D");
@@ -870,14 +1037,13 @@ ${TOPIC_PREFIX}/cmd/security_mode    -> "HOME" / "AWAY" / "NIGHT"`;
             doorPhys.textContent = secState.doorPhysClosed ? "Daun Pintu Tertutup" : "⚠️ Pintu Menganga!";
             doorPhys.style.color = secState.doorPhysClosed ? "var(--green)" : "var(--gold)";
 
-            // Back Door & Auto-Lock
             document.getElementById("btnBackDoor").className = `switch-pill ${secState.backDoorLocked ? 'green-on' : ''}`;
             document.getElementById("txtBackDoor").textContent = secState.backDoorLocked ? "KUNCI" : "BUKA";
 
             document.getElementById("btnAutoLock").className = `switch-pill ${secState.autoLock ? 'on' : ''}`;
             document.getElementById("txtAutoLock").textContent = secState.autoLock ? "ON" : "OFF";
 
-            // 2. Pagar Gate & Garasi
+            // Pagar Gate & Garasi
             const gateBars = document.getElementById("gateBarsVisual");
             gateBars.className = "gate-bars";
             if (secState.gateStatus === "OPEN") gateBars.classList.add("open");
@@ -899,7 +1065,7 @@ ${TOPIC_PREFIX}/cmd/security_mode    -> "HOME" / "AWAY" / "NIGHT"`;
             document.getElementById("btnRfid").className = `switch-pill ${secState.rfidEnabled ? 'green-on' : ''}`;
             document.getElementById("txtRfid").textContent = secState.rfidEnabled ? "AKTIF" : "MATI";
 
-            // 3. Mode Keamanan, Sensor & Sirene
+            // Mode Keamanan, Sensor & Sirene
             document.getElementById("modeHome").classList.toggle("active", secState.securityMode === "HOME");
             document.getElementById("modeAway").classList.toggle("active", secState.securityMode === "AWAY");
             document.getElementById("modeNight").classList.toggle("active", secState.securityMode === "NIGHT");
@@ -920,13 +1086,12 @@ ${TOPIC_PREFIX}/cmd/security_mode    -> "HOME" / "AWAY" / "NIGHT"`;
             alarmBadge.textContent = secState.sirenOn ? "ALARM BUNYI!" : "Aman";
             alarmBadge.style.color = secState.sirenOn ? "var(--red)" : "var(--green)";
 
-            // Log Box
             const logBox = document.getElementById("securityLogBox");
             if (secState.logs.length === 0) {
                 logBox.innerHTML = `<div style="text-align:center; color:#6B8CB8; font-size:11px; margin-top:50px;">Belum ada aktivitas tercatat.</div>`;
             } else {
                 logBox.innerHTML = secState.logs.map(l =>
-                    `<div class="log-item"><span>${l.text}</span><span class="log-time">${l.time}</span></div>`
+                    `<div class="log-item"><span>${escapeHtml(l.text)}</span><span class="log-time">${escapeHtml(l.time)}</span></div>`
                 ).join("");
             }
         }
@@ -940,8 +1105,22 @@ ${TOPIC_PREFIX}/cmd/security_mode    -> "HOME" / "AWAY" / "NIGHT"`;
                 });
 
                 mqttClient.on("connect", () => {
-                    document.getElementById("mqttBadge").textContent = "● Cloud Siap";
+                    const badge = document.getElementById("mqttBadge");
+                    badge.textContent = "● Cloud Siap";
+                    badge.className = "pill-mqtt online";
                     mqttClient.subscribe(`${TOPIC_PREFIX}/state/#`);
+                });
+
+                mqttClient.on("reconnect", () => {
+                    const badge = document.getElementById("mqttBadge");
+                    badge.textContent = "● Menghubungkan...";
+                    badge.className = "pill-mqtt";
+                });
+
+                mqttClient.on("offline", () => {
+                    const badge = document.getElementById("mqttBadge");
+                    badge.textContent = "● Offline";
+                    badge.className = "pill-mqtt offline";
                 });
 
                 mqttClient.on("message", (topic, payload) => {
@@ -949,11 +1128,48 @@ ${TOPIC_PREFIX}/cmd/security_mode    -> "HOME" / "AWAY" / "NIGHT"`;
                     let changed = false;
 
                     if (topic === `${TOPIC_PREFIX}/state/lock`) {
-                        secState.isDoorLocked = (val === "LOCK"); changed = true;
+                        if (!isLocked("lock")) {
+                            secState.isDoorLocked = (val === "LOCK");
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/back_door`) {
+                        if (!isLocked("back_door")) {
+                            secState.backDoorLocked = (val === "LOCK");
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/auto_lock`) {
+                        if (!isLocked("auto_lock")) {
+                            secState.autoLock = (val === "ON");
+                            changed = true;
+                        }
                     } else if (topic === `${TOPIC_PREFIX}/state/door_sensor`) {
-                        secState.doorPhysClosed = (val === "CLOSED"); changed = true;
+                        secState.doorPhysClosed = (val === "CLOSED");
+                        changed = true;
                     } else if (topic === `${TOPIC_PREFIX}/state/gate_status`) {
-                        secState.gateStatus = val; changed = true;
+                        if (!isLocked("gate")) {
+                            secState.gateStatus = val;
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/garage`) {
+                        if (!isLocked("garage")) {
+                            secState.garageOpen = (val === "OPEN");
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/rfid_enable`) {
+                        if (!isLocked("rfid_enable")) {
+                            secState.rfidEnabled = (val === "ON");
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/security_mode`) {
+                        if (!isLocked("security_mode") && val) {
+                            secState.securityMode = val;
+                            changed = true;
+                        }
+                    } else if (topic === `${TOPIC_PREFIX}/state/alarm_siren`) {
+                        if (!isLocked("alarm_siren")) {
+                            secState.sirenOn = (val === "ON");
+                            changed = true;
+                        }
                     } else if (topic === `${TOPIC_PREFIX}/state/pir_motion`) {
                         secState.pirDetected = (val === "1");
                         if (secState.pirDetected) addLog("⚠️ PIR Mendeteksi Gerakan!");
@@ -968,7 +1184,7 @@ ${TOPIC_PREFIX}/cmd/security_mode    -> "HOME" / "AWAY" / "NIGHT"`;
                     }
 
                     if (changed) {
-                        saveToStorage();
+                        saveToStorage(null);
                         renderUI();
                     }
                 });

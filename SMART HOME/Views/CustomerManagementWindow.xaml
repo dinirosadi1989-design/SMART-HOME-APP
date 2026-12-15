@@ -1,15 +1,14 @@
 ﻿<Window x:Class="SMART_HOME.Views.CustomerManagementWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DINI'S PROJECT - MANAGEMENT DATA PELANGGAN &amp; PEMASANGAN" 
-        Height="900" Width="1480"
+        Title="DINI'S PROJECT - ADMIN CENTER, API TOKEN &amp; LIVE MONITORING"
+        Height="920" Width="1520"
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
         Background="#0B0E17" Foreground="#FFFFFF"
         FontFamily="Segoe UI">
 
     <Window.Resources>
-        <!-- Palet Warna SaaS Dark Theme -->
         <SolidColorBrush x:Key="SidebarBg" Color="#121624"/>
         <SolidColorBrush x:Key="PanelBg" Color="#161B2E"/>
         <SolidColorBrush x:Key="CardInner" Color="#1E243D"/>
@@ -22,16 +21,16 @@
         <SolidColorBrush x:Key="BrandDanger" Color="#E74A3B"/>
         <SolidColorBrush x:Key="BrandCyan" Color="#36B9CC"/>
         <SolidColorBrush x:Key="TextDim" Color="#8A92B2"/>
+        <SolidColorBrush x:Key="TextHint" Color="#6F86A8"/>
 
-        <!-- Style Input Box -->
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="{StaticResource InputBg}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Padding" Value="10,7"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Margin" Value="0,4,0,10"/>
+            <Setter Property="Margin" Value="0,3,0,6"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
@@ -51,35 +50,30 @@
             </Setter>
         </Style>
 
-        <!-- Style ComboBox -->
         <Style TargetType="ComboBox">
-            <Setter Property="Height" Value="36"/>
-            <Setter Property="Margin" Value="0,4,0,10"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="0,3,0,8"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="Black"/>
         </Style>
 
-        <!-- Style DatePicker -->
         <Style TargetType="DatePicker">
-            <Setter Property="Height" Value="36"/>
-            <Setter Property="Margin" Value="0,4,0,10"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="0,3,0,8"/>
             <Setter Property="FontSize" Value="12"/>
         </Style>
 
-        <!-- ==================== DATAGRID CUSTOM STYLING MODERN ==================== -->
-        <!-- Style Header Kolom -->
         <Style x:Key="ModernGridHeaderStyle" TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="#0F121F"/>
             <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Padding" Value="12,12"/>
+            <Setter Property="Padding" Value="10,10"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
         </Style>
 
-        <!-- Style Baris DataGrid -->
         <Style TargetType="DataGridRow">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -97,10 +91,9 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Style Sel DataGrid -->
         <Style TargetType="DataGridCell">
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Padding" Value="10,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
@@ -119,37 +112,71 @@
         </Style>
     </Window.Resources>
 
-    <Grid Margin="20">
+    <Grid Margin="18">
         <Grid.RowDefinitions>
-            <RowDefinition Height="65"/>
+            <RowDefinition Height="70"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- ==================== HEADER BAR ==================== -->
-        <Border Grid.Row="0" Background="{StaticResource PanelBg}" CornerRadius="14" Padding="20,0" Margin="0,0,0,16"
+        <!-- ==================== HEADER BAR + TAB NAVIGASI ==================== -->
+        <Border Grid.Row="0" Background="{StaticResource PanelBg}" CornerRadius="14" Padding="18,0" Margin="0,0,0,14"
                 BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
             <DockPanel LastChildFill="False">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
-                    <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource BrandPrimary}" Margin="0,0,14,0">
-                        <TextBlock Text="👥" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Width="42" Height="42" CornerRadius="12" Background="{StaticResource BrandPrimary}" Margin="0,0,12,0">
+                        <TextBlock Text="🛡️" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="DINI'S PROJECT - DATA PELANGGAN &amp; PEMASANGAN" FontWeight="ExtraBold" FontSize="16" Foreground="#FFFFFF" />
-                        <TextBlock Text="Pusat Database Client, Integrasi Hardware IoT &amp; Monitoring Instalasi" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,22,0">
+                        <TextBlock Text="DINI'S PROJECT — ADMIN SMART HOME" FontWeight="ExtraBold" FontSize="15" Foreground="#FFFFFF"/>
+                        <TextBlock Text="Manajemen API Token, Rahasia WA Gateway &amp; Live Monitoring Pelanggan" FontSize="11" Foreground="{StaticResource TextDim}"/>
                     </StackPanel>
+
+                    <Button x:Name="BtnTabCustomers" Content="👥 Pelanggan &amp; API Token" Background="#4E73DF" Foreground="#FFFFFF" FontWeight="Bold"
+                            Padding="14,8" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0" Click="BtnTabCustomers_Click"
+                            ToolTip="Kelola identitas pelanggan, API Token unik, Topic MQTT, dan jadwal instalasi">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="10"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                    <Button x:Name="BtnTabMonitor" Content="📡 Live Monitoring Rumah" Background="#1E243D" Foreground="#8A92B2" FontWeight="Bold"
+                            Padding="14,8" Margin="0,0,8,0" Cursor="Hand" BorderThickness="0" Click="BtnTabMonitor_Click"
+                            ToolTip="Pantau real-time siapa yang online, status alat rumah, dan aktivitas pelanggan">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="10"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                    <Button x:Name="BtnTabSecrets" Content="🔐 Rahasia Admin &amp; Fonnte" Background="#1E243D" Foreground="#8A92B2" FontWeight="Bold"
+                            Padding="14,8" Cursor="Hand" BorderThickness="0" Click="BtnTabSecrets_Click"
+                            ToolTip="Atur Token Fonnte Admin, No. WA Admin, SMTP, dan Master Secret Key">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="10"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
                 </StackPanel>
 
-                <!-- Search & Actions -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
-                    <Border Background="{StaticResource InputBg}" CornerRadius="10" BorderBrush="{StaticResource BorderColor}" BorderThickness="1" Margin="0,0,10,0">
+                    <Border Background="#0D101C" CornerRadius="10" BorderBrush="#2A3150" BorderThickness="1" Padding="10,6" Margin="0,0,10,0"
+                            ToolTip="Status koneksi Admin ke server Cloud MQTT untuk monitoring real-time">
+                        <TextBlock x:Name="TxtMqttAdminBadge" Text="🟡 Menghubungkan Cloud..." FontSize="11" FontWeight="Bold" Foreground="#F6C23E"/>
+                    </Border>
+
+                    <Border x:Name="SearchBoxBorder" Background="{StaticResource InputBg}" CornerRadius="10" BorderBrush="{StaticResource BorderColor}" BorderThickness="1" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal" Margin="10,0">
-                            <TextBlock Text="🔍" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource TextDim}"/>
-                            <TextBox x:Name="TxtSearch" Width="260" BorderThickness="0" Background="Transparent" Margin="0" Padding="0,8"
-                                     TextChanged="TxtSearch_TextChanged" ToolTip="Cari nama pelanggan, nomor WA, atau email..."/>
+                            <TextBlock Text="🔍" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource TextDim}"/>
+                            <TextBox x:Name="TxtSearch" Width="210" BorderThickness="0" Background="Transparent" Margin="0" Padding="0,7"
+                                     TextChanged="TxtSearch_TextChanged" ToolTip="Cari nama pelanggan, nomor WA, kode project, atau API Token..."/>
                         </StackPanel>
                     </Border>
-                    <Button Content="➕ Input Baru" Background="{StaticResource BrandPrimary}" Foreground="#FFFFFF" FontWeight="Bold" 
-                            Padding="16,8" Cursor="Hand" Click="BtnClearForm_Click">
+
+                    <Button Content="➕ Pelanggan Baru" Background="{StaticResource BrandSuccess}" Foreground="#FFFFFF" FontWeight="Bold"
+                            Padding="14,8" BorderThickness="0" Cursor="Hand" Click="BtnClearForm_Click"
+                            ToolTip="Bersihkan form dan buat data pelanggan + API Token baru">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="10"/>
@@ -160,111 +187,158 @@
             </DockPanel>
         </Border>
 
-        <!-- ==================== KONTEN UTAMA DUA KOLOM ==================== -->
-        <Grid Grid.Row="1">
+        <!-- ==================== VIEW 1: PELANGGAN & API TOKEN ==================== -->
+        <Grid x:Name="PanelCustomers" Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="450"/>
+                <ColumnDefinition Width="480"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- ==================== PANEL KIRI: FORM DETAIL PELANGGAN ==================== -->
-            <Border Grid.Column="0" Background="{StaticResource PanelBg}" CornerRadius="16" Padding="20" Margin="0,0,16,0"
+            <!-- PANEL KIRI: FORM DETAIL PELANGGAN + KETERANGAN FUNGSI -->
+            <Border Grid.Column="0" Background="{StaticResource PanelBg}" CornerRadius="16" Padding="18" Margin="0,0,14,0"
                     BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <!-- Form Header -->
-                        <DockPanel LastChildFill="False" Margin="0,0,0,14">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
-                                <TextBlock Text="📝 Form Input Pelanggan" FontWeight="Bold" FontSize="14" Foreground="{StaticResource BrandSuccess}"/>
-                            </StackPanel>
-                            <Border Background="{StaticResource CardInner}" CornerRadius="8" Padding="10,4" DockPanel.Dock="Right">
+                        <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                            <TextBlock Text="📝 Form Pelanggan &amp; API Token" FontWeight="Bold" FontSize="14" Foreground="{StaticResource BrandSuccess}" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                            <Border Background="{StaticResource CardInner}" CornerRadius="8" Padding="10,4" DockPanel.Dock="Right"
+                                    ToolTip="Kode unik proyek instalasi pelanggan">
                                 <TextBlock x:Name="TxtProjectCode" Text="PRJ-XXXXX" Foreground="{StaticResource BrandCyan}" FontWeight="Bold" FontSize="12"/>
                             </Border>
                         </DockPanel>
 
                         <!-- SECTION 1: PROFIL KLIEN -->
-                        <Border Background="{StaticResource CardInner}" CornerRadius="12" Padding="14" Margin="0,0,0,12" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                        <Border Background="{StaticResource CardInner}" CornerRadius="12" Padding="12" Margin="0,0,0,10" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="IDENTITAS PELANGGAN" FontWeight="Bold" FontSize="10" Foreground="{StaticResource BrandPrimary}" Margin="0,0,0,8" />
+                                <TextBlock Text="IDENTITAS PELANGGAN" FontWeight="Bold" FontSize="10" Foreground="{StaticResource BrandPrimary}" Margin="0,0,0,6"/>
 
                                 <TextBlock Text="Nama Lengkap Pelanggan: *" FontSize="11" Foreground="{StaticResource TextDim}"/>
-                                <TextBox x:Name="TxtName"/>
+                                <TextBox x:Name="TxtName" ToolTip="Nama pemilik rumah / klien utama"/>
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
-                                        <TextBlock Text="No. WhatsApp: *" FontSize="11" Foreground="{StaticResource TextDim}"/>
-                                        <TextBox x:Name="TxtPhone"/>
+                                    <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                        <TextBlock Text="No. WhatsApp Pelanggan: *" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                                        <TextBox x:Name="TxtPhone" ToolTip="Tujuan pengiriman akses token &amp; notifikasi WA pelanggan"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                    <StackPanel Grid.Column="1" Margin="5,0,0,0">
                                         <TextBlock Text="Email Pelanggan:" FontSize="11" Foreground="{StaticResource TextDim}"/>
                                         <TextBox x:Name="TxtEmail"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Alamat Lengkap Lokasi: *" FontSize="11" Foreground="{StaticResource TextDim}"/>
-                                <TextBox x:Name="TxtAddress" Height="50" TextWrapping="Wrap" AcceptsReturn="True"/>
+                                <TextBlock Text="Alamat Lengkap Lokasi:" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                                <TextBox x:Name="TxtAddress" Height="42" TextWrapping="Wrap" AcceptsReturn="True"/>
                             </StackPanel>
                         </Border>
 
-                        <!-- SECTION 2: JADWAL & STATUS -->
-                        <Border Background="{StaticResource CardInner}" CornerRadius="12" Padding="14" Margin="0,0,0,12" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                        <!-- SECTION 2: API TOKEN & KONFIGURASI RUMAH + KETERANGAN JELAS -->
+                        <Border Background="{StaticResource CardInner}" CornerRadius="12" Padding="12" Margin="0,0,0,10" BorderBrush="#2E5B96" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="JADWAL &amp; STATUS PROYEK" FontWeight="Bold" FontSize="10" Foreground="{StaticResource BrandWarning}" Margin="0,0,0,8" />
+                                <TextBlock Text="🔑 API TOKEN &amp; JALUR RUMAH PELANGGAN" FontWeight="Bold" FontSize="10" Foreground="{StaticResource BrandCyan}" Margin="0,0,0,6"/>
+
+                                <TextBlock Text="API Token Akses Pelanggan (Unik):" FontSize="11" Foreground="#FFFFFF" FontWeight="SemiBold"/>
+                                <Grid Margin="0,2,0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtApiToken" Grid.Column="0" IsReadOnly="True" Foreground="#1CC88A" FontWeight="Bold" Margin="0"/>
+                                    <Button Grid.Column="1" Content="🔄" ToolTip="Buat ulang API Token baru (memutus akses token lama)" Background="#293556" Foreground="#36B9CC" FontWeight="Bold"
+                                            Width="34" Height="32" Margin="6,0,0,0" BorderThickness="0" Cursor="Hand" Click="BtnRegenToken_Click"/>
+                                    <Button Grid.Column="2" Content="📋" ToolTip="Salin API Token ke Clipboard" Background="#293556" Foreground="#FFFFFF" FontWeight="Bold"
+                                            Width="34" Height="32" Margin="6,0,0,0" BorderThickness="0" Cursor="Hand" Click="BtnCopyToken_Click"/>
+                                </Grid>
+                                <TextBlock Text="ℹ️ Fungsi: Kunci akses pribadi pelanggan ke server. Aman di-reset kapan saja lalu kirim ulang ke WA pelanggan."
+                                           FontSize="10" Foreground="{StaticResource TextHint}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+
+                                <TextBlock Text="Topic Prefix MQTT Rumah:" FontSize="11" Foreground="#FFFFFF" FontWeight="SemiBold"/>
+                                <TextBox x:Name="TxtMqttTopic" Foreground="#F6C23E" FontWeight="SemiBold" Margin="0,3,0,2"/>
+                                <TextBlock Text="⚠️ Fungsi: Saluran Cloud pribadi rumah ini (agar tidak bentrok antar pelanggan). HARUS sama persis dengan kode ESP32 &amp; Web/APK. Jangan diubah jika alat sudah jalan!"
+                                           FontSize="10" Foreground="#D4A94E" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="110"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                        <TextBlock Text="Nama Rumah (Branding):" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                                        <TextBox x:Name="TxtHouseTitle" ToolTip="Nama rumah yang tampil di judul aplikasi pelanggan"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                        <TextBlock Text="Daya PLN (W):" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                                        <TextBox x:Name="TxtHouseWatt" Text="900" ToolTip="Batas daya listrik rumah pelanggan (450 / 900 / 1300 / 2200 W)"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <CheckBox x:Name="ChkWaEnabled" Content="Aktifkan Notif WA Otomatis untuk Pelanggan ini" Foreground="#1CC88A" FontWeight="SemiBold" FontSize="11.5" IsChecked="True" Margin="0,2,0,2"/>
+                                <TextBlock Text="ℹ️ Fungsi: Mengizinkan pengiriman laporan status alat / akses ke WhatsApp pelanggan."
+                                           FontSize="10" Foreground="{StaticResource TextHint}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- SECTION 3: JADWAL, LAYANAN & HARDWARE -->
+                        <Border Background="{StaticResource CardInner}" CornerRadius="12" Padding="12" Margin="0,0,0,12" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="JADWAL &amp; HARDWARE IOT" FontWeight="Bold" FontSize="10" Foreground="{StaticResource BrandWarning}" Margin="0,0,0,6"/>
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                    <StackPanel Grid.Column="0" Margin="0,0,5,0">
                                         <TextBlock Text="Mulai Pasang:" FontSize="11" Foreground="{StaticResource TextDim}"/>
                                         <DatePicker x:Name="DpStartDate"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                    <StackPanel Grid.Column="1" Margin="5,0,0,0">
                                         <TextBlock Text="Selesai Pasang:" FontSize="11" Foreground="{StaticResource TextDim}"/>
                                         <DatePicker x:Name="DpFinishDate"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Status Pemasangan:" FontSize="11" Foreground="{StaticResource TextDim}"/>
-                                <ComboBox x:Name="CmbStatus" SelectedIndex="0">
-                                    <ComboBoxItem Content="Selesai &amp; Aktif"/>
-                                    <ComboBoxItem Content="Sedang Dikerjakan"/>
-                                    <ComboBoxItem Content="Menunggu Instalasi"/>
-                                    <ComboBoxItem Content="Perawatan / Maintenance"/>
-                                </ComboBox>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- SECTION 3: LAYANAN & HARDWARE IOT -->
-                        <Border Background="{StaticResource CardInner}" CornerRadius="12" Padding="14" Margin="0,0,0,14" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
-                            <StackPanel>
-                                <TextBlock Text="LAYANAN &amp; HARDWARE CONTROLLER" FontWeight="Bold" FontSize="10" Foreground="{StaticResource BrandSuccess}" Margin="0,0,0,8"/>
-
-                                <TextBlock Text="Jenis Layanan Project:" FontSize="11" Foreground="{StaticResource TextDim}"/>
-                                <ComboBox x:Name="CmbService" SelectedIndex="0">
-                                    <ComboBoxItem Content="Smart Home IoT Otomatisasi Lengkap"/>
-                                    <ComboBoxItem Content="Pemasangan Jaringan &amp; Router Mikrotik"/>
-                                    <ComboBoxItem Content="Integrasi Smart Switch, AC &amp; Pompa Air"/>
-                                    <ComboBoxItem Content="Paket Smart Door Lock + CCTV Cloud"/>
-                                </ComboBox>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                        <TextBlock Text="Jenis Layanan:" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                                        <ComboBox x:Name="CmbService" SelectedIndex="0">
+                                            <ComboBoxItem Content="Smart Home IoT Otomatisasi Lengkap"/>
+                                            <ComboBoxItem Content="Pemasangan Jaringan &amp; Router Mikrotik"/>
+                                            <ComboBoxItem Content="Integrasi Smart Switch, AC &amp; Pompa Air"/>
+                                            <ComboBoxItem Content="Paket Smart Door Lock + CCTV Cloud"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                        <TextBlock Text="Status Pemasangan:" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                                        <ComboBox x:Name="CmbStatus" SelectedIndex="0">
+                                            <ComboBoxItem Content="Selesai &amp; Aktif"/>
+                                            <ComboBoxItem Content="Sedang Dikerjakan"/>
+                                            <ComboBoxItem Content="Menunggu Instalasi"/>
+                                            <ComboBoxItem Content="Perawatan / Maintenance"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="110"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                    <StackPanel Grid.Column="0" Margin="0,0,5,0">
                                         <TextBlock Text="Hardware Controller:" FontSize="11" Foreground="{StaticResource TextDim}"/>
                                         <TextBox x:Name="TxtController" Text="ESP32 8-Relay Module"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                    <StackPanel Grid.Column="1" Margin="5,0,0,0">
                                         <TextBlock Text="Versi App Klien:" FontSize="11" Foreground="{StaticResource TextDim}"/>
-                                        <TextBox x:Name="TxtAppVersion" Text="1.2.0"/>
+                                        <TextBox x:Name="TxtAppVersion" Text="1.0.25"/>
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
@@ -273,19 +347,28 @@
                         <!-- Action Buttons -->
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="0.8*"/>
                             </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0" Content="💾 Simpan Data" Background="{StaticResource BrandSuccess}" Foreground="White" 
-                                    FontWeight="Bold" Height="42" Margin="0,0,6,0" Cursor="Hand" Click="BtnSave_Click">
+                            <Button Grid.Column="0" Content="💾 Simpan" Background="{StaticResource BrandSuccess}" Foreground="White" FontWeight="Bold" Height="40" Margin="0,0,5,0" BorderThickness="0" Cursor="Hand" Click="BtnSave_Click"
+                                    ToolTip="Simpan data pelanggan &amp; konfigurasi ke database">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="10"/>
                                     </Style>
                                 </Button.Resources>
                             </Button>
-                            <Button Grid.Column="1" Content="🗑️ Hapus" Background="{StaticResource BrandDanger}" Foreground="White" 
-                                    FontWeight="Bold" Height="42" Margin="6,0,0,0" Cursor="Hand" Click="BtnDelete_Click">
+                            <Button Grid.Column="1" Content="💬 Kirim WA" Background="#008844" Foreground="White" FontWeight="Bold" Height="40" Margin="3,0,3,0" BorderThickness="0" Cursor="Hand" Click="BtnSendTokenWa_Click"
+                                    ToolTip="Kirim API Token &amp; info jalur Cloud ke WhatsApp pelanggan">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="10"/>
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
+                            <Button Grid.Column="2" Content="🗑️ Hapus" Background="{StaticResource BrandDanger}" Foreground="White" FontWeight="Bold" Height="40" Margin="5,0,0,0" BorderThickness="0" Cursor="Hand" Click="BtnDelete_Click"
+                                    ToolTip="Hapus data pelanggan yang sedang dipilih">
                                 <Button.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="10"/>
@@ -297,119 +380,105 @@
                 </ScrollViewer>
             </Border>
 
-            <!-- ==================== PANEL KANAN: STATISTIK & MODERN DATAGRID ==================== -->
+            <!-- PANEL KANAN: STATISTIK REAL-TIME & DATABASE PELANGGAN -->
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- 1. KARTU STATISTIK REAL-TIME -->
-                <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,0,16">
-                    <Border Background="{StaticResource PanelBg}" CornerRadius="12" Padding="16,12" Margin="0,0,8,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,0,14">
+                    <Border Background="{StaticResource PanelBg}" CornerRadius="12" Padding="14,10" Margin="0,0,6,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
                         <StackPanel>
                             <TextBlock Text="TOTAL PELANGGAN" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextDim}"/>
-                            <TextBlock x:Name="TxtStatTotal" Text="0" FontSize="22" FontWeight="ExtraBold" Foreground="#FFFFFF" Margin="0,4,0,0"/>
-                            <TextBlock Text="Data Asli Tersimpan" FontSize="10" Foreground="{StaticResource BrandPrimary}"/>
+                            <TextBlock x:Name="TxtStatTotal" Text="0" FontSize="22" FontWeight="ExtraBold" Foreground="#FFFFFF" Margin="0,2,0,0"/>
+                            <TextBlock Text="Terdaftar di Database" FontSize="10" Foreground="{StaticResource BrandPrimary}"/>
                         </StackPanel>
                     </Border>
 
-                    <Border Background="{StaticResource PanelBg}" CornerRadius="12" Padding="16,12" Margin="4,0,4,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                    <Border Background="{StaticResource PanelBg}" CornerRadius="12" Padding="14,10" Margin="4,0,4,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
                         <StackPanel>
                             <TextBlock Text="SELESAI &amp; AKTIF" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextDim}"/>
-                            <TextBlock x:Name="TxtStatCompleted" Text="0" FontSize="22" FontWeight="ExtraBold" Foreground="{StaticResource BrandSuccess}" Margin="0,4,0,0"/>
-                            <TextBlock Text="Selesai Dipasang" FontSize="10" Foreground="{StaticResource BrandSuccess}"/>
+                            <TextBlock x:Name="TxtStatCompleted" Text="0" FontSize="22" FontWeight="ExtraBold" Foreground="{StaticResource BrandSuccess}" Margin="0,2,0,0"/>
+                            <TextBlock Text="Siap Operasi" FontSize="10" Foreground="{StaticResource BrandSuccess}"/>
                         </StackPanel>
                     </Border>
 
-                    <Border Background="{StaticResource PanelBg}" CornerRadius="12" Padding="16,12" Margin="4,0,4,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                    <Border Background="{StaticResource PanelBg}" CornerRadius="12" Padding="14,10" Margin="4,0,4,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
                         <StackPanel>
-                            <TextBlock Text="SEDANG DIKERJAKAN" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextDim}"/>
-                            <TextBlock x:Name="TxtStatPending" Text="0" FontSize="22" FontWeight="ExtraBold" Foreground="{StaticResource BrandWarning}" Margin="0,4,0,0"/>
-                            <TextBlock Text="Proses Pemasangan" FontSize="10" Foreground="{StaticResource BrandWarning}"/>
+                            <TextBlock Text="PELANGGAN APP ON" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock x:Name="TxtStatAppOnline" Text="0" FontSize="22" FontWeight="ExtraBold" Foreground="#1CC88A" Margin="0,2,0,0"/>
+                            <TextBlock Text="Sedang Buka Aplikasi" FontSize="10" Foreground="#1CC88A"/>
                         </StackPanel>
                     </Border>
 
-                    <Border Background="{StaticResource PanelBg}" CornerRadius="12" Padding="16,12" Margin="8,0,0,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                    <Border Background="{StaticResource PanelBg}" CornerRadius="12" Padding="14,10" Margin="6,0,0,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
                         <StackPanel>
-                            <TextBlock Text="VERSI APLIKASI KLIEN" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextDim}"/>
-                            <TextBlock Text="v1.2.0" FontSize="22" FontWeight="ExtraBold" Foreground="{StaticResource BrandCyan}" Margin="0,4,0,0"/>
-                            <TextBlock Text="Server Engine Ready" FontSize="10" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="HARDWARE ESP32 ON" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock x:Name="TxtStatEspOnline" Text="0" FontSize="22" FontWeight="ExtraBold" Foreground="{StaticResource BrandCyan}" Margin="0,2,0,0"/>
+                            <TextBlock Text="Alat Rumah Aktif" FontSize="10" Foreground="{StaticResource BrandCyan}"/>
                         </StackPanel>
                     </Border>
                 </UniformGrid>
 
-                <!-- 2. MODERN DATAGRID -->
-                <Border Grid.Row="1" Background="{StaticResource PanelBg}" CornerRadius="16" Padding="18"
-                        BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                <Border Grid.Row="1" Background="{StaticResource PanelBg}" CornerRadius="16" Padding="16" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
                     <Grid>
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Header Tabel -->
-                        <DockPanel Grid.Row="0" Margin="0,0,0,14">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
-                                <TextBlock Text="📋 Database Rekap Pelanggan" FontWeight="Bold" FontSize="15" Foreground="#FFFFFF"/>
-                            </StackPanel>
+                        <DockPanel Grid.Row="0" Margin="0,0,0,4">
+                            <TextBlock Text="📋 Database Pelanggan, API Token &amp; Status Real-Time" FontWeight="Bold" FontSize="14.5" Foreground="#FFFFFF" DockPanel.Dock="Left" VerticalAlignment="Center"/>
                             <TextBlock x:Name="TxtTotalCount" Text="0 Pelanggan" Foreground="{StaticResource BrandSuccess}" FontWeight="Bold" FontSize="12" DockPanel.Dock="Right" VerticalAlignment="Center"/>
                         </DockPanel>
 
-                        <!-- Empty State Placeholder (Muncul jika belum ada data sama sekali) -->
-                        <StackPanel x:Name="EmptyStatePanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
-                            <TextBlock Text="📂" FontSize="45" HorizontalAlignment="Center" Opacity="0.5" Margin="0,0,0,10"/>
+                        <TextBlock Grid.Row="1" Text="💡 Klik baris pelanggan untuk edit data / reset API Token. Kolom APP LIVE &amp; ESP32 menampilkan kondisi rumah secara langsung."
+                                   FontSize="11" Foreground="{StaticResource TextHint}" Margin="0,0,0,10"/>
+
+                        <StackPanel x:Name="EmptyStatePanel" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
+                            <TextBlock Text="📂" FontSize="44" HorizontalAlignment="Center" Opacity="0.5" Margin="0,0,0,8"/>
                             <TextBlock Text="Belum Ada Data Pelanggan" FontWeight="Bold" FontSize="15" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Silakan isi form di sebelah kiri untuk memasukkan data pelanggan baru." FontSize="12" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            <TextBlock Text="Isi form di sebelah kiri untuk menambahkan pelanggan &amp; API Token baru." FontSize="12" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                         </StackPanel>
 
-                        <!-- Modern DataGrid Read-Only -->
-                        <DataGrid x:Name="DgCustomers" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False"
-                                  IsReadOnly="True"
-                                  Background="Transparent" BorderThickness="0"
-                                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#1C2136"
-                                  HeadersVisibility="Column" RowHeight="48"
-                                  ColumnHeaderStyle="{StaticResource ModernGridHeaderStyle}"
+                        <DataGrid x:Name="DgCustomers" Grid.Row="2" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                  Background="Transparent" BorderThickness="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#1C2136"
+                                  HeadersVisibility="Column" RowHeight="48" ColumnHeaderStyle="{StaticResource ModernGridHeaderStyle}"
                                   SelectionChanged="DgCustomers_SelectionChanged">
                             <DataGrid.Columns>
-                                <!-- Kode Project Badge -->
-                                <DataGridTemplateColumn Header="KODE" Width="100">
+                                <DataGridTemplateColumn Header="KODE" Width="92">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Border Background="#132338" CornerRadius="6" Padding="8,4" HorizontalAlignment="Left">
+                                            <Border Background="#132338" CornerRadius="6" Padding="7,3" HorizontalAlignment="Left">
                                                 <TextBlock Text="{Binding ProjectCode}" Foreground="{StaticResource BrandCyan}" FontWeight="Bold" FontSize="11"/>
                                             </Border>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-
-                                <!-- Nama Pelanggan -->
-                                <DataGridTextColumn Header="NAMA PELANGGAN" Binding="{Binding CustomerName}" Width="1.5*"/>
-
-                                <!-- No WhatsApp -->
-                                <DataGridTextColumn Header="NO. WHATSAPP" Binding="{Binding PhoneNumber}" Width="120"/>
-
-                                <!-- Email -->
-                                <DataGridTextColumn Header="EMAIL" Binding="{Binding Email}" Width="1.3*"/>
-
-                                <!-- Layanan Project -->
-                                <DataGridTextColumn Header="LAYANAN" Binding="{Binding ServiceType}" Width="1.6*"/>
-
-                                <!-- Tanggal Mulai -->
-                                <DataGridTextColumn Header="MULAI PASANG" Binding="{Binding StartDateDisplay}" Width="110"/>
-
-                                <!-- Tanggal Selesai -->
-                                <DataGridTextColumn Header="SELESAI PASANG" Binding="{Binding FinishDateDisplay}" Width="110"/>
-
-                                <!-- Controller Hardware -->
-                                <DataGridTextColumn Header="CONTROLLER" Binding="{Binding ControllerDevice}" Width="130"/>
-
-                                <!-- Status Badge Pill -->
-                                <DataGridTemplateColumn Header="STATUS" Width="140">
+                                <DataGridTextColumn Header="NAMA PELANGGAN" Binding="{Binding CustomerName}" Width="1.3*"/>
+                                <DataGridTextColumn Header="RUMAH" Binding="{Binding HouseTitle}" Width="1.1*"/>
+                                <DataGridTextColumn Header="NO. WA" Binding="{Binding PhoneNumber}" Width="110"/>
+                                <DataGridTextColumn Header="API TOKEN" Binding="{Binding ApiTokenMasked}" Width="125"/>
+                                <DataGridTemplateColumn Header="APP LIVE" Width="95">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Border CornerRadius="12" Padding="10,4" HorizontalAlignment="Left"
-                                                    Background="{Binding StatusBadgeColor}">
+                                            <TextBlock Text="{Binding AppOnlineLabel}" Foreground="{Binding AppOnlineColor}" FontWeight="Bold" FontSize="11"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="ESP32" Width="100">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding EspOnlineLabel}" Foreground="{Binding EspOnlineColor}" FontWeight="Bold" FontSize="11"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="STATUS" Width="130">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="10" Padding="8,3" HorizontalAlignment="Left" Background="{Binding StatusBadgeColor}">
                                                 <TextBlock Text="{Binding ProjectStatus}" Foreground="{Binding StatusTextColor}" FontWeight="SemiBold" FontSize="11"/>
                                             </Border>
                                         </DataTemplate>
@@ -420,6 +489,283 @@
                     </Grid>
                 </Border>
             </Grid>
+        </Grid>
+
+        <!-- ==================== VIEW 2: LIVE MONITORING RUMAH & AKTIVITAS PELANGGAN ==================== -->
+        <Grid x:Name="PanelLiveMonitor" Grid.Row="1" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="1.2*"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- KOLOM 1: DAFTAR PELANGGAN LIVE -->
+            <Border Grid.Column="0" Background="{StaticResource PanelBg}" CornerRadius="16" Padding="14" Margin="0,0,12,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="👥 Status Online Pelanggan" FontWeight="Bold" FontSize="14" Foreground="#FFFFFF"/>
+                    <TextBlock Grid.Row="1" Text="Klik rumah pelanggan untuk melihat status alat, suhu, watt &amp; pengguna aktif."
+                               FontSize="10.5" Foreground="{StaticResource TextHint}" TextWrapping="Wrap" Margin="0,3,0,10"/>
+
+                    <ListBox x:Name="LstMonitorCustomers" Grid.Row="2" Background="Transparent" BorderThickness="0"
+                             HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="LstMonitorCustomers_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#1E243D" CornerRadius="10" Padding="10" Margin="0,0,0,8" BorderBrush="#2A3150" BorderThickness="1">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding CustomerName}" FontWeight="Bold" FontSize="13" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding AppOnlineLabel}" Foreground="{Binding AppOnlineColor}" FontWeight="Bold" FontSize="10.5" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding HouseTitle}" FontSize="11" Foreground="#36B9CC" Margin="0,2,0,4" TextTrimming="CharacterEllipsis"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding EspOnlineLabel}" Foreground="{Binding EspOnlineColor}" FontSize="10.5" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding LiveWattDisplay}" Foreground="#F6C23E" FontSize="10.5" FontWeight="Bold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- KOLOM 2: DETAIL KONFIGURASI RUMAH PELANGGAN REAL-TIME -->
+            <Border Grid.Column="1" Background="{StaticResource PanelBg}" CornerRadius="16" Padding="16" Margin="0,0,12,0" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="#1E243D" CornerRadius="12" Padding="12" Margin="0,0,0,12" BorderBrush="#2E5B96" BorderThickness="1">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Left">
+                                <TextBlock x:Name="TxtMonHouseTitle" Text="Pilih Pelanggan di Kiri" FontSize="16" FontWeight="ExtraBold" Foreground="#FFFFFF"/>
+                                <TextBlock x:Name="TxtMonCustomerName" Text="Pemilik: -" FontSize="11.5" Foreground="#36B9CC" Margin="0,2,0,0"/>
+                                <TextBlock x:Name="TxtMonTopic" Text="Topic: -" FontSize="10.5" Foreground="#8A92B2"/>
+                                <TextBlock x:Name="TxtMonOnlineUsers" Text="Pengguna Aktif: -" FontSize="11" Foreground="#1CC88A" FontWeight="SemiBold" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtMonAppBadge" Text="⚫ OFFLINE" FontWeight="Bold" FontSize="12" Foreground="#8A92B2" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="TxtMonEspBadge" Text="🔴 ESP32 OFF" FontWeight="Bold" FontSize="11.5" Foreground="#E74A3B" HorizontalAlignment="Right" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,10">
+                        <Border Background="#0D101C" CornerRadius="10" Padding="10" Margin="0,0,5,0" BorderBrush="#2A3150" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="🌡️ SUHU RUANG" FontSize="10" Foreground="#8A92B2" FontWeight="Bold"/>
+                                <TextBlock x:Name="TxtMonTemp" Text="0°C" FontSize="18" FontWeight="ExtraBold" Foreground="#36B9CC"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#0D101C" CornerRadius="10" Padding="10" Margin="3,0,3,0" BorderBrush="#2A3150" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="💧 KELEMBAPAN" FontSize="10" Foreground="#8A92B2" FontWeight="Bold"/>
+                                <TextBlock x:Name="TxtMonHum" Text="0%" FontSize="18" FontWeight="ExtraBold" Foreground="#4E73DF"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#0D101C" CornerRadius="10" Padding="10" Margin="5,0,0,0" BorderBrush="#2A3150" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="⚡ BEBAN LISTRIK" FontSize="10" Foreground="#8A92B2" FontWeight="Bold"/>
+                                <TextBlock x:Name="TxtMonWatt" Text="0 / 900 W" FontSize="16" FontWeight="ExtraBold" Foreground="#1CC88A"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <UniformGrid Grid.Row="2" Columns="3" Margin="0,0,0,10">
+                        <Border Background="#1E243D" CornerRadius="10" Padding="9" Margin="0,0,5,6">
+                            <StackPanel>
+                                <TextBlock Text="💡 Lampu" FontSize="10.5" Foreground="#8A92B2"/>
+                                <TextBlock x:Name="TxtMonLamp" Text="-" FontWeight="Bold" Foreground="#F6C23E"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#1E243D" CornerRadius="10" Padding="9" Margin="3,0,3,6">
+                            <StackPanel>
+                                <TextBlock Text="❄️ AC Ruangan" FontSize="10.5" Foreground="#8A92B2"/>
+                                <TextBlock x:Name="TxtMonAc" Text="-" FontWeight="Bold" Foreground="#36B9CC"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#1E243D" CornerRadius="10" Padding="9" Margin="5,0,0,6">
+                            <StackPanel>
+                                <TextBlock Text="🌀 Kipas Angin" FontSize="10.5" Foreground="#8A92B2"/>
+                                <TextBlock x:Name="TxtMonFan" Text="-" FontWeight="Bold" Foreground="#FFFFFF"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#1E243D" CornerRadius="10" Padding="9" Margin="0,0,5,0">
+                            <StackPanel>
+                                <TextBlock Text="💧 Pompa Air" FontSize="10.5" Foreground="#8A92B2"/>
+                                <TextBlock x:Name="TxtMonPump" Text="-" FontWeight="Bold" Foreground="#FFFFFF"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#1E243D" CornerRadius="10" Padding="9" Margin="3,0,3,0">
+                            <StackPanel>
+                                <TextBlock Text="🔐 Kunci Pintu" FontSize="10.5" Foreground="#8A92B2"/>
+                                <TextBlock x:Name="TxtMonLock" Text="-" FontWeight="Bold" Foreground="#1CC88A"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#1E243D" CornerRadius="10" Padding="9" Margin="5,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="📹 CCTV" FontSize="10.5" Foreground="#8A92B2"/>
+                                <TextBlock x:Name="TxtMonCctv" Text="-" FontWeight="Bold" Foreground="#8A92B2"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <TextBlock Grid.Row="3" Text="🔌 Konfigurasi Peralatan Terpasang di Rumah Pelanggan (Real-Time):" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDim}" Margin="0,0,0,6"/>
+
+                    <DataGrid x:Name="DgMonDevices" Grid.Row="4" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                              Background="#0D101C" BorderThickness="1" BorderBrush="#2A3150" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#1C2136"
+                              HeadersVisibility="Column" RowHeight="36" ColumnHeaderStyle="{StaticResource ModernGridHeaderStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="KATEGORI" Binding="{Binding Category}" Width="90"/>
+                            <DataGridTextColumn Header="NAMA ALAT" Binding="{Binding DeviceName}" Width="1.3*"/>
+                            <DataGridTextColumn Header="RUANGAN" Binding="{Binding Room}" Width="1*"/>
+                            <DataGridTextColumn Header="PIN" Binding="{Binding PinArduino}" Width="75"/>
+                            <DataGridTextColumn Header="WATT" Binding="{Binding Watt}" Width="60"/>
+                            <DataGridTemplateColumn Header="STATUS" Width="70">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusColor}" FontWeight="Bold"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <!-- KOLOM 3: LOG REAL-TIME APA YANG DIKERJAKAN PELANGGAN + NOTIF WA -->
+            <Border Grid.Column="2" Background="{StaticResource PanelBg}" CornerRadius="16" Padding="14" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                        <DockPanel>
+                            <TextBlock Text="⚡ Aktivitas Pelanggan Real-Time" FontWeight="Bold" FontSize="14" Foreground="#F6C23E" DockPanel.Dock="Left"/>
+                            <Button Content="Bersihkan" Background="Transparent" Foreground="#E74A3B" BorderThickness="0" FontSize="11" Cursor="Hand" DockPanel.Dock="Right" Click="BtnClearLiveLogs_Click"/>
+                        </DockPanel>
+                        <TextBlock Text="Mencatat otomatis setiap kali pelanggan menyalakan/mematikan alat atau mengubah daya PLN."
+                                   FontSize="10" Foreground="{StaticResource TextHint}" TextWrapping="Wrap" Margin="0,3,0,4"/>
+                        <CheckBox x:Name="ChkFilterSelectedCustomer" Content="Tampilkan hanya pelanggan terpilih" Foreground="#8A92B2" FontSize="11" Margin="0,2,0,0" Checked="ChkFilterSelectedCustomer_Changed" Unchecked="ChkFilterSelectedCustomer_Changed"/>
+                    </StackPanel>
+
+                    <ListBox x:Name="LstLiveActivities" Grid.Row="1" Background="#0D101C" BorderBrush="#2A3150" BorderThickness="1" Foreground="#FFFFFF" FontSize="11.5" Padding="6"/>
+
+                    <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                        <TextBlock Text="💬 Kirim Pesan / Notif WA ke Pelanggan Terpilih:" FontSize="11" Foreground="#1CC88A" FontWeight="Bold"/>
+                        <TextBlock Text="Fungsi: Mengirim info perawatan, tagihan, atau pemberitahuan langsung ke WhatsApp klien."
+                                   FontSize="10" Foreground="{StaticResource TextHint}" TextWrapping="Wrap" Margin="0,1,0,3"/>
+                        <TextBox x:Name="TxtAdminWaMessage" Height="50" TextWrapping="Wrap" AcceptsReturn="True" ToolTip="Tulis pesan info/perawatan/tagihan ke WA pelanggan..."/>
+                        <Button Content="📩 Kirim Pesan WhatsApp Sekarang" Background="#008844" Foreground="#FFFFFF" FontWeight="Bold" Height="36" BorderThickness="0" Cursor="Hand" Click="BtnSendCustomWa_Click">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="9"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ==================== VIEW 3: PENGATURAN RAHASIA ADMIN & FONNTE ==================== -->
+        <Grid x:Name="PanelAdminSecrets" Grid.Row="1" Visibility="Collapsed">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Border Background="{StaticResource PanelBg}" CornerRadius="16" Padding="24" BorderBrush="{StaticResource BorderColor}" BorderThickness="1" MaxWidth="900" HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="🔐 Pengaturan Rahasia Pusat (Admin Only)" FontSize="18" FontWeight="ExtraBold" Foreground="#FFFFFF"/>
+                        <TextBlock Text="Semua data di bawah ini hanya disimpan di komputer/server Admin (file admin_secrets.json) dan TIDAK dibagikan ke pelanggan." FontSize="12" Foreground="#8A92B2" TextWrapping="Wrap" Margin="0,4,0,14"/>
+
+                        <Border Background="{StaticResource CardInner}" CornerRadius="12" Padding="16" Margin="0,0,0,12" BorderBrush="#2A3150" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="Token API Fonnte (Master Admin):" FontSize="11.5" Foreground="#1CC88A" FontWeight="Bold"/>
+                                <TextBox x:Name="TxtSecretFonnteToken" Margin="0,3,0,2"/>
+                                <TextBlock Text="ℹ️ Fungsi: Kunci API dari akun Fonnte Anda agar sistem bisa mengirim pesan/token ke WhatsApp pelanggan secara otomatis dan rahasia."
+                                           FontSize="10.5" Foreground="{StaticResource TextHint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="Nomor WhatsApp Admin (Penerima Alert Pusat):" FontSize="11.5" Foreground="#FFFFFF" FontWeight="SemiBold"/>
+                                <TextBox x:Name="TxtSecretAdminWa" Margin="0,3,0,2"/>
+                                <TextBlock Text="ℹ️ Fungsi: Nomor WhatsApp pribadi Anda sebagai Admin untuk tes koneksi WA &amp; menerima tembusan aktivitas pelanggan."
+                                           FontSize="10.5" Foreground="{StaticResource TextHint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Text="Email SMTP Pengirim:" FontSize="11.5" Foreground="{StaticResource TextDim}"/>
+                                        <TextBox x:Name="TxtSecretSmtpEmail" Margin="0,3,0,2"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Text="App Password SMTP:" FontSize="11.5" Foreground="{StaticResource TextDim}"/>
+                                        <TextBox x:Name="TxtSecretSmtpPass" Margin="0,3,0,2"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="ℹ️ Fungsi: Akun Gmail pengirim notifikasi darurat via Email (opsional, isi jika menggunakan alert email)."
+                                           FontSize="10.5" Foreground="{StaticResource TextHint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="Master API Secret Key Server:" FontSize="11.5" Foreground="#36B9CC" FontWeight="Bold"/>
+                                <TextBox x:Name="TxtSecretMasterKey" Foreground="#36B9CC" FontWeight="Bold" Margin="0,3,0,2"/>
+                                <TextBlock Text="⚠️ Fungsi: Kunci induk internal milik Admin &amp; Server (JANGAN diberikan ke pelanggan). Aman diubah kapan saja; jika nanti Admin dihubungkan dengan SMART_HOME.Server, nilai ini harus sama dengan yang di server."
+                                           FontSize="10.5" Foreground="#D4A94E" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                <CheckBox x:Name="ChkForwardNotifToAdmin" Content="Teruskan log aktivitas penting pelanggan ke WhatsApp Admin" Foreground="#F6C23E" FontWeight="SemiBold" FontSize="12" Margin="0,2,0,2"/>
+                                <TextBlock Text="ℹ️ Fungsi: Jika dicentang, setiap kali pelanggan menyalakan/mematikan alat di rumahnya, laporan otomatis dikirim ke Nomor WA Admin di atas."
+                                           FontSize="10.5" Foreground="{StaticResource TextHint}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Ringkasan Perbedaan 3 Kunci Penting -->
+                        <Border Background="#0D101C" CornerRadius="12" Padding="14" Margin="0,0,0,14" BorderBrush="#2E5B96" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="📖 RINGKASAN FUNGSI 3 KUNCI UTAMA (PANDUAN ADMIN)" FontWeight="Bold" FontSize="11.5" Foreground="#36B9CC" Margin="0,0,0,6"/>
+                                <TextBlock x:Name="TxtEndpointPreview" FontSize="11" Foreground="#A3B4D4" TextWrapping="Wrap" LineHeight="18"
+                                           Text="1. API Token Pelanggan (di Tab 1): Kunci unik milik masing-masing klien. Boleh di-reset kapan saja, lalu kirim ulang ke WA pelanggan.&#x0a;2. Topic Prefix MQTT (di Tab 1): Alamat jalur Cloud tiap rumah (contoh: dinishome/dini_rahasia_99). Wajib sama di Admin, Web/APK, dan program ESP32 rumah tersebut.&#x0a;3. Master API Secret Key (di halaman ini): Password internal antara Admin &amp; Server. Tidak dibagikan ke pelanggan dan tidak memutus alat ESP32."/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="💾 Simpan Pengaturan Rahasia" Background="{StaticResource BrandSuccess}" Foreground="#FFFFFF" FontWeight="Bold" Padding="20,10" Margin="0,0,10,0" BorderThickness="0" Cursor="Hand" Click="BtnSaveSecrets_Click">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="10"/>
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
+                            <Button Content="📲 Uji Kirim WA ke Admin" Background="{StaticResource BrandPrimary}" Foreground="#FFFFFF" FontWeight="Bold" Padding="18,10" BorderThickness="0" Cursor="Hand" Click="BtnTestAdminWa_Click">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="10"/>
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
         </Grid>
     </Grid>
 </Window>
